@@ -407,7 +407,10 @@ async def on_quote(ctx: Context, sender: str, quote: Quote):
             ("Money", "Test funds only. No real money moves."),
             ("Can it be undone", "The purchase order can't be recalled once sent. The deposit is test funds, so there is "
                                  "nothing to refund. A real deposit would need the supplier to refund it."),
-        ], {"deal_id": quote.deal_id}, approve_label="Approve and pay deposit")
+        ], {"deal_id": quote.deal_id}, approve_label="Approve and pay deposit",
+            brief=f"{quote.quantity} units at ${quote.unit_price_usd:.2f} each, ${total:,.2f} in total. "
+                  f"A ${deposit:,.2f} deposit goes to {quote.supplier_name} now, in test funds, so no real money moves. "
+                  "The order can't be recalled once it's sent. The card has every detail.")
     state.save(ctx, user, st)
 
 

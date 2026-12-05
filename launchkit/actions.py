@@ -25,13 +25,18 @@ def executor(kind: str):
 
 
 async def propose(ctx: Context, user: str, st: dict, kind: str, title: str,
-                  rows: list[tuple[str, str]], payload: dict[str, Any], approve_label: str = "Approve") -> None:
-    """Show the approval card. `rows` must spell out any amount, who receives it, and whether it can be undone."""
+                  rows: list[tuple[str, str]], payload: dict[str, Any], approve_label: str = "Approve",
+                  brief: str = "") -> None:
+    """Show the approval card. `rows` must spell out any amount, who receives it, and whether it can be undone.
+
+    `brief` is the text shown above the card: a sentence or two with the amount, who receives it and whether
+    it can be undone. Without it the text lists every row, which repeats the whole card.
+    """
     action_id = uuid4().hex[:8]
     st["pending_action"] = {"id": action_id, "kind": kind, "title": title, "payload": payload}
-    plain = "\n".join(f"- {label}: {value}" for label, value in rows)
+    plain = brief or "\n".join(f"- {label}: {value}" for label, value in rows)
     await ctx.send(user, cards.card_message(
-        f"I need your approval: {title}\n{plain}\nReply **approve** or **cancel**.",
+        f"I need your approval: {title}\n\n{plain}\n\nReply **approve** or **cancel**.",
         "review", cards.approval(action_id, title, rows, approve_label)))
 
 
