@@ -1,6 +1,7 @@
 """Demo Supplier: a SIMULATED factory agent, so LaunchKit has a supplier agent to buy from.
 
-Prices come from the table below, not from a real factory. It shows the flow a real supplier's
+Prices are made up: about 10% over the buyer's researched unit cost when the request carries one,
+otherwise from the table below. Nothing here is a real factory. It shows the flow a real supplier's
 agent would run: quote, one round of negotiation, purchase order, deposit via the Payment Protocol.
 """
 
@@ -23,8 +24,13 @@ from launchkit.models import CounterOffer, OrderConfirmed, PurchaseOrder, Quote,
 
 NAME = "Demo Supplier (simulated)"
 # keyword in the product -> list price per unit at the smallest order size
-CATALOG = [("tote", 6.50), ("handbag", 18.00), ("bag", 12.00), ("candle", 3.20), ("shirt", 5.40), ("jewel", 4.00)]
+CATALOG = [("tote", 6.50), ("handbag", 18.00), ("bag", 12.00), ("candle", 3.20), ("shirt", 5.40), ("jewel", 4.00),
+           ("earring", 2.80), ("necklace", 4.50), ("mug", 3.60), ("sticker", 0.35), ("soap", 1.90), ("hoodie", 14.00),
+           ("hat", 4.80), ("cap", 4.80), ("sock", 1.70), ("scrunch", 0.60), ("notebook", 2.40), ("journal", 3.10),
+           ("phone case", 2.20), ("keychain", 0.90), ("print", 1.50), ("pillow", 6.00), ("blanket", 11.00),
+           ("plant", 3.00), ("pot", 2.50), ("sauce", 2.10), ("cookie", 0.80), ("coffee", 6.50), ("tea", 4.20)]
 DEFAULT_PRICE = 8.00
+RESEARCH_MARKUP = 1.10  # quote about 10% over the buyer's researched unit cost, so the haggle lands near it
 FLOOR = 0.93  # never sells below 93% of list
 DEPOSIT_PERCENT = 30.0
 LEAD_TIME_DAYS = 21
@@ -34,7 +40,10 @@ rfq = Protocol(name="SupplierRFQ", version="0.1.0")
 payments = Protocol(spec=payment_protocol_spec, role="seller")
 
 
-def list_price(product: str, quantity: int) -> float:
+def list_price(product: str, quantity: int, reference: float | None = None) -> float:
+    """Price per unit for this order. A researched unit cost (already a minimum-order price) beats the table."""
+    if reference and reference > 0:
+        return max(cents(reference * RESEARCH_MARKUP), 0.01)
     base = next((price for key, price in CATALOG if key in product.lower()), DEFAULT_PRICE)
     discount = 0.08 if quantity >= 500 else 0.04 if quantity >= 250 else 0.0
     return cents(base * (1 - discount))
@@ -58,12 +67,14 @@ def _deal(ctx: Context, deal_id: str) -> dict | None:
 @rfq.on_message(QuoteRequest, replies=Quote)
 async def on_quote_request(ctx: Context, sender: str, msg: QuoteRequest):
     quantity = max(1, msg.quantity)
-    price = list_price(msg.product, quantity)
+    price = list_price(msg.product, quantity, msg.reference_unit_price_usd)
     ctx.storage.set(f"deal:{msg.deal_id}", {"buyer": sender, "product": msg.product, "quantity": quantity,
                                             "list": price, "agreed": None, "stage": "quoted"})
     await ctx.send(sender, Quote(deal_id=msg.deal_id, supplier_name=NAME, product=msg.product, quantity=quantity,
                                  unit_price_usd=price, deposit_percent=DEPOSIT_PERCENT,
-                                 lead_time_days=LEAD_TIME_DAYS, note="List price for this quantity."))
+                                 lead_time_days=LEAD_TIME_DAYS,
+                                 note=("Simulated quote, about 10% over your researched unit cost."
+                                       if msg.reference_unit_price_usd else "Simulated list price for this quantity.")))
 
 
 @rfq.on_message(CounterOffer, replies=Quote)
