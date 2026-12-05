@@ -13,12 +13,14 @@
 
 ## Now
 
-Merging the team instructions and assigning lanes.
+Setting up the accounts and keys, then the first real chat in ASI:One (tasks 1 to 3).
 
 ## Done
 
 - Orchestrator flow, approval gate, both payment flows, supplier ordering, tests (all passing against fakes).
 - `python -m launchkit.try_agent` for testing one specialist alone.
+- `python -m launchkit.run_all --new-seeds` and `--check` for setting up a `.env`.
+- Every agent now publishes a description and a README with both hackathon badges to its Agentverse profile (`docs/agent_readme.md` for the orchestrator, `docs/agents/<name>.md` for the rest).
 
 ## Blocked
 
@@ -26,7 +28,8 @@ Nothing.
 
 ## Requests for other lanes
 
-- **B, C, D:** put your name in your board file and in the lane table in `AGENTS.md` (tell the lead, lane A edits that file).
+- **C, D:** put your name in your board file. Lane A copies it into the table in `AGENTS.md`.
+- **D:** I wrote first drafts of the profile pages in `docs/agents/`. They are yours from here. Keep both badge lines.
 - **B:** `supplier` data must have `unit_cost_usd` and `moq`, or finance and the supplier order can't run.
 - **C:** tell me the first time a real Vercel deploy works or fails. That code is untested against the real API.
 

@@ -1,6 +1,7 @@
 """Settings shared by every agent. Reads .env once; nothing here talks to the network."""
 
 import os
+from pathlib import Path
 
 from dotenv import find_dotenv, load_dotenv
 from uagents_core.identity import Identity
@@ -61,6 +62,28 @@ def address(name: str) -> str:
     return Identity.from_seed(seed(name), 0).address
 
 
+# One line per agent, shown on its Agentverse profile.
+DESCRIPTIONS = {
+    "orchestrator": "LaunchKit: tell me what you want to sell and I'll take you from idea to a researched, "
+                    "priced, branded side hustle with a website online. I ask before anything costs money.",
+    "market": "LaunchKit market research: local competitors, typical price and demand for a product.",
+    "supplier": "LaunchKit supplier research: who can make or wholesale a product, unit cost and minimum order.",
+    "finance": "LaunchKit finances: margin after card fees, first order cost, break-even and budget fit.",
+    "brand": "LaunchKit branding: name options, tagline and colors for a new side hustle.",
+    "website": "LaunchKit website: writes a one page site for a new brand and puts it online.",
+    "social": "LaunchKit social kit: bio, first posts and sign-up links for a new brand.",
+    "demo_supplier": "Demo Supplier (simulated): a pretend factory that quotes, negotiates and takes a test deposit "
+                     "from other agents. Not a real business.",
+}
+_REPO = Path(__file__).resolve().parent.parent
+
+
+def readme_path(name: str) -> str | None:
+    """The README published to the agent's Agentverse profile, if one has been written."""
+    path = _REPO / "docs" / ("agent_readme.md" if name == "orchestrator" else f"agents/{name}.md")
+    return str(path) if path.is_file() else None
+
+
 def agent_kwargs(name: str) -> dict:
     kwargs = {
         "name": f"launchkit-{name.replace('_', '-')}",
@@ -68,7 +91,10 @@ def agent_kwargs(name: str) -> dict:
         "port": int(os.getenv(f"{name.upper()}_PORT", PORTS[name])),
         "mailbox": not LOCAL,
         "publish_agent_details": not LOCAL,
+        "description": DESCRIPTIONS[name],
     }
+    if readme_path(name):
+        kwargs["readme_path"] = readme_path(name)
     if LOCAL:
         # Point at a closed local port so test agents never register anywhere.
         kwargs["agentverse"] = "http://127.0.0.1:9"

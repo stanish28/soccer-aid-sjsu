@@ -53,7 +53,19 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Fill in `.env`. Each agent needs its seed. The seed decides the agent's address, and the orchestrator finds the other agents by deriving their addresses from the seeds in its own `.env`, so all eight agents in one running copy need seeds from the same `.env`. While developing, use your own seeds. The submission seeds run on one machine only, because two machines with the same seed fight over one mailbox. Never commit `.env`.
+Fill in `.env`. For the seeds, paste the output of this:
+
+```bash
+python -m launchkit.run_all --new-seeds
+```
+
+Then check what is still missing (it never prints the values):
+
+```bash
+python -m launchkit.run_all --check
+```
+
+Each agent needs its seed. The seed decides the agent's address, and the orchestrator finds the other agents by deriving their addresses from the seeds in its own `.env`, so all eight agents in one running copy need seeds from the same `.env`. While developing, use your own seeds. The submission seeds run on one machine only, because two machines with the same seed fight over one mailbox. Never commit `.env`.
 
 Start everything:
 
