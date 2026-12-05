@@ -14,7 +14,7 @@ Our entry for SJSU Fetch-a-thon 2026 (Fetch.ai Personal Agent Hackathon, Decembe
 | Demo video | _to be added_ |
 | ASI:One shared chat | _to be added_ |
 | LaunchKit on Agentverse (`@launchkit`) | _to be added_ |
-| Other agents on Agentverse | _to be added_ (one link per agent, in the table under [Agents](#agents)) |
+| Other agents on Agentverse | _to be added_, one per agent in the Profile column under [Agents](#agents) |
 
 ## Who it's for
 
@@ -38,16 +38,16 @@ You talk to one agent, LaunchKit. It hands the work to specialist agents, posts 
 
 ## Agents
 
-| Agent | Name | Handle | Job | Address |
-| --- | --- | --- | --- | --- |
-| `orchestrator` | `LaunchKit` | `@launchkit` | The only agent you chat with: intake, approvals, payments, the kit | `agent1...` |
-| `market` | `launchkit-market` | `@launchkit-market` | Local competitors, typical price, demand | `agent1...` |
-| `supplier` | `launchkit-supplier` | `@launchkit-supplier` | Real suppliers, unit cost, minimum order | `agent1...` |
-| `finance` | `launchkit-finance` | `@launchkit-finance` | Price, margin after card fees, first order cost, break-even | `agent1...` |
-| `brand` | `launchkit-brand` | `@launchkit-brand` | Name ideas, tagline, colors | `agent1...` |
-| `website` | `launchkit-website` | `@launchkit-website` | Writes a one-page site and puts it online | `agent1...` |
-| `social` | `launchkit-social` | `@launchkit-social` | Bio, three launch posts, handle ideas and sign-up links for Instagram, TikTok and X | `agent1...` |
-| `demo_supplier` | `launchkit-demo-supplier` | `@lk-demo-supplier` | Demo Supplier (simulated): quotes, negotiates and takes a test deposit | `agent1...` |
+| Agent | Name | Handle | Job | Address | Profile |
+| --- | --- | --- | --- | --- | --- |
+| `orchestrator` | `LaunchKit` | `@launchkit` | The only agent you chat with: intake, approvals, payments, the kit | `agent1...` | _to be added_ |
+| `market` | `launchkit-market` | `@launchkit-market` | Local competitors, typical price, demand | `agent1...` | _to be added_ |
+| `supplier` | `launchkit-supplier` | `@launchkit-supplier` | Real suppliers, unit cost, minimum order | `agent1...` | _to be added_ |
+| `finance` | `launchkit-finance` | `@launchkit-finance` | Price, margin after card fees, first order cost, break-even | `agent1...` | _to be added_ |
+| `brand` | `launchkit-brand` | `@launchkit-brand` | Name ideas, tagline, colors | `agent1...` | _to be added_ |
+| `website` | `launchkit-website` | `@launchkit-website` | Writes a one-page site and puts it online | `agent1...` | _to be added_ |
+| `social` | `launchkit-social` | `@launchkit-social` | Bio, three launch posts, handle ideas and sign-up links for Instagram, TikTok and X | `agent1...` | _to be added_ |
+| `demo_supplier` | `launchkit-demo-supplier` | `@lk-demo-supplier` | Demo Supplier (simulated): quotes, negotiates and takes a test deposit | `agent1...` | _to be added_ |
 
 The lead fills in the addresses from the machine that runs the submission seeds. An address comes from its agent's seed, so it can only be printed where the eight seeds are in `.env`:
 
@@ -195,7 +195,7 @@ Next:
 
 ## Safety rules the code enforces
 
-- `LIVE_MODE=false` by default. Every money tool calls `config.require_test_mode` first, and Stripe refuses any key that isn't a test key.
+- `LIVE_MODE=false` by default. The Buy link and the supplier deposit call `config.require_test_mode` first and refuse to run in live mode. While `LIVE_MODE` is false, the $49 checkout refuses a Stripe key that isn't a test key and accepts only a test-mode payment. The Buy link refuses a non-test key every time, and the supplier deposit is test funds only.
 - No money moves without an approval card showing the amount, who gets it and whether it can be undone. One approval covers one action, and an approval can't be replayed.
 - LaunchKit pays a deposit only if the amount matches what the founder approved, to the cent, and only once.
 - It accepts results only from the agent it asked, and payments only for the checkout it created.
@@ -207,7 +207,7 @@ Next:
 The organisers said teams may use tools built before the hackathon, as long as they say which parts are reused.
 
 - All the code on `main` (the agents, the tools, the tests and the docs) was written during the hackathon.
-- The launch-video and site-check tooling on the `claude/media-tools` branch (`media/`) is adapted from a team member's personal launch-video toolkit built before the hackathon. It isn't merged into `main` and the agents don't use it.
+- The launch-video and site-check tooling on the `claude/media-tools` branch (`media/`) is adapted from a personal launch-video toolkit built before the hackathon. It isn't merged into `main` and the agents don't use it.
 
 ## Layout
 
