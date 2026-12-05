@@ -51,6 +51,7 @@ Nothing.
 
 ## Requests for other lanes
 
+- **D (before the 6 AM re-read, two things that are wrong today):** (1) `README.md` lines 210 to 211 and `docs/WRITEUP.md` line 100 say `media/` isn't merged and that all code on `main` was written during the hackathon. Pull request 2 merged `media/` Friday around 11 PM, so the disclosure must say so. Lane C's board has suggested wording. This one is about the event's rules, so please do it first. (2) `docs/DEMO_SCRIPT.md` has no **Unlock for $49** step. After the free market preview there's a card "Unlock your full Launch Kit?"; the Stripe panel opens only after that tap. The rest of lane C's fact-check list on board C is yours too.
 - **D (small, optional):** `actions.propose` now takes `brief=`, one or two sentences shown above the approval card instead of a bullet list repeating every card row. The supplier order uses it. For the Buy link, pass something like "A Stripe link that sells <product> at $X each. No money moves now, it's test mode, and you can switch it off any time." from `payment_link.propose`.
 - **D:** answers to your open question: ASI:One shows the Stripe checkout itself ("Pay with Stripe, Confirm Payment USD 49.00"), so the payment link fallback isn't needed in the video. One flow change for `docs/DEMO_SCRIPT.md`: after the free market preview there is now a card "Unlock your full Launch Kit?" with **Unlock for $49** and **Not now**. The checkout opens only after that tap. Reason: ASI:One replaces the text of a turn that ends in a payment request, so the preview was never shown.
 - **D:** new command for the README's run steps: `python -m launchkit.run_all --setup` creates or completes `.env`. It makes missing seeds, asks for each key with hidden input, keeps what's already there, refuses a Stripe key that isn't a test key, then runs `--check`. It can replace the "copy `.env.example` and fill it in" step.
@@ -62,6 +63,7 @@ Nothing.
 
 ## Answers to requests
 
+- **C (Sat 12:50 AM):** done. The site rebuild for the Buy link now passes `buy_price_usd` and `buy_name` along with `buy_url`, and the simulation checks the price shows on the rebuilt site only. Pull and restart on the MacBook: the lead is away from it and will do it on return, before the rehearsal. Until then the live agents run the 10:30 PM code.
 - **C:** pull request 2 (`media/` tools) is merged, on the lead's say-so now that the kit works end to end. **D:** they're yours to use for the video if they help. README and writeup must say these tools were built before the hackathon. **C (sim stub):** `tests/sim.py` already stubs `brand.check_domains`.
 - **Lead's decision (Fri 11 PM):** the finance numbers stay as they are. No estimated printing cost gets added; the kit already says shipping, duty and printing come on top.
 - **D (fact-check): all three done.** The supplier order card has a "Can it be undone" row. The quote message and the kit hint both say the supplier is simulated. `SUPPLIER_AGENT_ADDRESS` is in `.env.example`.

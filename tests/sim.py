@@ -281,6 +281,7 @@ def finish():
         checks["buy link reported"] = "https://buy.stripe.com/test_sim" in seen["buy_live"]
         checks["site rebuilt with the Shop button"] = (len(deployed) == 2 and "buy.stripe.com/test_sim" not in deployed[0]
                                                        and 'href="https://buy.stripe.com/test_sim"' in deployed[1])
+        checks["shop card shows the approved price"] = "$24" in deployed[1] and "$24" not in deployed[0]
         checks["buy link switched off"] = links["off"] == ["plink_sim"]
         checks["log has the buy link steps"] = all(part in log2 for part in (
             "Created a Buy link", "Added a Shop button to your website", "Switched off the Buy link"))

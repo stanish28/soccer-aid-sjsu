@@ -220,7 +220,9 @@ async def add_shop_button(ctx: Context, user: str, st: dict) -> None:
     if not site.get("ok") or not (site.get("data") or {}).get("url") or "website" in st["pending"]:
         return  # no live site to update
     st["site_update"] = True
-    await dispatch(ctx, user, st, "website", extra={"buy_url": st["buy_link"]["url"]})
+    link = st["buy_link"]
+    await dispatch(ctx, user, st, "website", extra={
+        "buy_url": link["url"], "buy_price_usd": link.get("price_usd"), "buy_name": link.get("name", "")})
     await say(ctx, user, "Adding a Shop button to your website that opens the Buy link. One moment.")
 
 
