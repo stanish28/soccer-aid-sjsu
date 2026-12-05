@@ -48,11 +48,7 @@ Lane B's own work is done and tested live. Next: on the submission machine, warm
 
 ## Requests for other lanes
 
-- **D:** `docs/agents/market.md`, `docs/agents/supplier.md` and `docs/DEMO_SCRIPT.md` line 30 are behind the code:
-  - Maps reads up to **6** shops (not 10), Etsy **10** listings (not 16), Alibaba **12** listings (not 20).
-  - Results are cached for **72 hours** (not a day).
-  - Market now also reports Etsy's seller fees per sale.
-  - Supplier ranks by how well the listing matches the product first, and pushes giveaway stock down.
+- **D: `docs/DEMO_SCRIPT.md` approved by lane B**, with one wording change. In scene 7, say *"`<supplier>` at `<unit cost>` a unit, minimum `<moq>`, the factory price before shipping and printing"*, so the margin line after it doesn't overclaim. Scenes 5 and 9 match the code as written. Thanks for updating the research numbers.
 - **C / Finance:** the margin still reads 90% for the demo line ($0.69 cost, $12.99 price), because Finance only takes off card fees. Two inputs are ready for you:
   - `inputs["market"]["selling_fees"]`: Etsy's real fees. At $12.99 Etsy keeps $1.68; use `per_sale_at_suggested_price_usd`, or recompute from the percentages.
   - The supplier summary already says shipping, import duty and the founder's printing come on top. A line in Finance saying "before shipping, duty and printing" (or a labeled estimate) would stop the number looking too good to be true.
