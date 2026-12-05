@@ -17,7 +17,7 @@ From the lead's MacBook, which holds the submission seeds (Dec 4, 9:15 PM). Thes
 | social | launchkit-social | `@launchkit-social` | `agent1q0j4nfv5ffvy4376dh6ecs2h8jtamjre2vnc38vw3tc0rn52jsjkkwdjkfy` |
 | demo_supplier | launchkit-demo-supplier | `@lk-demo-supplier` | `agent1qdjjaege2eda533y3qgcug2hrnkl3rcn7selmjf4u503hytjz47mc6prwfx` |
 
-Profile pages should be at `https://agentverse.ai/agents/details/<address>/profile` once each mailbox is connected. Not connected yet.
+Profile pages should be at `https://agentverse.ai/agents/details/<address>/profile`. **All eight mailboxes were connected at 9:25 PM Dec 4**, so the profiles are published with the handles, descriptions, avatar and READMEs as of that time. Anything changed after that needs another Connect.
 
 ## Tasks, in order
 
