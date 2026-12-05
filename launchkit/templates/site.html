@@ -152,33 +152,59 @@ html.motion h2 { transform: perspective(700px) rotateY(calc((1 - var(--p, 1)) * 
   </footer>
 </div>
 <script>
+/* Smooth scroll-scrubbed motion. Scrolling stays native; every animated value eases toward where the
+   scroll says it should be, so motion glides and settles like a video timeline. Positions come from the
+   layout (offsetTop), not the transformed boxes, so a moving element never feeds back into itself. */
 (function () {
   var root = document.documentElement;
   if (!window.matchMedia || !window.requestAnimationFrame || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   root.classList.add("motion");
-  var tracked = [].slice.call(document.querySelectorAll("[data-p], .cards li"));
-  var mx = 0, my = 0, queued = false;
+  var items = [].slice.call(document.querySelectorAll("[data-p], .cards li")).map(function (el) {
+    return { el: el, through: el.getAttribute("data-p") === "through", top: 0, height: 0, cur: -1 };
+  });
+  var vals = { s: -1, sp: -1, mx: 0, my: 0 }, aim = { s: 0, sp: 0, mx: 0, my: 0 };
+  var h = 0, last = 0, running = false;
   function clamp(v) { return Math.max(0, Math.min(1, v)); }
-  function update() {
-    queued = false;
-    var h = window.innerHeight, y = window.scrollY, max = root.scrollHeight - h;
-    root.style.setProperty("--s", Math.min(y / h, 1.2).toFixed(4));
-    root.style.setProperty("--sp", (max > 0 ? y / max : 0).toFixed(4));
-    root.style.setProperty("--mx", mx.toFixed(3));
-    root.style.setProperty("--my", my.toFixed(3));
-    tracked.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      var p = el.getAttribute("data-p") === "through" ? (h - r.top) / (h + r.height) : (h - r.top) / (h * 0.55);
-      el.style.setProperty("--p", clamp(p).toFixed(4));
+  function measure() {
+    h = window.innerHeight;
+    items.forEach(function (it) {
+      var top = 0, node = it.el;
+      while (node) { top += node.offsetTop; node = node.offsetParent; }
+      it.top = top; it.height = it.el.offsetHeight;
     });
   }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-  window.addEventListener("scroll", queue, { passive: true });
-  window.addEventListener("resize", queue);
+  function ease(current, target, k) {
+    if (current < -0.5) return target;                 // first frame: start where the page already is
+    var next = current + (target - current) * k;
+    return Math.abs(target - next) < 0.0004 ? target : next;
+  }
+  function frame(now) {
+    var dt = Math.min(64, now - (last || now)); last = now;
+    var k = 1 - Math.pow(0.86, dt / 16.67);            // about 14% of the way per 60 fps frame
+    var y = window.scrollY, max = root.scrollHeight - h, moving = false;
+    aim.s = Math.min(y / h, 1.2); aim.sp = max > 0 ? y / max : 0;
+    ["s", "sp", "mx", "my"].forEach(function (key) {
+      var next = ease(vals[key], aim[key], key === "mx" || key === "my" ? k * 0.6 : k);
+      if (next !== aim[key]) moving = true;
+      if (next !== vals[key]) { vals[key] = next; root.style.setProperty("--" + key, next.toFixed(4)); }
+    });
+    items.forEach(function (it) {
+      var rel = it.top - y;
+      var target = clamp(it.through ? (h - rel) / (h + it.height) : (h - rel) / (h * 0.55));
+      var next = ease(it.cur, target, k);
+      if (next !== target) moving = true;
+      if (next !== it.cur) { it.cur = next; it.el.style.setProperty("--p", next.toFixed(4)); }
+    });
+    if (moving) requestAnimationFrame(frame); else { running = false; last = 0; }
+  }
+  function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  window.addEventListener("scroll", wake, { passive: true });
+  window.addEventListener("resize", function () { measure(); wake(); });
+  window.addEventListener("load", function () { measure(); wake(); });
   window.addEventListener("pointermove", function (e) {
-    mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; queue();
+    aim.mx = e.clientX / window.innerWidth - 0.5; aim.my = e.clientY / window.innerHeight - 0.5; wake();
   }, { passive: true });
-  update();
+  measure(); wake();
 })();
 </script>
 </body>
