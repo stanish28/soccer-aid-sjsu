@@ -64,7 +64,7 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
         _SYSTEM,
         f"Brand: {name}\nTagline: {brand.get('tagline', '')}\nProduct: {brief.product}\n"
         f"City: {brief.location}\nWhere it sells: {brief.sales_channel}",
-        max_tokens=700,
+        max_tokens=1500,  # its many rules make the model think longer; 700 got cut off now and then
     ) or {}
     bio = _clean(reply.get("bio")) if isinstance(reply, dict) else ""
     posts = [_clean(p) for p in (reply.get("posts") or [] if isinstance(reply, dict) else []) if _clean(p)]
