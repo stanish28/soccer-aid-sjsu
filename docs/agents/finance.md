@@ -13,6 +13,7 @@ A specialist agent inside LaunchKit. It works out whether a side hustle's number
 - Takes off card fees at Stripe's standard US online rate, 2.9% plus 30 cents.
 - Prices the first order from the supplier's unit cost and minimum order, and checks it against the budget.
 - Counts the sales needed to earn back the first order.
+- Says so when the supplier's price leaves out shipping and import duty, since the real margin will be lower.
 - Refuses to report a plan where each sale loses money.
 
 ## Input and output
@@ -33,7 +34,7 @@ Its `data` includes `price_usd`, `margin_per_unit_usd`, `margin_percent`, `first
 
 ## Limitations
 
-- Shipping, import duty, packaging and marketplace fees are not included yet.
+- Shipping, import duty, packaging and marketplace fees aren't in the numbers. It flags shipping and duty, but doesn't estimate them.
 - Card fees assume US online payments.
 - It needs the supplier's unit cost and minimum order. Without them it reports that the step didn't finish.
 - Estimates, not financial or tax advice.

@@ -9,8 +9,10 @@ A specialist agent inside LaunchKit. Using the brand agent's name, tagline and c
 
 ## What it does
 
-- Asks the ASI:One model for a headline, a subheading, three features and a short about section. The prompt forbids invented awards, reviews and customer counts.
-- Fills a page template in the brand's colors. Every piece of text is escaped before it goes into the page.
+- Asks the ASI:One model for a headline, a subheading, three features and a short about section. The prompt allows only the facts it's given: no invented materials, staff, workshop, shipping terms, awards, reviews, customer counts or prices.
+- Builds a phone-first page: a header with the brand's initials, the headline, a pattern panel in the brand's colors, three feature cards and an About section. It stacks on a phone and goes two columns on wider screens.
+- Escapes every piece of text. It only uses the brand's colors if they're valid and readable (at least 4.5:1 contrast), otherwise a safe default palette.
+- Shows a **Shop** button when it's given a Buy link (an `https://` `buy_url`). Without one, the page says it's launching soon in the founder's city.
 - Deploys the page to Vercel and returns its public link.
 
 ## Input and output
@@ -23,11 +25,14 @@ It receives a `TaskRequest` with the brief and the brand agent's result:
  "inputs": {"brand": {"name": "…", "tagline": "…", "colors": ["#FAF7F2", "#1F2933", "#C2410C"]}}}
 ```
 
+An optional `"buy_url"` in `inputs` adds the Shop button.
+
 It replies with a `TaskResult`. Its `data` holds `url`, the public link, and `html`, the page itself.
 
 ## Limitations
 
-- One page, no shop or checkout yet.
+- One page. Buying happens on the Stripe Buy link the Shop button opens, in test mode.
+- If the model doesn't write the copy, it reports that the step didn't finish rather than publish a thin page.
 - Without a Vercel token on the deployment, it writes the page but can't put it online, and says so.
 - Publishing to Vercel hasn't been confirmed against the live service yet.
 

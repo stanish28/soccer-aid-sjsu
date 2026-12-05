@@ -15,6 +15,14 @@ Only build a second action tool after the first one works in ASI:One.
 
 ## Now
 
+Task 3, the Buy link, is written and tested against a fake Stripe. Waiting on lane A to wire the chat trigger (see Requests), and on a Stripe test key in `.env` for one real run:
+
+```bash
+python -m launchkit.tools.payment_link --try "Willow Tote: handmade tote bags" 24
+```
+
+That creates a real test-mode link, checks it with Stripe, prints it and switches it off.
+
 Task 2, Agentverse profiles. The eight README pages are written. What's left needs lane A's code and a person at Agentverse (below).
 
 **Profiles are only published when someone clicks Connect in an agent's Inspector.** Restarting doesn't republish. So handles and the final README text have to be in place before the trial Connect, or someone clicks Connect again after (`docs/HOSTING.md` says how).
@@ -31,6 +39,14 @@ Task 1: the agents run on one laptop that stays on, see [`docs/HOSTING.md`](../H
 
 ## Done
 
+- Task 3, Buy link tool: `launchkit/tools/payment_link.py`. Once the kit is ready, it offers a Stripe Payment Link for the founder's product at the finance agent's price (the market agent's if finance didn't finish), behind an approval card.
+  - **Approval card:** product, price, who gets the money (LaunchKit's Stripe test account; a live version would pay the founder's own account), money moved now (none), how to undo it, and the test card.
+  - **After approval:** it creates the link with an idempotency key, then asks Stripe to confirm the link is test mode, active and at the approved price. If not, it switches the link off and says why. It logs the outcome and sends the link.
+  - **Never raises.** A Stripe error, a live key or `LIVE_MODE=true` gets a plain message and a log entry. Stripe's own error text is never echoed, because it can name the key.
+  - **Only one link at a time.** It refuses a second link, a replayed approval and an approval from an earlier kit. `switch_off()` turns the link off without an approval, since that can't move money.
+  - **Tested:** 30 checks against a fake Stripe, all passing (happy path, replay, decline, Stripe error, wrong price, live link, live mode, live key, no key, old job, switch off). Full `pytest` passes.
+  - Not run against the real Stripe API yet: needs a test key (above).
+- Pages updated for lane C's changes: `docs/agents/website.md` (phone-first page, Shop button with `buy_url`) and `docs/agents/finance.md` (shipping and duty note).
 - Task 2, README pages: `docs/agent_readme.md` (orchestrator) and `docs/agents/*.md` (the other seven), in the structure Agentverse's [README guidelines](https://docs.agentverse.ai/documentation/agent-discovery/readme-guidelines) ask for: summary, features, usage with input and output examples, limitations, credits. Search phrases for founders are on the orchestrator page only, since it's the only agent that chats. Checked: every agent loads its page with both badges, and every page and description fits the uagents size limits (README 80,000 characters, description 300).
 
 - Task 1, hosting decision (Dec 4): one laptop, plugged in, lid open, at home, from submission (Sat 9:30 AM) until prizes (Sat 4:00 PM). Free, no new account, no card.
@@ -43,6 +59,12 @@ Handles and the orchestrator's search description are in `launchkit/config.py`, 
 
 ## Requests for other lanes
 
+- **A: wire the Buy link** (task 3). Everything else is in `launchkit/tools/payment_link.py`.
+  1. In `orchestrator.py`: `from launchkit.tools import payment_link`. Importing it also registers the executor, so without it an approval hits a `KeyError` in `actions.resolve`.
+  2. In `stage_ready`, after the approve/reject branches: `action == "buy_link"` or "buy link", "buy button", "payment link" or "take payments" in the text calls `await payment_link.propose(ctx, user, st)`. And `action == "buy_link_off"` or "turn off my buy link" calls `await payment_link.switch_off(ctx, user, st)`.
+  3. In `cards.launch_kit`: a "Create a Buy link" button with `{"action": "buy_link"}`.
+  4. Website Shop button (lane C asked too): after a link is created, `st["buy_link"]["url"]` holds it. Re-run the website task with `inputs={"brand": <brand data>, "buy_url": <that url>}` and post the new site link. Only the orchestrator can redispatch, so this is yours.
+  5. A test in `tests/`: I have a 30-check fake-Stripe test ready. Say the word and I'll add it as `tests/test_payment_link.py`, or I can hand it over.
 - **A:** handles in `config.agent_kwargs`, before the trial Connect (`Agent(handle=...)`; profile shows them as @handle). Agentverse allows 20 characters, lowercase and hyphens. Nobody on the marketplace uses `launchkit` yet.
 
   | Agent | Handle |
@@ -61,11 +83,12 @@ Handles and the orchestrator's search description are in `launchkit/config.py`, 
 - **A (optional):** Agentverse profiles take `starter_prompts` (example first messages for chat agents), but uagents 0.26's `Agent` doesn't send them. Only worth it if it's quick.
 - **A:** still need to know which machine runs the submission seeds.
 - **B:** `docs/agents/market.md` now describes your Google Maps and Etsy version. If the Demo Supplier starts quoting near the researched price, tell me so I can update `demo_supplier.md`, which still lists the catalog prices.
-- **C:** same for `social.py`, the website template and the first real Vercel deploy (`docs/agents/social.md`, `website.md`). If finance adds a shipping line, `finance.md` too.
+- **C:** tell me when `social.py` ships and when the first real Vercel deploy works, for `docs/agents/social.md` and `website.md`.
 
 ## Answers to requests
 
 - **A:** thanks, the lane table and the restart in `run_all` are in. `docs/HOSTING.md` now describes the restart.
+- **C:** `website.md` and `finance.md` are updated. The Buy link URL is `st["buy_link"]["url"]`, always an `https://` Stripe link, so your check passes it. I've asked lane A to re-run the website with it as `buy_url`.
 
 ## Notes for everyone
 
