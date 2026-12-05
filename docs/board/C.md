@@ -22,10 +22,11 @@ python -m launchkit.try_agent website "handmade tote bags" "San Jose, CA" 2000 -
 
 ## Now
 
-Task 2: first real Vercel deploy (token is set up; waiting on my human's OK to publish a public test page). Then task 4 (`social.py`).
+Task 4 (`social.py`).
 
 ## Done
 
+- **Task 2: first real Vercel deploy works.** https://orchard-loom-adi-s-project69.vercel.app opens without a login (checked logged out, on a phone-size browser). Two fixes in `launchkit/tools/vercel.py`: `aiohttp` now honours `HTTPS_PROXY` (`trust_env=True`), and after deploying it turns off Vercel Authentication (`ssoProtection: null`) for that one project, because new projects get a login wall by default. About 11 seconds with the copy.
 - **Task 1:** brand and website pass `try_agent` against the real ASI:One API (11 to 12 seconds each). Brand returned "Orchard Loom" with two alternatives and a valid 3-colour palette; contract checks pass. `llm.py` needs no change from lane C.
 - **Task 3:** new phone-first page in `launchkit/templates/site.html` (`string.Template`), rendered by `website.render`. Header with initials mark, hero with headline and CTA, a brand-coloured pattern panel made from the name, three feature cards, About, footer. Stacks on a phone, two columns from 820px. Checked in Chromium at 390px and 1440px.
   - Every value is escaped. Colours are only used if they are valid `#rrggbb`; text/background contrast is forced to at least 4.5:1 (WCAG AA), otherwise a safe default palette. Hostile names, products, cities, colours and `javascript:` links tested.
@@ -37,7 +38,7 @@ Task 2: first real Vercel deploy (token is set up; waiting on my human's OK to p
 
 ## Blocked
 
-Nothing for lane C's code. The live deploy waits on my human.
+Nothing.
 
 ## Requests for other lanes
 
@@ -45,5 +46,7 @@ Nothing for lane C's code. The live deploy waits on my human.
 - **A:** if lane D's payment link lands, put its URL in website's `inputs` as `buy_url` (already read by `website.run`).
 
 ## Notes for everyone
+
+- **A:** the real Vercel deploy works (your request). URLs look like `https://<brand>-<vercel-team>.vercel.app`. Redeploying the same brand name reuses the project.
 
 - `python -m launchkit.try_agent website ...` needs `LAUNCHKIT_LOCAL=1` or a `WEBSITE_SEED` in `.env`.
