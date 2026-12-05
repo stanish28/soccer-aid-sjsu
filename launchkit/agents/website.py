@@ -153,19 +153,41 @@ def _noun(product: str) -> str:
     return " ".join(words)
 
 
+# Simple drawings for common product types, in the brand's colours, on a 200x200 canvas.
+# Each takes (accent, ink) and leaves a free area around (100, 128) for the initials.
+_DRAWINGS = [
+    (r"\b(tote|bag|handbag|purse)", lambda a, k: (
+        f'<path d="M70 70 C70 22 130 22 130 70" fill="none" stroke="{k}" stroke-width="9" stroke-linecap="round"/>'
+        f'<path d="M84 70 C84 40 116 40 116 70" fill="none" stroke="{k}" stroke-opacity=".35" stroke-width="5"/>'
+        f'<path d="M42 66 H158 L170 180 H30 Z" fill="{a}"/><path d="M42 66 H158 L160 84 H40 Z" fill="{k}" fill-opacity=".12"/>')),
+    (r"\b(mug|cup)", lambda a, k: (
+        f'<path d="M150 88 C186 88 186 150 146 150" fill="none" stroke="{a}" stroke-width="14"/>'
+        f'<rect x="40" y="62" width="114" height="122" rx="18" fill="{a}"/>'
+        f'<ellipse cx="97" cy="66" rx="57" ry="9" fill="{k}" fill-opacity=".2"/>'
+        f'<path d="M80 44 C72 32 90 26 82 12 M108 44 C100 32 118 26 110 12" fill="none" stroke="{k}" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>')),
+    (r"\bcandle", lambda a, k: (
+        f'<path d="M100 18 C116 38 112 56 100 60 C88 56 84 38 100 18 Z" fill="{a}" fill-opacity=".75"/>'
+        f'<path d="M100 60 V76" stroke="{k}" stroke-width="4"/>'
+        f'<rect x="48" y="76" width="104" height="112" rx="14" fill="{a}"/>'
+        f'<rect x="48" y="76" width="104" height="18" rx="9" fill="{k}" fill-opacity=".15"/>')),
+    (r"\b(shirt|tee|t-shirt|hoodie|sweatshirt|sweater|jacket)", lambda a, k: (
+        f'<path d="M72 30 L30 54 L46 92 L62 84 V186 H138 V84 L154 92 L170 54 L128 30 C122 46 78 46 72 30 Z" fill="{a}"/>'
+        f'<path d="M72 30 C78 46 122 46 128 30" fill="none" stroke="{k}" stroke-opacity=".35" stroke-width="5"/>')),
+    (r"\bsticker", lambda a, k: (
+        f'<path d="M30 40 H170 V128 L118 180 H30 Z" fill="{a}"/>'
+        f'<path d="M170 128 L118 180 V140 Q118 128 130 128 Z" fill="{k}" fill-opacity=".25"/>')),
+]
+_BOX = lambda a, k: (f'<path d="M100 22 L174 56 V150 L100 184 L26 150 V56 Z" fill="{a}"/>'
+                     f'<path d="M26 56 L100 90 L174 56 M100 90 V184" fill="none" stroke="{k}" stroke-opacity=".25" stroke-width="5"/>')
+
+
 def _thumb(product: str, initials: str, colors: dict) -> str:
-    """A tote bag drawn in the brand colours with the initials printed on it, or the initials alone."""
-    e = html.escape
-    if not re.search(r"\b(tote|bag)", product.lower()):
-        return f'<div class="thumb" aria-hidden="true">{e(initials)}</div>'
-    a, ink, on = colors["accent"], colors["ink"], colors["on_accent"]
-    return ('<div class="thumb bag" aria-hidden="true"><svg viewBox="0 0 200 200">'
-            f'<path d="M70 70 C70 22 130 22 130 70" fill="none" stroke="{ink}" stroke-width="9" stroke-linecap="round"/>'
-            f'<path d="M84 70 C84 40 116 40 116 70" fill="none" stroke="{ink}" stroke-opacity=".35" stroke-width="5"/>'
-            f'<path d="M42 66 H158 L170 180 H30 Z" fill="{a}"/>'
-            f'<path d="M42 66 H158 L160 84 H40 Z" fill="{ink}" fill-opacity=".12"/>'
-            f'<text x="100" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, Arial" font-weight="800" '
-            f'font-size="44" letter-spacing="-2" fill="{on}">{e(initials)}</text></svg></div>')
+    """A drawing of the product type in the brand's colours with the initials printed on it."""
+    draw = next((d for pattern, d in _DRAWINGS if re.search(pattern, product.lower())), _BOX)
+    text = (f'<text x="100" y="142" text-anchor="middle" font-family="ui-sans-serif, system-ui, Arial" font-weight="800" '
+            f'font-size="40" letter-spacing="-2" fill="{colors["on_accent"]}">{html.escape(initials)}</text>')
+    return (f'<div class="thumb bag" aria-hidden="true"><svg viewBox="0 0 200 200">'
+            f'{draw(colors["accent"], colors["ink"])}{text}</svg></div>')
 
 
 def _shop(brief: Brief, name: str, copy: dict, buy_url: str, price: str, product_name: str, colors: dict) -> str:

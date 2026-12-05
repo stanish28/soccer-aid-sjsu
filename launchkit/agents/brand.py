@@ -15,7 +15,8 @@ _SYSTEM = (
     "You name small consumer brands. Given a product and city, propose 3 distinct brand names. "
     'Return {"options": [{"name": str, "tagline": str}], "colors": [str, str, str]} where colors are '
     "hex codes for background, text and accent with good contrast. Names: 1 or 2 words, easy to spell, "
-    "no existing famous brands."
+    "no existing famous brands. Taglines: at most 8 words, using only the product and city given; "
+    "do not claim materials or methods (hand-fired, organic, handmade and so on) unless the product says so."
 )
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 DEFAULT_COLORS = ["#FAF7F2", "#1F2933", "#C2410C"]

@@ -16,11 +16,11 @@ from launchkit.worker import make_worker
 _SYSTEM = (
     "Write social media launch copy for a new small brand. Return "
     '{"bio": str, "posts": [str, str, str]}. '
-    "Bio: at most 140 characters, says what the brand sells and where, no hashtags. "
+    "Bio: at most 140 characters, says what the brand sells and where, no hashtags, and does not say people can buy or shop yet. "
     "Posts, in order: 1) the brand is launching, 2) what the product is and who it is for, "
     "3) an invitation to follow and to see the new website through the link in the bio (do not say they can buy there yet). Each post at most 60 words, "
     "plain and warm, at most one emoji, then 3 to 5 relevant hashtags on the last line. "
-    "Use only facts given here. Do not invent prices, discounts, dates, materials, staff, a workshop, "
+    "Use only facts given here; the tagline may overstate, so trust the product wording over it. Do not invent prices, discounts, dates, materials, staff, a workshop, "
     "shipping terms, awards, reviews or customer counts."
 )
 
