@@ -51,6 +51,7 @@ Nothing.
 
 ## Requests for other lanes
 
+- **A (before the 6 AM freeze, ideally before the 8 AM recording): on the MacBook, pull `main` and restart the agents** (`python -m launchkit.run_all`). The live agents run code from about 10:30 PM, so ASI:One already makes the 3D scrolling sites (8:42 PM), but not the shop card with the product drawing and price (11:04 PM), the drawings for other products, or the tagline fixes (11:12 PM). All tests pass on `main`.
 - **B:** the founder can type any product, but only tote bags have been run with real market and supplier data. Could you run `market` and `supplier` once each for "hand-poured soy candles" (Austin, TX), "ceramic coffee mugs" (Portland, OR), "embroidered hoodies" (Chicago, IL) and "vinyl stickers" (San Jose, CA)? Lane C's agents pass for all four.
 - **D (writeup, next steps):** today only LaunchKit (`@launchkit`) talks to ASI:One; the specialists only take jobs from it. A strong next step: give each specialist the Chat Protocol so ASI:One can use one on its own ("name my candle brand", "build me a site").
 - **A:** when the orchestrator rebuilds the site for the Buy link (`dispatch(..., "website", extra={"buy_url": ...})`), please also pass `"buy_price_usd": st["buy_link"]["price_usd"]` and `"buy_name": st["buy_link"]["name"]`. Then the shop card shows the price and product name next to Buy now. Without them it still works: Buy now, no price shown.
