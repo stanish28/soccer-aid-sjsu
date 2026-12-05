@@ -34,6 +34,7 @@ APIFY_TOKEN = os.getenv("APIFY_TOKEN", "")
 
 KIT_PRICE_USD = float(os.getenv("KIT_PRICE_USD", "49"))
 # Seconds the orchestrator waits for one specialist before moving on without it.
+DISPLAY_TZ = os.getenv("DISPLAY_TZ", "America/Los_Angeles")  # times in the action log
 TASK_TIMEOUT = float(os.getenv("TASK_TIMEOUT", "120"))
 # How far below the supplier's first quote the orchestrator counters.
 NEGOTIATION_TARGET = float(os.getenv("NEGOTIATION_TARGET", "0.05"))

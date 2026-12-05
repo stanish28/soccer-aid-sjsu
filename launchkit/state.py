@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 
 from uagents import Context
 
+from launchkit import config
+
 
 def load(ctx: Context, user: str) -> dict:
     value = ctx.storage.get(f"user:{user}")
@@ -28,10 +30,20 @@ def user_for_job(ctx: Context, job_id: str) -> str | None:
     return ctx.storage.get(f"job:{job_id}")
 
 
+def _clock() -> str:
+    """The time a founder reads in the action log, e.g. "10:30 PM PST". UTC if the zone data is missing."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo(config.DISPLAY_TZ)).strftime("%I:%M %p %Z").lstrip("0")
+    except Exception:
+        return datetime.now(timezone.utc).strftime("%H:%M UTC")
+
+
 def log_action(st: dict, what: str, result: str, approved: bool | None = None) -> None:
     """Every action the agents take on the founder's behalf, for 'what have you done so far?'."""
     st.setdefault("log", []).append({
-        "at": datetime.now(timezone.utc).strftime("%H:%M UTC"),
+        "at": _clock(),
         "what": what,
         "approved": approved,
         "result": result,
