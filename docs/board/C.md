@@ -1,6 +1,6 @@
 # Lane C: Brand, site, social
 
-**Owner:** _your name_
+**Owner:** Aditya03Soni
 
 ## Tasks, in order
 
@@ -22,10 +22,17 @@ python -m launchkit.try_agent website "handmade tote bags" "San Jose, CA" 2000 -
 
 ## Now
 
+Task 1: brand and website through `try_agent` with a real ASI:One key. Waiting on the key (see Blocked). Meanwhile starting task 3 (the site template) and task 4 (`social.py`), which can be built and tested with sample copy.
+
 ## Done
 
 ## Blocked
 
+Tasks 1 and 2 need `ASI1_API_KEY` and a `VERCEL_TOKEN` on this machine.
+
 ## Requests for other lanes
+
+- **A:** put `Aditya03Soni` as lane C's owner in the `AGENTS.md` lane table.
+- **A:** share the ASI:One key privately (your task 1).
 
 ## Notes for everyone
