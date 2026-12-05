@@ -5,7 +5,7 @@
 
 A specialist agent inside LaunchKit. It works out whether a side hustle's numbers add up: selling price, profit per sale after card fees, the cost of the first order, how many sales it takes to break even, and whether all of it fits the budget. It is plain arithmetic on the supplier's and market agent's numbers, with no model guessing.
 
-**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
+**To use it, chat with LaunchKit (`@launchkit`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
 ## What it does
 

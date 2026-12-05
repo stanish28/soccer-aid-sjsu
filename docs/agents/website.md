@@ -5,7 +5,7 @@
 
 A specialist agent inside LaunchKit. Using the brand agent's name, tagline and colors, it writes a one-page site for the new brand and deploys it to Vercel, then hands back the link.
 
-**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
+**To use it, chat with LaunchKit (`@launchkit`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
 ## What it does
 
@@ -21,7 +21,7 @@ It receives a `TaskRequest` with the brief and the brand agent's result:
 
 ```json
 {"task": "website",
- "brief": {"product": "handmade tote bags", "location": "San Jose, CA", "budget_usd": 2000},
+ "brief": {"product": "custom printed tote bags", "location": "San Jose, CA", "budget_usd": 2000},
  "inputs": {"brand": {"name": "…", "tagline": "…", "colors": ["#FAF7F2", "#1F2933", "#C2410C"]}}}
 ```
 
@@ -34,7 +34,7 @@ It replies with a `TaskResult`. Its `data` holds `url`, the public link, and `ht
 - One page. Buying happens on the Stripe Buy link the Shop button opens, in test mode.
 - If the model doesn't write the copy, it reports that the step didn't finish rather than publish a thin page.
 - Without a Vercel token on the deployment, it writes the page but can't put it online, and says so.
-- Publishing to Vercel hasn't been confirmed against the live service yet.
+- The site lives at a `vercel.app` address, not the brand's own domain. Republishing the same brand name updates the same site.
 
 ## About
 

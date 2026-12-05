@@ -5,7 +5,7 @@
 
 A specialist agent inside LaunchKit. Using the brand agent's name and tagline, it drafts a profile bio and first posts, and hands the founder the sign-up link for each platform.
 
-**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
+**To use it, chat with LaunchKit (`@launchkit`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
 ## What it does
 
@@ -19,7 +19,7 @@ It receives a `TaskRequest` with the brief and the brand agent's result:
 
 ```json
 {"task": "social",
- "brief": {"product": "handmade tote bags", "location": "San Jose, CA", "budget_usd": 2000},
+ "brief": {"product": "custom printed tote bags", "location": "San Jose, CA", "budget_usd": 2000},
  "inputs": {"brand": {"name": "…", "tagline": "…"}}}
 ```
 

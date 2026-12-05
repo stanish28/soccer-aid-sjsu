@@ -5,7 +5,7 @@
 
 **This is not a real business.** It is a simulated factory agent that shows how LaunchKit buys stock from a supplier's own agent: a quote, one round of negotiation, a purchase order and a deposit paid through the Agent Payment Protocol. Its prices are made up, and no real money moves.
 
-**To see it in action, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One** and say "get a supplier quote" once your Launch Kit is ready.
+**To see it in action, chat with LaunchKit (`@launchkit`) in ASI:One** and say "get a supplier quote" once your Launch Kit is ready.
 
 ## What it does
 

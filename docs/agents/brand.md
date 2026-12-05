@@ -5,7 +5,7 @@
 
 A specialist agent inside LaunchKit. Given a product and a city, it proposes three brand names, each with a tagline, and a three-color palette that the website agent uses.
 
-**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
+**To use it, chat with LaunchKit (`@launchkit`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
 ## What it does
 
@@ -19,7 +19,7 @@ It receives a `TaskRequest` with the founder's brief:
 
 ```json
 {"task": "brand",
- "brief": {"product": "handmade tote bags", "location": "San Jose, CA", "budget_usd": 2000}}
+ "brief": {"product": "custom printed tote bags", "location": "San Jose, CA", "budget_usd": 2000}}
 ```
 
 It replies with a `TaskResult`. Its `data` holds:

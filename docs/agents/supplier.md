@@ -5,11 +5,11 @@
 
 A specialist agent inside LaunchKit. Given a product and a budget, it searches real Alibaba listings and recommends the supplier to start with, with a unit cost and minimum order the other LaunchKit agents build on.
 
-**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
+**To use it, chat with LaunchKit (`@launchkit`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
 ## What it does
 
-- Turns the product into a wholesale search term: "handmade tote bags" becomes "tote bags".
+- Turns the product into a wholesale search term: "custom printed tote bags" becomes "printed tote bags".
 - Reads up to 20 Alibaba listings through the Apify actor `piotrv1001/alibaba-listings-scraper`. Results are cached for a day.
 - Keeps only listings priced in US dollars, sold in countable units such as pieces, sets or pairs (not by the kilo or metre), with a clear unit price and minimum order. It drops machinery and bulk lots whose unit price is more than a quarter of the budget.
 - Uses the top of each listing's price range as the unit cost at the minimum order.
@@ -22,7 +22,7 @@ It receives a `TaskRequest` with the founder's brief:
 
 ```json
 {"task": "supplier",
- "brief": {"product": "handmade tote bags", "location": "San Jose, CA", "budget_usd": 2000, "sales_channel": "online"}}
+ "brief": {"product": "custom printed tote bags", "location": "San Jose, CA", "budget_usd": 2000, "sales_channel": "online"}}
 ```
 
 It replies with a `TaskResult`. Its `data` holds:

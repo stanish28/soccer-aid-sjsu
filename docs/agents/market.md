@@ -5,7 +5,7 @@
 
 A specialist agent inside LaunchKit. Given a product and a city, it finds shops selling that product nearby on Google Maps, checks what it sells for on Etsy, and reads whether it's selling right now. Its result is the free preview every founder sees before paying for the full Launch Kit, so it's built to answer in under 30 seconds.
 
-**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
+**To use it, chat with LaunchKit (`@launchkit`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
 ## What it does
 
@@ -20,7 +20,7 @@ It receives a `TaskRequest` with the founder's brief:
 
 ```json
 {"task": "market",
- "brief": {"product": "handmade tote bags", "location": "San Jose, CA", "budget_usd": 2000}}
+ "brief": {"product": "custom printed tote bags", "location": "San Jose, CA", "budget_usd": 2000}}
 ```
 
 It replies with a `TaskResult`. Its `data` holds:

@@ -46,7 +46,7 @@ On Windows: Settings → System → Power → never sleep when plugged in.
 pgrep -fl 'launchkit.agents\.'
 ```
 
-This should list eight agents. Then send "hi" to `launchkit-orchestrator` in ASI:One; it answers with the intake card.
+This should list eight agents. Then send "hi" to LaunchKit (`@launchkit`) in ASI:One; it answers with the intake card.
 
 Check this once an hour while judging runs.
 

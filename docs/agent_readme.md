@@ -23,8 +23,8 @@ You talk to this one agent. Behind it, a team of specialist Fetch.ai agents does
 Start with what you want to sell, your city and your budget:
 
 ```
-You:       I want to sell handmade tote bags in San Jose, CA with $2,000
-LaunchKit: Here's what I have: handmade tote bags in San Jose, CA, $2,000 budget,
+You:       I want to sell custom printed tote bags in San Jose, CA with $2,000
+LaunchKit: Here's what I have: custom printed tote bags in San Jose, CA, $2,000 budget,
            selling online. Reply yes to start, or tell me what to change.
 You:       yes
 LaunchKit: Great. First a free look at your local market. This takes a minute.
@@ -44,7 +44,7 @@ What it asks you for:
 
 | Detail | Example |
 |---|---|
-| What you'll sell | handmade tote bags |
+| What you'll sell | custom printed tote bags |
 | City and state | San Jose, CA |
 | Starting budget in US dollars | 2000 |
 | Where you'll sell | online, in person (markets, pop-ups), or both |
@@ -84,7 +84,7 @@ Things you can say at any time:
 
 | Agent | Job |
 |---|---|
-| `launchkit-orchestrator` | This agent: the chat, approvals, payments and the kit |
+| `LaunchKit` (`@launchkit`) | This agent: the chat, approvals, payments and the kit |
 | `launchkit-market` | Local competitors, typical price, demand |
 | `launchkit-supplier` | Real suppliers with unit cost and minimum order |
 | `launchkit-finance` | Price, margin, first order cost, break-even |
