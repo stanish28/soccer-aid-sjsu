@@ -43,6 +43,13 @@ async def fake_chat_json(system: str, user: str, max_tokens: int = 0):
 
 
 llm.chat_json = fake_chat_json
+
+
+async def no_domain_lookups(domains):  # keep the simulation off the network
+    return [{"domain": d, "available": None} for d in domains]
+
+
+brand.check_domains = no_domain_lookups
 stripe_kit.create_checkout = lambda user, job_id, description: {
     "id": "cs_test_good", "checkout_session_id": "cs_test_good", "client_secret": "secret",
     "publishable_key": "pk_test_sim", "currency": "usd", "amount_cents": "4900", "ui_mode": "embedded"}
@@ -243,6 +250,8 @@ def finish():
         "approval shows negotiated price": approval["Unit price"].startswith("$6.48 (first quote $6.82, saves $34.00)"),
         "approval shows deposit": approval["Deposit due now"] == "$194.40 (30%)" and approval["Order total"] == "$648.00",
         "approval says test funds": "No real money" in approval["Money"],
+        "approval says whether it can be undone": "can't be recalled" in approval.get("Can it be undone", ""),
+        "supplier is called simulated when asked": any("Demo Supplier's agent (simulated)" in t for t in seen["texts"]),
         "order confirmed with numbers": "100 units at $6.48, deposit $194.40" in seen["confirmed"],
         "log has purchase order": "Sent a purchase order" in log and "(you approved)" in log,
         "log has deposit": "Paid the $194.40 deposit" in log,

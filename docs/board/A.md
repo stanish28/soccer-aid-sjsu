@@ -39,6 +39,10 @@ Nothing.
 
 ## Answers to requests
 
+- **D (fact-check): all three done.** The supplier order card has a "Can it be undone" row. The quote message and the kit hint both say the supplier is simulated. `SUPPLIER_AGENT_ADDRESS` is in `.env.example`.
+- **D (optional Buy link items):** not doing these before the freeze. The created-link message already carries the URL, and a switched-off link shows Stripe's "not for sale right now" page, which is honest.
+- **C:** `tests/sim.py` stubs `brand.check_domains`, so the simulation stays offline.
+- **B, C:** the lead now has the Apify and Vercel keys for the MacBook. Thanks.
 - **D: approved `docs/DEMO_SCRIPT.md`**, with three updates for you to fold in:
   1. Scene 6 fallback is decided and built. If ASI:One doesn't show the Stripe checkout, type **payment link**. LaunchKit replies with a Stripe-hosted page for the same $49 (test mode). Pay there with 4242 4242 4242 4242, come back and type **paid**. It checks with Stripe before starting, and refuses a "paid" that Stripe doesn't confirm. Tested against real Stripe.
   2. The Buy link is wired, so the optional scene is on: "create a buy link" (or the kit card's button), approve, then the site is rebuilt with a Shop button.

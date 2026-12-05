@@ -200,7 +200,7 @@ async def deliver_kit(ctx: Context, user: str, st: dict) -> None:
     buy_url = link.get("url", "") if link.get("active") else ""
     # Offer the Buy link only when it could work: Stripe is set up and the kit has a price.
     can_sell = bool(config.STRIPE_SECRET_KEY) and not buy_url and not isinstance(payment_link.offer(st), str)
-    hint = "Say **get a supplier quote** to order stock"
+    hint = "Say **get a supplier quote** to order stock from the simulated demo supplier"
     if can_sell:
         hint += ", **create a buy link** to take payments"
     elif buy_url:
@@ -352,7 +352,7 @@ async def start_deal(ctx: Context, user: str, st: dict) -> None:
     await ctx.send(supplier_address(), QuoteRequest(
         deal_id=deal_id, product=st["brief"]["product"], quantity=quantity,
         reference_unit_price_usd=float(researched) if researched else None))
-    await say(ctx, user, f"Asking the supplier's agent for a quote on {quantity} units. One moment.")
+    await say(ctx, user, f"Asking the Demo Supplier's agent (simulated) for a quote on {quantity} units. One moment.")
 
 
 def deal_for(ctx: Context, deal_id: str, sender: str) -> tuple[str, dict, dict] | None:
@@ -393,6 +393,8 @@ async def on_quote(ctx: Context, sender: str, quote: Quote):
             ("Deposit due now", f"${deposit:,.2f} ({quote.deposit_percent:.0f}%)"),
             ("Delivery", f"about {quote.lead_time_days} days after the deposit"),
             ("Money", "Test funds only. No real money moves."),
+            ("Can it be undone", "The purchase order can't be recalled once sent. The deposit is test funds, so there is "
+                                 "nothing to refund. A real deposit would need the supplier to refund it."),
         ], {"deal_id": quote.deal_id}, approve_label="Approve and pay deposit")
     state.save(ctx, user, st)
 
