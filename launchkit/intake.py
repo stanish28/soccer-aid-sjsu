@@ -37,6 +37,16 @@ def _heuristic(text: str) -> dict:
     return draft
 
 
+def _as_text(value) -> str:
+    """The model sometimes answers {"city": "Austin", "state": null} where a string was asked for."""
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, (list, tuple)):
+        return ", ".join(part for part in (_as_text(v) for v in value) if part)
+    text = "" if value is None else str(value).strip()
+    return "" if text.lower() in {"null", "none"} else text
+
+
 async def guess(text: str, draft: dict | None = None) -> dict:
     """Merge what this message says into the draft. Never overwrites a field with nothing."""
     merged = dict(draft or {})
@@ -45,10 +55,9 @@ async def guess(text: str, draft: dict | None = None) -> dict:
         value = found.get(key)
         if value in (None, "", "null"):
             continue
-        if key == "budget_usd":
-            value = parse_budget(value)
-            if value is None:
-                continue
+        value = parse_budget(value) if key == "budget_usd" else _as_text(value)
+        if not value:
+            continue
         merged[key] = value
     return merged
 

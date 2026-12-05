@@ -104,3 +104,13 @@ def test_contract_check():
     assert contract_problems("supplier", {"unit_cost_usd": 6.2, "moq": 100, "suppliers": []}) == []
     assert contract_problems("supplier", {"unit_cost_usd": "6.20", "suppliers": []}) == [
         "'unit_cost_usd' has the wrong type (str)", "missing 'moq'"]
+
+
+def test_intake_flattens_structured_answers(monkeypatch):
+    async def fake(system, user, max_tokens=0):
+        return {"product": "candles", "location": {"city": "Austin", "state": None}, "budget_usd": "800 bucks",
+                "sales_channel": None}
+
+    monkeypatch.setattr(intake.llm, "chat_json", fake)
+    assert asyncio.run(intake.guess("candles in austin, 800 bucks")) == {
+        "product": "candles", "location": "Austin", "budget_usd": 800.0}

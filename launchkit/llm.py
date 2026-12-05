@@ -19,29 +19,45 @@ def _get_client():
     return _client
 
 
+# asi1 thinks before it answers and that thinking is billed against max_tokens (seen: 500 to 1,500
+# tokens for a short JSON reply). Without headroom the answer sometimes comes back empty.
+REASONING_HEADROOM = 2500
+
+
 async def chat(system: str, user: str, max_tokens: int = 1200) -> str | None:
+    """`max_tokens` is the budget for the answer itself; room for the model's reasoning is added on top."""
     if not config.ASI1_API_KEY:
         return None
     try:
         response = await _get_client().chat.completions.create(
             model=config.ASI1_MODEL,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            max_tokens=max_tokens,
+            max_tokens=max_tokens + REASONING_HEADROOM,
         )
-        return (response.choices[0].message.content or "").strip() or None
+        choice = response.choices[0]
+        text = (choice.message.content or "").strip()
+        if not text or choice.finish_reason == "length":
+            log.warning(f"ASI:One reply was {'empty' if not text else 'cut off'} (finish_reason={choice.finish_reason})")
+        return text or None
     except Exception:
         log.exception("ASI:One call failed")
         return None
 
 
-async def chat_json(system: str, user: str, max_tokens: int = 1200) -> dict | None:
-    """Ask for a JSON object and parse it, tolerating code fences and stray prose."""
-    raw = await chat(system + "\nReply with one JSON object and nothing else.", user, max_tokens)
-    if not raw:
-        return None
-    match = re.search(r"\{.*\}", raw, re.DOTALL)
+def _parse_object(raw: str | None) -> dict | None:
+    match = re.search(r"\{.*\}", raw or "", re.DOTALL)
     try:
         value = json.loads(match.group(0)) if match else None
     except ValueError:
         return None
     return value if isinstance(value, dict) else None
+
+
+async def chat_json(system: str, user: str, max_tokens: int = 1200) -> dict | None:
+    """Ask for a JSON object and parse it, tolerating code fences and stray prose. Tries twice."""
+    for attempt in (1, 2):
+        value = _parse_object(await chat(system + "\nReply with one JSON object and nothing else.", user, max_tokens))
+        if value is not None:
+            return value
+        log.warning(f"ASI:One didn't return usable JSON (attempt {attempt} of 2)")
+    return None
