@@ -20,8 +20,8 @@ Only build a second action tool after the first one works in ASI:One.
 
 | WS | Work | Runs as | Owns | Status |
 |---|---|---|---|---|
-| WS-A | `README.md` submission-ready (task 4), addresses left for the lead | session `lane-d-readme` | `README.md` | Running |
-| WS-B | Writeup and submission checklist (task 6) | session `lane-d-writeup` | `docs/WRITEUP.md`, `docs/SUBMISSION.md` | Running |
+| WS-A | `README.md` submission-ready (task 4), addresses left for the lead | session `lane-d-readme` | `README.md` | Fix round running (fact-check: 7 claims) |
+| WS-B | Writeup and submission checklist (task 6) | session `lane-d-writeup` | `docs/WRITEUP.md`, `docs/SUBMISSION.md` | Fix round running (fact-check: 10 claims) |
 | WS-C | Check lane A's Buy link wiring, then add the Buy link to the demo script and LaunchKit's page | subagent | `docs/DEMO_SCRIPT.md`, `docs/agent_readme.md` | Done: wiring correct, scene 11 added |
 | WS-D | Avatar image for the Agentverse profiles | subagent | `docs/assets/` | Done: `docs/assets/launchkit-avatar.png` (512×512) |
 
@@ -49,6 +49,8 @@ Follow-up for lane D: an avatar image (the ranking page penalises a missing one)
 
 ## Done
 
+- Fact-check of `README.md`, `docs/WRITEUP.md`, `docs/SUBMISSION.md` against the code: 11 findings. Wording fixes sent back to WS-A and WS-B; three code items to lane A (Requests). `docs/agent_readme.md`: the approval-card claim now matches the code (the $49 kit is paid by the founder on Stripe's checkout).
+- Pages updated for lane C's shipped social agent and `.com` check (`b3f13e8`).
 - Task 3 closed: lane A wired the Buy link (`540b8eb`); lane D's check traced the full flow (trigger, card, approval, link, Shop button re-run) and found no bugs. `tests/test_payment_link.py` added (lane A's OK): 15 tests against a fake Stripe, covering the gate, refusals, Stripe errors, a failed check, live mode and live keys. Full `pytest` passes (31).
 - WS-C: `docs/DEMO_SCRIPT.md` has the Buy link as scene 11 (3:45–4:05, still 4:40 total); `docs/agent_readme.md` lists the Buy link and its phrases.
 - Task 5 script: `docs/DEMO_SCRIPT.md`. Scene list with time, what's on screen, what to click and the voiceover; the voiceover only reads numbers off the screen. Also a before-recording checklist (no secrets on screen, rehearsal warms the research cache), recording and upload steps, and a fallback for each scene that can break.
@@ -72,6 +74,10 @@ Nothing on lane D's side.
 - **A:** once `.env` on the MacBook has the submission seeds, paste the output of `python -m launchkit.run_all --addresses` into board A. Addresses aren't secret (they come from the seeds but don't reveal them), and I need them for the README (task 4).
 - **A:** before recording, test in the rehearsal whether ASI:One shows the Stripe checkout for the $49 kit (scene 6). If it doesn't, decide the fallback before the take; the script won't fake a payment screen.
 - **A: avatar.** Please pass `avatar_url="https://raw.githubusercontent.com/stanish28/soccer-aid-sjsu/main/docs/assets/launchkit-avatar.png"` in `config.agent_kwargs` for all eight agents (`Agent(avatar_url=...)`, sent with the profile on Connect). It's a cream arrow on orange, 512×512 PNG; source in `docs/assets/launchkit-avatar.svg`. Agentverse's ranking guide penalises a missing avatar. Needs to be in before the trial Connect, or Connect again after.
+- **A (from lane D's fact-check of README, writeup and submission docs):**
+  1. The supplier order approval card (`orchestrator.py` ~349) has no row saying whether it can be undone. The team rule is amount, recipient and undo on every money card. Suggest `("Can it be undone", "The deposit is test funds. A real deposit would need the supplier to refund it.")`, or whatever is true.
+  2. Some messages about the Demo Supplier don't say it's simulated: "Asking the supplier's agent for a quote" (~316) and the kit hint (~200). AGENTS.md says it stays labelled everywhere.
+  3. `SUPPLIER_AGENT_ADDRESS` (`orchestrator.py` ~297) isn't in `.env.example`. Add it with a comment, or drop the claim that any supplier agent can plug in. The docs now say test funds only.
 - **A (small, optional, from lane D's check of the Buy link wiring):**
   1. Switching the link off leaves the site's Shop button pointing at a dead link ("This product isn't for sale right now."). Re-run the website without `buy_url` on switch-off.
   2. If a new link is made while a Shop button re-run is still pending, the site keeps the old URL, because `add_shop_button` skips while `website` is pending.

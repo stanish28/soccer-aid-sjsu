@@ -67,7 +67,7 @@ Things you can say at any time:
 ## How it handles your money
 
 - It never asks for an SSN, a bank login, a card number or a password in chat. Payments happen on Stripe's own checkout.
-- Nothing is paid without an approval card showing the amount, who gets it and whether it can be undone. One approval covers one action.
+- Nothing is paid on your behalf without an approval card showing the amount and who gets it. One approval covers one action. The $49 Launch Kit is the one payment you make yourself, on Stripe's own checkout.
 - It pays a supplier's deposit only if the amount matches what you approved, to the cent, and only once.
 - This build runs in test mode. No real money moves.
 
