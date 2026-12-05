@@ -10,20 +10,21 @@
 <meta name="theme-color" content="$bg">
 <link rel="icon" href="data:image/svg+xml,$favicon">
 <style>
-:root { --bg: $bg; --ink: $ink; --accent: $accent; --on-accent: $on_accent; --soft: $soft; --line: $line; --accent-text: $accent_text; }
+:root { --bg: $bg; --ink: $ink; --accent: $accent; --on-accent: $on_accent; --soft: $soft; --line: $line; --accent-text: $accent_text;
+  --s: 0; --sp: 0; --mx: 0; --my: 0; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink);
+body { margin: 0; background: var(--bg); color: var(--ink); overflow-x: clip;
   font: 400 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 a { color: inherit; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; position: relative; z-index: 3; }
 .mark { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.01em; font-size: 1.05rem; }
 .mark i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-style: normal;
   background: var(--accent); color: var(--on-accent); font-size: .85rem; font-weight: 800; letter-spacing: .02em; }
 .pill { font-size: .78rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55vw; }
-.hero { display: grid; gap: 28px; padding: 26px 0 44px; }
+.hero { display: grid; gap: 36px; padding: 26px 0 56px; }
 .kicker { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); margin: 0 0 12px; }
 h1 { font-size: clamp(2.2rem, 9vw, 4.4rem); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 18px; font-weight: 800;
   text-wrap: balance; overflow-wrap: anywhere; }
@@ -32,34 +33,68 @@ h1 { font-size: clamp(2.2rem, 9vw, 4.4rem); line-height: 1.02; letter-spacing: -
   background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; }
 .cta:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .soon { display: inline-block; font-weight: 600; padding: 12px 18px; border-radius: 14px; background: var(--soft); }
-.art { position: relative; aspect-ratio: 4 / 3.4; border-radius: 28px; overflow: hidden; background: var(--soft); }
-.art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.art span { position: absolute; left: 22px; bottom: 18px; right: 22px; font-weight: 800; font-size: clamp(1.4rem, 6vw, 2.2rem);
-  letter-spacing: -.03em; color: var(--ink); line-height: 1.05; overflow-wrap: anywhere; }
-section { padding: 44px 0; border-top: 1px solid var(--line); }
+
+/* Hero art: a stack of brand-coloured layers at different depths */
+.stage { perspective: 1100px; }
+.art { position: relative; aspect-ratio: 4 / 3.4; transform-style: preserve-3d; }
+.art .base { position: absolute; inset: 0; border-radius: 28px; background: var(--soft); }
+.art .layer { position: absolute; inset: 6%; transform: translateZ(var(--z)); pointer-events: none; }
+.art .layer svg { width: 100%; height: 100%; overflow: visible; }
+.art span { position: absolute; left: 22px; bottom: 18px; right: 34px; font-weight: 800; font-size: clamp(1.4rem, 6vw, 2.2rem);
+  letter-spacing: -.03em; color: var(--ink); line-height: 1.05; overflow-wrap: anywhere; transform: translateZ(80px); }
+
+section { padding: 48px 0; border-top: 1px solid var(--line); }
 h2 { font-size: clamp(1.5rem, 5.5vw, 2.2rem); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 22px; font-weight: 800; }
-.cards { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.cards li { background: var(--soft); border-radius: 20px; padding: 22px 22px 24px; }
+.cards { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; perspective: 900px; }
+.cards li { background: var(--soft); border-radius: 20px; padding: 22px 22px 24px; transform-origin: 50% 100%; }
 .cards b { display: block; font-size: .8rem; color: var(--accent-text); letter-spacing: .1em; margin-bottom: 10px; }
 .cards h3 { margin: 0 0 6px; font-size: 1.15rem; letter-spacing: -.01em; }
 .cards p { margin: 0; opacity: .86; }
+
+/* The brand name on a cylinder that turns as you scroll */
+.ring { height: clamp(220px, 42vw, 380px); display: grid; place-items: center; perspective: 1000px; overflow: clip;
+  border-top: 1px solid var(--line); }
+.ring div { position: relative; transform-style: preserve-3d; font-size: clamp(1.6rem, 6vw, 3.4rem);
+  transform: translateZ(calc(var(--r) * -1)) rotateX(-6deg) rotateY(-20deg); }
+.ring span { position: absolute; left: 50%; top: 50%; white-space: nowrap; font-weight: 850; letter-spacing: -.04em;
+  color: var(--accent); padding: 0 .4em; line-height: 1;
+  transform: translate(-50%, -50%) rotateY(calc(var(--i) * 45deg)) translateZ(var(--r));
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ring span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.5px var(--ink); }
+
 .about p { font-size: 1.12rem; max-width: 36em; margin: 0; text-wrap: pretty; }
 footer { padding: 30px 0 40px; border-top: 1px solid var(--line); font-size: .85rem; opacity: .75;
   display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+.bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); transform-origin: 0 50%;
+  transform: scaleX(var(--sp)); z-index: 5; }
 @media (min-width: 820px) {
-  .hero { grid-template-columns: 1.15fr 1fr; align-items: center; padding: 56px 0 72px; }
+  .hero { grid-template-columns: 1.15fr 1fr; align-items: center; padding: 56px 0 84px; }
   .cards { grid-template-columns: repeat(3, 1fr); }
-  section { padding: 64px 0; }
+  section { padding: 72px 0; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero > *, .cards li { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
-  .hero > :nth-child(2) { animation-delay: .12s; }
-  .cards li:nth-child(2) { animation-delay: .08s; } .cards li:nth-child(3) { animation-delay: .16s; }
-  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-}
+
+/* Motion: only with the script running and when the visitor hasn't asked for less motion.
+   Without it the page is the resting pose above. --p is each element's scroll progress, 0 to 1. */
+html.motion .copy { transform-origin: 50% 0;
+  transform: perspective(900px) translate3d(0, calc(var(--s) * -40px), calc(var(--s) * -260px)) rotateX(calc(var(--s) * 22deg));
+  opacity: calc(1 - var(--s) * .85); }
+html.motion .art { will-change: transform;
+  transform: rotateX(calc(10deg - var(--s) * 30deg + var(--my) * -14deg)) rotateY(calc(-16deg + var(--s) * 46deg + var(--mx) * 22deg))
+             translateZ(calc(var(--s) * 60px)); }
+html.motion .art .layer { animation: float calc(6s + var(--d) * 1.3s) ease-in-out infinite alternate; }
+@keyframes float { to { transform: translateZ(calc(var(--z) + 30px)) translateY(-3%); } }
+html.motion .cards li { transform: translate3d(0, calc((1 - var(--p, 1)) * 60px), calc((1 - var(--p, 1)) * -320px))
+  rotateX(calc((1 - var(--p, 1)) * -75deg)); opacity: calc(.15 + var(--p, 1) * .85); }
+html.motion .cards li:nth-child(2) { transform-origin: 0 100%; }
+html.motion .cards li:nth-child(3) { transform-origin: 100% 100%; }
+html.motion .ring div { transform: translateZ(calc(var(--r) * -1)) rotateX(calc(-8deg + var(--p, .5) * 10deg))
+  rotateY(calc(var(--p, .5) * -300deg)); }
+html.motion h2 { transform: perspective(700px) rotateY(calc((1 - var(--p, 1)) * 50deg)) translateX(calc((1 - var(--p, 1)) * -40px));
+  opacity: var(--p, 1); transform-origin: 0 50%; }
 </style>
 </head>
 <body>
+<div class="bar" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <div class="mark"><i aria-hidden="true">$initials</i>$name</div>
@@ -67,23 +102,27 @@ footer { padding: 30px 0 40px; border-top: 1px solid var(--line); font-size: .85
   </header>
   <main>
     <div class="hero">
-      <div>
+      <div class="copy">
         <p class="kicker">$product</p>
         <h1>$headline</h1>
         <p class="sub">$subhead</p>
         $cta
       </div>
-      <div class="art" role="img" aria-label="$name brand pattern">
-        $art
-        <span aria-hidden="true">$tagline</span>
+      <div class="stage">
+        <div class="art" role="img" aria-label="$name brand pattern">
+          <div class="base"></div>
+          $art
+          <span aria-hidden="true">$tagline</span>
+        </div>
       </div>
     </div>
     <section aria-labelledby="why">
-      <h2 id="why">Why $name</h2>
+      <h2 id="why" data-p>Why $name</h2>
       <ul class="cards">$features</ul>
     </section>
+    <div class="ring" aria-hidden="true" data-p="through"><div style="--r: $ring_radius">$ring</div></div>
     <section class="about" aria-labelledby="about">
-      <h2 id="about">About</h2>
+      <h2 id="about" data-p>About</h2>
       <p>$about</p>
     </section>
   </main>
@@ -92,5 +131,35 @@ footer { padding: 30px 0 40px; border-top: 1px solid var(--line); font-size: .85
     <span>Site made with LaunchKit</span>
   </footer>
 </div>
+<script>
+(function () {
+  var root = document.documentElement;
+  if (!window.matchMedia || !window.requestAnimationFrame || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.classList.add("motion");
+  var tracked = [].slice.call(document.querySelectorAll("[data-p], .cards li"));
+  var mx = 0, my = 0, queued = false;
+  function clamp(v) { return Math.max(0, Math.min(1, v)); }
+  function update() {
+    queued = false;
+    var h = window.innerHeight, y = window.scrollY, max = root.scrollHeight - h;
+    root.style.setProperty("--s", Math.min(y / h, 1.2).toFixed(4));
+    root.style.setProperty("--sp", (max > 0 ? y / max : 0).toFixed(4));
+    root.style.setProperty("--mx", mx.toFixed(3));
+    root.style.setProperty("--my", my.toFixed(3));
+    tracked.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      var p = el.getAttribute("data-p") === "through" ? (h - r.top) / (h + r.height) : (h - r.top) / (h * 0.55);
+      el.style.setProperty("--p", clamp(p).toFixed(4));
+    });
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  window.addEventListener("pointermove", function (e) {
+    mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; queue();
+  }, { passive: true });
+  update();
+})();
+</script>
 </body>
 </html>

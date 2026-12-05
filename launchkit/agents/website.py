@@ -74,19 +74,31 @@ def palette(colors) -> dict:
 
 
 def _art(name: str, colors: dict) -> str:
-    """A decorative pattern made only from the brand's colours, the same every time for the same name."""
+    """Brand-coloured circles, each on its own depth layer, the same every time for the same name."""
     seed = hashlib.sha256(name.encode()).digest()
-    shapes = []
+    layers = []
     for i in range(6):
-        x, y = seed[i * 3] % 100, seed[i * 3 + 1] % 100
-        r = 18 + seed[i * 3 + 2] % 30
+        x, y = 8 + seed[i * 3] % 84, 8 + seed[i * 3 + 1] % 84
+        r = 14 + seed[i * 3 + 2] % 24
         fill = colors["accent"] if i % 2 == 0 else colors["ink"]
-        opacity = (0.85, 0.12, 0.55, 0.08, 0.3, 0.16)[i]
-        shapes.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" fill-opacity="{opacity}"/>')
-    arc = seed[20] % 60 + 20
-    shapes.append(f'<path d="M -10 {arc} Q 50 {arc - 40} 110 {arc + 10}" fill="none" stroke="{colors["ink"]}" '
-                  'stroke-opacity=".25" stroke-width="1.2"/>')
-    return f'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{"".join(shapes)}</svg>'
+        opacity = (0.85, 0.12, 0.6, 0.1, 0.35, 0.2)[i]
+        z = (-40, 0, 40, 70, 110, 140)[i]
+        layers.append(f'<div class="layer" style="--z:{z}px;--d:{i}"><svg viewBox="0 0 100 100" aria-hidden="true">'
+                      f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" fill-opacity="{opacity}"/></svg></div>')
+    arc = seed[20] % 50 + 25
+    layers.append(f'<div class="layer" style="--z:90px;--d:6"><svg viewBox="0 0 100 100" preserveAspectRatio="none" '
+                  f'aria-hidden="true"><path d="M -4 {arc} Q 50 {arc - 40} 104 {arc + 10}" fill="none" '
+                  f'stroke="{colors["ink"]}" stroke-opacity=".3" stroke-width="1" vector-effect="non-scaling-stroke"/>'
+                  '</svg></div>')
+    return "".join(layers)
+
+
+def _ring(name: str) -> tuple[str, str]:
+    """Eight copies of the name around a cylinder, and the cylinder's radius to fit them."""
+    text = name if len(name) <= 24 else name[:23].rstrip() + "…"
+    items = "".join(f'<span style="--i:{i}">{html.escape(text)}</span>' for i in range(8))
+    radius = (len(text) * 0.58 + 0.8) * 8 / 6.283 * 1.08  # in em: the circumference holds 8 names
+    return items, f"{radius:.2f}em"
 
 
 def _initials(name: str) -> str:
@@ -124,13 +136,14 @@ def render(brief: Brief, brand: dict, copy: dict, buy_url: str = "") -> str:
     else:
         cta = f'<p class="soon">Launching soon in {e(brief.location)}</p>'
     initials = _initials(name)
+    ring, ring_radius = _ring(name)
     subhead = _text(copy.get("subhead"), tagline)
     return _TEMPLATE.substitute(
         name=e(name), tagline=e(tagline), product=e(brief.product), location=e(brief.location),
         headline=e(_text(copy.get("headline"), tagline)), subhead=e(subhead),
         about=e(_text(copy.get("about"), f"{name} is a new {brief.product} brand from {brief.location}.")),
         description=e(subhead), features="".join(features), cta=cta, initials=e(initials),
-        art=_art(name, colors), favicon=_favicon(initials, colors), year=datetime.date.today().year, **colors,
+        art=_art(name, colors), ring=ring, ring_radius=ring_radius, favicon=_favicon(initials, colors), year=datetime.date.today().year, **colors,
     )
 
 
