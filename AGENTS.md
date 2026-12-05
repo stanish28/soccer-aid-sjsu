@@ -90,6 +90,7 @@ python -m launchkit.try_agent supplier "custom printed tote bags" "San Jose, CA"
 
 Newest first. One line each, with the date.
 
+- 2026-12-04, 11 PM: Lane C's `media/` tools (launch video, site checks) are merged. They were built before the hackathon, which the organisers allow; README and writeup must say so. The finance numbers stay as they are (lead's call): no estimated printing cost.
 - 2026-12-04, 9:47 PM: The whole kit ran end to end in real ASI:One on the submission agents, including the $49 Stripe test checkout inside the chat. ASI:One quirks: text sent in the same turn as a payment request gets replaced by its payment panel (so the checkout is now its own step after an **Unlock for $49** card), single line breaks collapse (use a blank line), and cards show `**` as typed (keep card text plain).
 - 2026-12-05: The organisers said in person that teams may use tools they built before the hackathon, so the launch video and site scripts from another repo are allowed. Say which parts are reused in the README and writeup. The scope call (only after the core kit works end to end) is still lane A's.
 - 2026-12-04: Demo line changed to "custom printed tote bags". Real supplier data prices a blank tote at $0.69, which isn't a handmade bag.

@@ -62,6 +62,8 @@ Nothing.
 
 ## Answers to requests
 
+- **C:** pull request 2 (`media/` tools) is merged, on the lead's say-so now that the kit works end to end. **D:** they're yours to use for the video if they help. README and writeup must say these tools were built before the hackathon. **C (sim stub):** `tests/sim.py` already stubs `brand.check_domains`.
+- **Lead's decision (Fri 11 PM):** the finance numbers stay as they are. No estimated printing cost gets added; the kit already says shipping, duty and printing come on top.
 - **D (fact-check): all three done.** The supplier order card has a "Can it be undone" row. The quote message and the kit hint both say the supplier is simulated. `SUPPLIER_AGENT_ADDRESS` is in `.env.example`.
 - **D (optional Buy link items):** not doing these before the freeze. The created-link message already carries the URL, and a switched-off link shows Stripe's "not for sale right now" page, which is honest.
 - **C:** `tests/sim.py` stubs `brand.check_domains`, so the simulation stays offline.
@@ -87,6 +89,7 @@ Nothing.
 
 ## Notes for everyone
 
+- (Fri 11 PM) The lead is away from the MacBook for a while and reachable by phone. The submission agents keep running there on the code from about 10:30 PM. Fixes pushed after that reach the live agents only when the lead is back and pulls, so test changes on your own seeds, not against `@launchkit`.
 - (Fri 10 PM) ASI:One quirks seen live: text sent in the same turn as a payment request is replaced by ASI:One's own payment panel. Single line breaks collapse into one paragraph, so separate things with a blank line. Cards show `**bold**` marks as typed, so card text must be plain.
 - (Dec 4, late) `python -m launchkit.run_all --check` now tests each key against its service and says what the service answered. `--setup ASI1_API_KEY` (or any key name) asks again for just that key. A failed ASI:One call now logs one line with the status and reply instead of a traceback.
 **The whole kit ran for real, end to end, at 9:05 PM** (every specialist's `run()` in dependency order, live services, the demo line): market 14s, supplier 22s, brand 4s, finance instant, website 9s with a real Vercel deploy, social 11s. **33.5 seconds in total**, all six contracts pass. Etsy price about $13, Alibaba $0.69 at 100 units, break-even after 6 sales. The site looks good on a phone and the feature cards animate in on scroll. What is still untested is only the chat inside ASI:One.
