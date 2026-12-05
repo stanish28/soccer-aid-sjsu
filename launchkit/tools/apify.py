@@ -9,6 +9,8 @@ Credit is the scarce thing (the free plan is $5 a month, about $0.13 per new fou
   - Results are cached for 72 hours, keyed by actor and input. The key ignores case and extra
     spaces, so "Handmade Tote Bags " and "handmade tote bags" share one entry.
   - Each run can carry a spending cap (max_charge_usd) that Apify enforces.
+  - A run that comes back empty is run again while the time box allows: that's usually the site
+    turning the scraper away for a moment, not a real empty search. Empty results are never cached.
   - If a live run fails (out of credit, Apify down), an older cached result for the same search is
     used instead, up to 30 days old. It's still real data, only older.
 The cache lives in the temp dir (or LAUNCHKIT_CACHE_DIR), never in the repo.
@@ -38,6 +40,19 @@ COST_PER_FOUNDER = 0.13    # market + supplier for one new product and city, mea
 
 class ApifyError(RuntimeError):
     """The actor couldn't give us data. The message is safe to show the founder."""
+
+
+class EmptyResult(ApifyError):
+    """The run ended with no items.
+
+    Usually the site turned the scraper away, not a real empty search: on Dec 4 the Etsy actor logged
+    "0 listings" after 3.8s and exited as SUCCEEDED (cost $0.0005), and the same search returned 10
+    listings 30 seconds later. So run_actor runs it again while the time box allows.
+    """
+
+
+MAX_TRIES = 3       # one run plus up to two more when a run comes back empty
+RETRY_MIN_SECS = 8  # a fresh run needs at least this long; less left and we give up
 
 
 def token() -> str:
@@ -112,7 +127,7 @@ async def run_actor(actor: str, run_input: dict, timeout_secs: float = 90, max_i
             logger.info(f"apify {actor}: {len(cached)} items from cache")
         return cached
     try:
-        items, finished = await _run_live(actor, run_input, timeout_secs, max_items, max_charge_usd, logger)
+        items, finished = await _run_with_retries(actor, run_input, timeout_secs, max_items, max_charge_usd, logger)
     except ApifyError as exc:
         stale = _read_cache(cache, STALE_DAYS * 24)
         if stale is None:
@@ -124,6 +139,23 @@ async def run_actor(actor: str, run_input: dict, timeout_secs: float = 90, max_i
     if finished:
         _write_cache(cache, items)
     return items
+
+
+async def _run_with_retries(actor: str, run_input: dict, timeout_secs: float, max_items: int,
+                            max_charge_usd: float | None, logger) -> tuple[list[dict], bool]:
+    """Run the actor; if it comes back empty, run it again while the time box leaves room for a fresh run.
+    Other errors (bad token, out of credit, Apify down) aren't retried: a second try wouldn't help."""
+    deadline = time.monotonic() + timeout_secs
+    for attempt in range(1, MAX_TRIES + 1):
+        try:
+            return await _run_live(actor, run_input, deadline - time.monotonic(), max_items, max_charge_usd, logger)
+        except EmptyResult:
+            left = deadline - time.monotonic()
+            if attempt == MAX_TRIES or left < RETRY_MIN_SECS:
+                raise
+            if logger:
+                logger.warning(f"apify {actor}: run {attempt} came back empty, trying again ({left:.0f}s left)")
+    raise AssertionError("unreachable")
 
 
 async def _run_live(actor: str, run_input: dict, timeout_secs: float, max_items: int,
@@ -161,7 +193,7 @@ async def _run_live(actor: str, run_input: dict, timeout_secs: float, max_items:
         how = "" if finished else f" (stopped early, run was {run['status']})"
         logger.info(f"apify {actor}: {len(items)} items in {time.monotonic() - started:.1f}s{how}")
     if not items:
-        raise ApifyError(f"the {actor.split('/')[-1]} search came back empty"
+        raise EmptyResult(f"the {actor.split('/')[-1]} search came back empty"
                          + ("" if finished else f" within {timeout_secs:.0f}s"))
     return items, finished
 

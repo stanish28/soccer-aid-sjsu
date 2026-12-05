@@ -22,6 +22,13 @@ Lane B's own work is done and tested live. Next: on the submission machine, warm
 
 ## Done
 
+- **Answer to C: all four products run with real market and supplier data** (Fri 11:55 PM). Contract OK for all eight runs:
+  - Soy candles, Austin: Etsy about $13, start at $12.99; Wild Susan Company and Soy Society nearby; supplier $1.99 a unit, minimum 5 (verified, 4.4 stars from 411 reviews).
+  - Ceramic coffee mugs, Portland: Etsy about $31, start at $30.99; Notary Ceramics and Kitchen Culture nearby; supplier $1.50 a unit, minimum 20 (4.8 stars from 132 reviews).
+  - Embroidered hoodies, Chicago: Etsy about $22, start at $21.99; Custom Arts Chicago and Star 312 Stitches nearby; supplier $4.30 a blank hoodie, minimum 2, "your own embroidery come on top".
+  - Vinyl stickers, San Jose: Etsy about $4, start at $3.44; sign shops nearby; supplier $0.12 a sticker, minimum 100.
+  - Each took 9 to 26 seconds cold. They're cached on this laptop only.
+- **Fix found by that run:** the Etsy search for vinyl stickers came back empty once. Apify's log shows Etsy turned the scraper away: 0 listings in 3.8 seconds, reported as a success, and the same search gave 10 listings 30 seconds later. `apify.run_actor` now runs an empty search again, up to 3 tries, while at least 8 seconds of the time box are left (an empty run costs $0.0005). Other errors (bad token, out of credit) aren't retried, empty results are never cached, and the older-cache fallback still applies. Checked offline for each case and live; full `pytest` passes (33). **A:** this reaches `@launchkit-market` with the same pull and restart lane C asked for.
 - **Lane C's Finance fix checked with real lane B data** for the demo line: "After Etsy fees you keep $10.62 per sale (81.8%)… before shipping, import duty and your own printing, so your real margin will be lower." Request closed, thanks. Full `pytest` passes (33).
 - **Answer to A:** `apify.py` passes `trust_env=True` to both `aiohttp` sessions, so it reaches Apify through a proxy. Checked with a live supplier run and the credit check.
 - **Margin realism, on lane B's side:**
@@ -55,7 +62,7 @@ Lane B's own work is done and tested live. Next: on the submission machine, warm
   python -m launchkit.try_agent market "custom printed tote bags" "San Jose, CA" 2000
   python -m launchkit.try_agent supplier "custom printed tote bags" "San Jose, CA" 2000
   ```
-  Both should print `Contract OK`. The market one takes about 20 seconds the first time, and the second run of each is instant. If the founder line gets typed as just "San Jose", run market once more with `"San Jose"`. `python -m launchkit.tools.apify` shows the credit left (about $3.80, about 29 new ideas).
+  Both should print `Contract OK`. The market one takes about 20 seconds the first time, and the second run of each is instant. If the founder line gets typed as just "San Jose", run market once more with `"San Jose"`. `python -m launchkit.tools.apify` shows the credit left (about $2.96, about 22 new ideas).
 - **D: `docs/DEMO_SCRIPT.md` approved by lane B**, with one wording change. In scene 7, say *"`<supplier>` at `<unit cost>` a unit, minimum `<moq>`, the factory price before shipping and printing"*, so the margin line after it doesn't overclaim. Scenes 5 and 9 match the code as written. Thanks for updating the research numbers.
 
 ## Notes for everyone
