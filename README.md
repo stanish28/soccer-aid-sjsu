@@ -26,14 +26,14 @@ The demo line:
 
 ## What it does
 
-You talk to one agent, LaunchKit. It hands the work to specialist agents, posts each result back into the same chat, and asks before anything costs money.
+You talk to one agent, LaunchKit. It hands the work to six specialist agents, posts each result back into the same chat, and asks before anything costs money.
 
 1. **Intake.** You say what you want to sell, your city, your budget and where you'll sell. LaunchKit fills in an intake card and asks you to confirm it.
 2. **Free market preview.** Local shops already selling the product (Google Maps), the typical online price (Etsy) and whether it's selling right now.
 3. **The $49 Launch Kit.** You pay through the Agent Payment Protocol with a Stripe test checkout. Without Stripe keys this step is skipped and the kit runs for free.
-4. **Specialists run.** Supplier finds real wholesale listings (Alibaba) with unit cost and minimum order. Finance waits for market and supplier, then works out price, margin after card fees, first order cost and break-even. Brand suggests names, a tagline and colors. Website waits for brand, writes a one-page site and puts it on Vercel. Social waits for brand too, and writes a bio, three launch posts and handle ideas with a sign-up link per platform; you create the accounts yourself. If one specialist fails or times out, the rest still deliver, and the kit says which part is missing.
+4. **Specialists run.** Supplier finds real wholesale listings (Alibaba) with unit cost and minimum order. Finance waits for market and supplier, then works out price, margin after card fees, first order cost and break-even. Brand suggests names, a tagline and colors, and checks up to four .com names for the pick against the .com registry (RDAP). Website waits for brand, writes a one-page site and puts it on Vercel. Social waits for brand too, and writes a bio, three launch posts and handle ideas with a sign-up link per platform; you create the accounts yourself. If one specialist fails or times out, the rest still deliver, and the kit says which part is missing.
 5. **Buy link.** On request, LaunchKit creates a Stripe test Payment Link for the product at the finance price, behind an approval card, and adds a Shop button to the site.
-6. **First stock order.** On request, LaunchKit asks a supplier's agent for a quote, counters once, and shows an approval card with the amount, the recipient and whether it can be undone. Only after you approve does it send the purchase order and pay the deposit, agent to agent, through the Payment Protocol. The supplier in this step is the Demo Supplier, which is simulated.
+6. **First stock order.** On request, LaunchKit asks a supplier's agent for a quote, counters once, and shows an approval card with the supplier, unit price, order total, deposit due now and delivery time, marked test funds only. Only after you approve does it send the purchase order and pay the deposit, agent to agent, through the Payment Protocol. The supplier in this step is the Demo Supplier, which is simulated.
 7. **Action log.** Ask "what have you done so far?" at any time.
 
 ## Agents
@@ -44,7 +44,7 @@ You talk to one agent, LaunchKit. It hands the work to specialist agents, posts 
 | `market` | `launchkit-market` | `@launchkit-market` | Local competitors, typical price, demand | `agent1...` | _to be added_ |
 | `supplier` | `launchkit-supplier` | `@launchkit-supplier` | Real suppliers, unit cost, minimum order | `agent1...` | _to be added_ |
 | `finance` | `launchkit-finance` | `@launchkit-finance` | Price, margin after card fees, first order cost, break-even | `agent1...` | _to be added_ |
-| `brand` | `launchkit-brand` | `@launchkit-brand` | Name ideas, tagline, colors | `agent1...` | _to be added_ |
+| `brand` | `launchkit-brand` | `@launchkit-brand` | Name ideas, tagline, colors, free .com names | `agent1...` | _to be added_ |
 | `website` | `launchkit-website` | `@launchkit-website` | Writes a one-page site and puts it online | `agent1...` | _to be added_ |
 | `social` | `launchkit-social` | `@launchkit-social` | Bio, three launch posts, handle ideas and sign-up links for Instagram, TikTok and X | `agent1...` | _to be added_ |
 | `demo_supplier` | `launchkit-demo-supplier` | `@lk-demo-supplier` | Demo Supplier (simulated): quotes, negotiates and takes a test deposit | `agent1...` | _to be added_ |
@@ -64,7 +64,7 @@ Python 3.13 (the version the tests pass on) and these accounts. Put each value i
 | `.env` variable | What it's for | Where to get it | Without it |
 | --- | --- | --- | --- |
 | `ORCHESTRATOR_SEED`, `MARKET_SEED`, `SUPPLIER_SEED`, `FINANCE_SEED`, `BRAND_SEED`, `WEBSITE_SEED`, `SOCIAL_SEED`, `DEMO_SUPPLIER_SEED` | One seed per agent. The seed decides the agent's address | `python -m launchkit.run_all --new-seeds` prints eight fresh lines to paste in | The agents don't start |
-| `LIVE_MODE` | Must stay `false`. Every money tool refuses to run in live mode | Already `false` in `.env.example` | |
+| `LIVE_MODE` | Must stay `false`. The supplier deposit and the Buy link refuse to run in live mode; the $49 checkout accepts only test keys while it's `false` | Already `false` in `.env.example` | |
 | `ASI1_API_KEY` | The ASI:One model: intake parsing, brand names, website copy, social posts | [asi1.ai/developer](https://asi1.ai/developer) | Brand, website and social fail; intake falls back to simple parsing |
 | `APIFY_TOKEN` | Google Maps, Etsy and Alibaba data for market and supplier | [console.apify.com](https://console.apify.com), your account's API token | Market and supplier research can't run |
 | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY` | Test keys only (`sk_test_...`, `pk_test_...`): the $49 checkout and the Buy link | [Stripe dashboard](https://dashboard.stripe.com/test/apikeys) in test mode | The $49 step is skipped and no Buy link is offered |
@@ -131,7 +131,7 @@ Money math, intake parsing, cards and the Stripe helpers. A few seconds.
 python -m pytest
 ```
 
-Everything, about 100 seconds. `tests/test_flow.py` runs every agent in one process and plays a whole conversation twice, once with a (fake) Stripe payment and once without Stripe. It checks the kit, the negotiated price, the deposit, that a payment for someone else's checkout is refused, and that an approval can't be replayed.
+Everything, about 100 seconds. `tests/test_flow.py` runs `tests/sim.py` twice, once with a (fake) Stripe payment and once without Stripe. The sim plays a founder against the real orchestrator, finance, brand, website and Demo Supplier code in one process. The ASI:One model, Stripe and Vercel are faked, market and supplier are replaced by fakes with fixed numbers, and social is replaced by an agent that never answers, to exercise the timeout. It checks the kit, the negotiated price, the deposit, that a payment for someone else's checkout is refused, and that an approval can't be replayed.
 
 ```bash
 python -m tests.sim paid
@@ -169,7 +169,7 @@ The Buy link try creates a real test-mode Payment Link, checks it with Stripe, p
 - **Interactive Cards** in ASI:One for intake, the brief review, the Launch Kit and every approval. Each card also sends plain text, so the chat works if a card doesn't render.
 - **Agentverse** mailboxes, so ASI:One and the other agents can reach each agent, and profiles with a name, handle, description and README for each agent, with both badges.
 - **The ASI:One model** (`asi1`) for intake parsing, brand names, website copy and social posts.
-- **Multi-agent orchestration with timeouts.** LaunchKit sends tasks to six specialists. Finance waits for market and supplier; website and social wait for brand. A specialist that takes longer than `TASK_TIMEOUT` (120 seconds) is reported as not finished and the rest of the kit carries on. LaunchKit accepts results only from the agent it asked.
+- **Multi-agent orchestration with timeouts.** LaunchKit sends tasks to six specialists (market, supplier, finance, brand, website, social) and negotiates with the eighth agent, the simulated Demo Supplier. Finance waits for market and supplier; website and social wait for brand. A specialist that takes longer than `TASK_TIMEOUT` (120 seconds) is reported as not finished and the rest of the kit carries on. LaunchKit accepts results only from the agent it asked.
 
 Other services: Apify for Google Maps, Etsy and Alibaba data, Stripe in test mode, Vercel for the website.
 
@@ -178,7 +178,7 @@ Other services: Apify for Google Maps, Etsy and Alibaba data, Stripe in test mod
 Test mode and simulated parts:
 
 - **Stripe is in test mode.** The $49 kit, the Buy link and the supplier deposit move no real money. `LIVE_MODE=false`, and the Stripe code refuses a key that isn't a test key.
-- **The Demo Supplier is simulated.** It is labeled "Demo Supplier (simulated)" everywhere it appears and stands in for a real supplier's agent in the ordering step. Its quote is based on the unit cost the supplier research found.
+- **The Demo Supplier is simulated.** It calls itself "Demo Supplier (simulated)" in its quotes, so that name shows in the chat lines about its quotes and on the approval card, and its Agentverse description says it's not a real business. It stands in for a real supplier's agent in the ordering step. Its quote is based on the unit cost the supplier research found.
 - **Supplier prices are before shipping and import duty.** They are Alibaba list prices at the minimum order, and finance says so.
 
 - **Social handles are not checked.** The social kit suggests handles but never checks whether they're free and never signs up anywhere. The founder tries each handle on the platform's sign-up page.
@@ -191,12 +191,13 @@ Next:
 
 - Complete a $49 test payment inside ASI:One and check every card renders there.
 - Real supplier agents in place of the simulated one.
-- Domain availability and trademark checks for brand names, and handle availability for the social kit.
+- Domain checks beyond .com, trademark checks for brand names, and handle availability for the social kit.
 
 ## Safety rules the code enforces
 
 - `LIVE_MODE=false` by default. The Buy link and the supplier deposit call `config.require_test_mode` first and refuse to run in live mode. While `LIVE_MODE` is false, the $49 checkout refuses a Stripe key that isn't a test key and accepts only a test-mode payment. The Buy link refuses a non-test key every time, and the supplier deposit is test funds only.
-- No money moves without an approval card showing the amount, who gets it and whether it can be undone. One approval covers one action, and an approval can't be replayed.
+- The supplier deposit and the Buy link go through the approval gate in `launchkit/actions.py`: nothing happens until the founder approves a card showing the amount and who gets it (the Buy link card also says whether it can be undone). One approval covers one action, and an approval can't be replayed.
+- The $49 kit doesn't go through the gate: the founder pays it themselves on Stripe's own checkout, and LaunchKit starts only after Stripe confirms the payment.
 - LaunchKit pays a deposit only if the amount matches what the founder approved, to the cent, and only once.
 - It accepts results only from the agent it asked, and payments only for the checkout it created.
 - It never asks for an SSN, a bank login, a card number or a password in chat.
