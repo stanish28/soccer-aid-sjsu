@@ -26,8 +26,10 @@ SHOW = 5              # suppliers handed on to the founder
 FIRST_ORDER_SHARE = 0.6  # leave 40% of the budget for shipping, site, packaging and ads
 # Words that describe how the founder sells, not what a factory makes.
 _NOT_WHOLESALE = re.compile(r"\b(hand[- ]?(?:made|poured|crafted|sewn|knit|painted)|homemade|artisan(al)?|local|small[- ]batch|"
-                            r"custom(ized)?|personali[sz]ed|my|own|brand(ed)?|sell(ing)?)\b", re.I)
+                            r"custom(ized)?|personali[sz]ed|printed|embroidered|engraved|my|own|brand(ed)?|sell(ing)?)\b", re.I)
 # Minimum orders counted in things you can sell one at a time.
+# Giveaway stock: priced for trade shows, not for something a founder sells at a markup.
+_PROMO = re.compile(r"promo(tion(al)?)?\b|giveaway|advertis|non[- ]?woven|disposable|cheap|takeaway|shipping bag", re.I)
 _COUNTABLE = re.compile(r"piece|pc|set|bag|unit|pair|box|bottle|dozen|roll|sheet|item|card|pack", re.I)
 
 
@@ -90,8 +92,26 @@ def to_supplier(item: dict, budget: float) -> dict | None:
         "review_count": int(_number(item.get("reviewCount")) or 0),
         "years_on_alibaba": int(_number(item.get("supplierYears") or item.get("goldSupplierYears")) or 0),
         "image": item.get("mainImage"),
+        "promo_grade": bool(_PROMO.search(item.get("title") or "")),
         "source": "Alibaba",
     }
+
+
+def _stem(word: str) -> str:
+    word = word.lower()
+    for end in ("ies", "es", "s"):
+        if word.endswith(end) and len(word) > len(end) + 2:
+            return word[: -len(end)] + ("y" if end == "ies" else "")
+    return word
+
+
+def relevance(title: str, term: str) -> float:
+    """Share of the search words found in the listing title: a steel camping cup is not a ceramic mug."""
+    wanted = {_stem(w) for w in re.findall(r"[a-z]+", term.lower()) if len(w) > 2}
+    if not wanted:
+        return 1.0
+    have = {_stem(w) for w in re.findall(r"[a-z]+", title.lower())}
+    return len(wanted & have) / len(wanted)
 
 
 def _trusted(s: dict) -> bool:
@@ -109,13 +129,17 @@ def track_record(s: dict) -> float:
     return reviews + min(s["years_on_alibaba"], 10) * 0.5 + (2 if s["verified"] else 0)
 
 
-def rank(suppliers: list[dict], budget: float) -> list[dict]:
-    """Best first: fits the budget, then trustworthy, then best track record, then cheapest per unit."""
+def rank(suppliers: list[dict], budget: float, term: str = "") -> list[dict]:
+    """Best first: fits the budget, matches the product, not giveaway stock, trustworthy, best track record,
+    cheapest per unit."""
     limit = budget * FIRST_ORDER_SHARE
     seen, unique = set(), []
     for s in suppliers:
         s["fits_budget"] = s["first_order_usd"] <= limit
-    key = lambda s: (not s["fits_budget"], not _trusted(s), -track_record(s), s["unit_cost_usd"])  # noqa: E731
+    for s in suppliers:
+        s["relevance"] = round(relevance(s["product"], term), 2)
+    key = lambda s: (not s["fits_budget"], -s["relevance"], s["promo_grade"], not _trusted(s),  # noqa: E731
+                     -track_record(s), s["unit_cost_usd"])
     for s in sorted(suppliers, key=key):  # one row per supplier: their best listing
         if s["name"].lower() not in seen:
             seen.add(s["name"].lower())
@@ -123,17 +147,18 @@ def rank(suppliers: list[dict], budget: float) -> list[dict]:
     return unique
 
 
-def summarize(best: dict, count: int, budget: float) -> str:
-    where = f" in {best['country']}" if best.get("country") else ""
+def summarize(best: dict, count: int, budget: float, own_work: str = "") -> str:
     trust = [w for w in ("verified" if best["verified"] else "",
                          f"{best['review_score']:.1f} stars from {best['review_count']} reviews"
                          if best["review_count"] else "") if w]
     trust = f" ({', '.join(trust)})" if trust else ""
-    first = (f"First order: {best['moq']} units for about ${best['first_order_usd']:,.0f} before shipping"
-             + ("." if best["fits_budget"] else f", which is more of your ${budget:,.0f} than I'd spend on stock. "
-                "Ask them for a smaller trial order."))
-    return (f"Found {count} suppliers on Alibaba. Best fit: {best['name']}{where}{trust} at "
-            f"${best['unit_cost_usd']:.2f} a unit, minimum {best['moq']}. {first}")
+    first = f"about ${best['first_order_usd']:,.0f} for a first order"
+    if not best["fits_budget"]:
+        first += f", more of your ${budget:,.0f} than I'd spend on stock, so ask for a smaller trial order"
+    origin = f" in {best['country']}" if best.get("country") else ""
+    extras = f"shipping, import duty and your own {own_work}" if own_work else "shipping and import duty"
+    return (f"Best of {count} Alibaba suppliers: {best['name']}{trust}, ${best['unit_cost_usd']:.2f} a unit at a "
+            f"minimum of {best['moq']}, so {first}. That's the factory price{origin}: {extras} come on top.")
 
 
 async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
@@ -143,7 +168,7 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
     rows = [s for s in (to_supplier(i, brief.budget_usd) for i in items) if s]
     if not rows:
         raise RuntimeError(f"Alibaba had no listings for '{term}' with a clear unit price and minimum order")
-    ranked = rank(rows, brief.budget_usd)
+    ranked = rank(rows, brief.budget_usd, term)
     best = ranked[0]
     data = {
         "suppliers": ranked[:SHOW],
@@ -154,7 +179,12 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
         "source": "Alibaba via Apify",
         "price_note": "Alibaba list price at the minimum order, before shipping and import duty.",
     }
-    return summarize(best, len(ranked), brief.budget_usd), data
+    own_work = ""  # what the founder adds to the factory item, when the search dropped words like "printed"
+    if term.lower() != brief.product.strip().lower():
+        p = brief.product.lower()
+        own_work = ("printing" if "print" in p else "embroidery" if "embroider" in p
+                    else "engraving" if "engrav" in p else "finishing work")
+    return summarize(best, len(ranked), brief.budget_usd, own_work), data
 
 
 agent = make_worker("supplier", run)

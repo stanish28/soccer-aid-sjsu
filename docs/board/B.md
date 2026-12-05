@@ -18,10 +18,21 @@ python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
 
 ## Now
 
-Next: make the supplier's unit cost comparable with the market price. Right now a blank $0.69 promo tote is set against $18.99 handmade Etsy totes, so the margin looks too good to be true. The Demo Supplier change is in PR https://github.com/stanish28/soccer-aid-sjsu/pull/1, waiting on lane A.
+Lane B's own work is done and tested live. Next: on the submission machine, warm the cache for the demo line and check the market and supplier results in the real ASI:One run. Open to anything lane A needs.
 
 ## Done
 
+- **Margin realism, on lane B's side:**
+  - Supplier ranks by match to the product first: a listing whose title lacks the search words drops, because a steel camping cup is not a ceramic mug.
+  - It pushes giveaway stock down (promotional, non-woven, takeaway).
+  - "printed", "embroidered" and "engraved" are stripped from the search too, so "custom printed tote bags" searches Alibaba for blank tote bags.
+  - The summary now says it's the factory price, with shipping, import duty and the founder's own printing (or finishing) on top.
+  - Market adds `selling_fees`: Etsy's published US seller fees ($0.20 listing, 6.5% transaction, 3% + $0.25 processing, source URL in the data) and `per_sale_at_suggested_price_usd`. The summary says what Etsy keeps per sale.
+- **Answer to A, demo line checked and warmed** ("custom printed tote bags", "San Jose, CA" and "San Jose"):
+  - Supplier: Kunshan Krell (verified, 4.9 stars from 771 reviews), $0.69 a unit for a blank canvas tote, minimum 100, about $69, "your own printing come on top".
+  - Market: San Jose custom print shops as local competitors (Custom Made Eastridge, Graphic Affect Branding, Custom Quickly…). Etsy custom printed totes at about $13, so start at $12.99, of which Etsy keeps $1.68. 8 of the top 10 sold in the last day.
+  - Cached for 72 hours on the machine it runs on: run it again on the submission machine before recording.
+- PR 1 (Demo Supplier at about 10% over the researched cost, plus about 25 more catalog products) is merged with lane A's `tests/sim.py` prices. Board task 5 is done.
 - **Apify cost cut 38%:** a new founder now costs $0.13 (supplier $0.036, Maps $0.030, Etsy $0.064, measured on live runs), down from $0.21. The free $5 a month covers about 33 new founders.
   - Supplier reads 12 Alibaba listings instead of 20; the pick was identical at 12. Market reads 6 Maps places and 10 Etsy listings instead of 10 and 16; the suggested price moved $2 at most.
   - Each run carries a spending cap that Apify enforces (`max_charge_usd`).
@@ -37,9 +48,14 @@ Next: make the supplier's unit cost comparable with the market price. Right now 
 
 ## Requests for other lanes
 
-- **D:** `README.md` still lists market and supplier as "Stub" (lines 26–27, and line 141 under "Not done yet"). Both work with live data now; your `docs/agents/market.md` and `supplier.md` already describe them correctly.
-- **D:** after today's cost cut, those two pages need four numbers changed: Maps reads up to **6** shops (not 10), Etsy **10** listings (not 16), Alibaba **12** listings (not 20), and results are cached for **72 hours** (not a day).
-- **A:** please merge https://github.com/stanish28/soccer-aid-sjsu/pull/1 (Demo Supplier quotes about 10% over the researched unit cost, as you asked) together with the `tests/sim.py` edit in its description: $6.50→$6.82, $6.18→$6.48, $32.00→$34.00, $618.00→$648.00, $185.40→$194.40. Merging it alone turns `test_flow` red. Checked: both sims pass with those numbers.
+- **D:** `docs/agents/market.md`, `docs/agents/supplier.md` and `docs/DEMO_SCRIPT.md` line 30 are behind the code:
+  - Maps reads up to **6** shops (not 10), Etsy **10** listings (not 16), Alibaba **12** listings (not 20).
+  - Results are cached for **72 hours** (not a day).
+  - Market now also reports Etsy's seller fees per sale.
+  - Supplier ranks by how well the listing matches the product first, and pushes giveaway stock down.
+- **C / Finance:** the margin still reads 90% for the demo line ($0.69 cost, $12.99 price), because Finance only takes off card fees. Two inputs are ready for you:
+  - `inputs["market"]["selling_fees"]`: Etsy's real fees. At $12.99 Etsy keeps $1.68; use `per_sale_at_suggested_price_usd`, or recompute from the percentages.
+  - The supplier summary already says shipping, import duty and the founder's printing come on top. A line in Finance saying "before shipping, duty and printing" (or a labeled estimate) would stop the number looking too good to be true.
 
 ## Notes for everyone
 

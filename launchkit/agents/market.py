@@ -27,6 +27,17 @@ PLACES = 6           # local shops to look at ($0.005 each)
 LISTINGS = 10        # Etsy listings ($0.006 each); the median barely moved from 16 to 10 in live tests
 MAX_CHARGE_USD = {"maps": 0.05, "etsy": 0.08}  # Apify stops charging past these
 TIME_BOX = 24        # seconds per actor; both run at once
+# Etsy's published seller fees for a US shop (help.etsy.com "Etsy Fee Basics" and "Payment Processing
+# Fees", read 2026-12-04). The transaction fee also applies to any shipping the seller charges.
+ETSY_FEES = {
+    "marketplace": "Etsy",
+    "listing_usd": 0.20,
+    "transaction_percent": 6.5,
+    "payment_percent": 3.0,
+    "payment_fixed_usd": 0.25,
+    "offsite_ads": "optional under $10,000 a year in sales; 15% of a sale an ad brings in, if on",
+    "source": "https://help.etsy.com/hc/en-us/articles/360035902374",
+}
 _RECENT = ("today", "yesterday", "hour", "minute", "just now")
 
 
@@ -89,6 +100,13 @@ def price_stats(prices: list[float]) -> dict:
             "suggested_usd": max(suggested, 0.5)}
 
 
+def etsy_fees(price: float) -> float:
+    """What Etsy keeps from one sale at this price: listing + transaction + payment processing."""
+    f = ETSY_FEES
+    return round(f["listing_usd"] + f["payment_fixed_usd"]
+                 + price * (f["transaction_percent"] + f["payment_percent"]) / 100, 2)
+
+
 def trend_line(listings: list[dict]) -> str:
     n = len(listings)
     sold_recently = sum(1 for x in listings if any(w in str(x["last_sold"] or "").lower() for w in _RECENT))
@@ -142,6 +160,7 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
         "trend": trend,
         "price_range_usd": [stats["low_usd"], stats["high_usd"]],
         "typical_price_usd": stats["median_usd"],
+        "selling_fees": {**ETSY_FEES, "per_sale_at_suggested_price_usd": etsy_fees(stats["suggested_usd"])},
         "online_competitors": sorted(listings, key=lambda x: -x["shop_sales"])[:5],
         "sources": ["Google Maps", "Etsy"],
         "price_note": f"From {len(listings)} Etsy listings for '{brief.product}'.",
@@ -152,7 +171,7 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
 def summarize(brief: Brief, competitors: list[dict], stats: dict, trend: str, maps_failed: bool = False) -> str:
     price = (f"{brief.product.capitalize()} sell for about ${stats['median_usd']:.0f} on Etsy "
              f"(most between ${stats['low_usd']:.0f} and ${stats['high_usd']:.0f}), so start at "
-             f"${stats['suggested_usd']:.2f}.")
+             f"${stats['suggested_usd']:.2f}, of which Etsy keeps about ${etsy_fees(stats['suggested_usd']):.2f} in fees.")
     city = brief.location.split(",")[0]
     if competitors:
         names = ", ".join(c["name"] for c in competitors[:3])
