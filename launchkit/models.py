@@ -10,7 +10,7 @@ class Brief(Model):
     """What the founder wants to launch, confirmed by them on the review card."""
 
     idea: str  # their first message, word for word
-    product: str  # what they sell, e.g. "handmade tote bags"
+    product: str  # what they sell, e.g. "custom printed tote bags"
     location: str  # city and state
     budget_usd: float
     sales_channel: str = "online"  # online | in_person | both

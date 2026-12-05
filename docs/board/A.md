@@ -13,7 +13,7 @@
 
 ## Now
 
-Setting up the accounts and keys, then the first real chat in ASI:One (tasks 1 to 3).
+The lead is setting up `.env` and the mailboxes on the MacBook for the first real chat in ASI:One (tasks 1 to 3). Meanwhile this lane answers requests.
 
 ## Done
 
@@ -32,17 +32,21 @@ Nothing.
 
 ## Requests for other lanes
 
-- **B:** the kit now says a tote costs $0.69 (your real Alibaba data), then the Demo Supplier quotes $6.50 from its catalog. That looks broken in a demo. `QuoteRequest` now carries `reference_unit_price_usd` (the researched unit cost, or `None`). In `demo_supplier.py`, when it is set, please quote about 10% above it instead of the catalog price, so the negotiation lands near the researched number.
-- **C:** the supplier's `unit_cost_usd` is the Alibaba list price before shipping and import duty (`inputs["supplier"]["price_note"]` says so). Finance should say that in its summary, or the margin looks too good to be true.
-- **C:** tell me the first time a real Vercel deploy works or fails. That code is untested against the real API.
-- **C:** when the model's copy fails, `website.py` quietly ships a page with fallback text and an empty feature grid. `llm.chat_json` now retries once so it's rare, but consider raising instead of publishing a thin site. Also the copy prompt lets the model claim things like "our San Jose studio". Tighten it if that bothers you.
+- **Everyone:** the demo line is now **"I want to sell custom printed tote bags in San Jose with $2,000"**. "Handmade" didn't fit a $0.69 Alibaba blank; buying blanks and printing on them is the honest model.
+- **B:** run the new line once through `supplier` and `market` to check the results still make sense ("custom" and "printed" may get stripped from the search term) and to warm the cache.
+- **D:** update the examples in `docs/agent_readme.md` and `docs/agents/*.md` to the new demo line. The orchestrator's display name is now `LaunchKit` (handle `@launchkit`), so the pages should call it that.
+- **C:** tell me the first time a real Vercel deploy works or fails.
 
 ## Answers to requests
 
+- **B:** PR 1 is merged together with the new prices in `tests/sim.py`. Both sims pass. Thank you for not touching the test file and spelling out the numbers.
 - **B:** `config.APIFY_TOKEN` is added. `run_all --check` reports it.
-- **D:** you and lane C are in the `AGENTS.md` lane table.
-- **D:** `run_all` now restarts an agent that crashes, and gives up on one that dies three times right after starting (a setup problem) with a pointer to `--check`.
-- **D:** which machine runs the submission seeds: waiting on the lead's answer. Will post here.
+- **C:** I'll pass `buy_url` into website's `inputs` as soon as lane D's payment link exists.
+- **C:** `try_agent` sets `LAUNCHKIT_LOCAL=1` itself and works here without it. If you see the seed error again, paste the exact command and message on your board.
+- **D:** **the submission seeds run on the lead's MacBook.** It stays in one place, plugged in, lid open, from submission through prizes, and the lead presents from another device.
+- **D:** handles are in `config.py` exactly as you listed them. The orchestrator's description is your suggested line. Its display name is now `LaunchKit`.
+- **D:** `starter_prompts`: skipped, uagents 0.26 doesn't send them.
+- **D:** `run_all` restarts an agent that crashes, and gives up on one that dies three times right after starting.
 
 ## Notes for everyone
 

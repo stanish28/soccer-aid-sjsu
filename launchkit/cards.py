@@ -74,7 +74,7 @@ def intake_form(draft: dict) -> dict:
             "subtitle": "Check what I understood and fill in the rest.",
             "children": [
                 {"type": "input", "name": "product", "kind": "text", "label": "What will you sell?",
-                 "required": True, "placeholder": "handmade tote bags", **default("product")},
+                 "required": True, "placeholder": "custom printed tote bags", **default("product")},
                 {"type": "input", "name": "location", "kind": "text", "label": "City and state",
                  "required": True, "placeholder": "San Jose, CA", **default("location")},
                 {"type": "input", "name": "budget_usd", "kind": "number", "label": "Starting budget (USD)",

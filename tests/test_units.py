@@ -65,8 +65,8 @@ def test_finance_rejects_losing_price():
 
 
 def test_supplier_pricing_and_floor():
-    assert list_price("handmade tote bags", 100) == 6.50
-    assert list_price("handmade tote bags", 500) == 5.98
+    assert list_price("custom printed tote bags", 100) == 6.50
+    assert list_price("custom printed tote bags", 500) == 5.98
     assert list_price("widgets", 100) == 8.00
     assert answer_counter(6.50, 6.18)[0] == 6.18   # 5% under list is above the 93% floor
     assert answer_counter(6.50, 5.00)[0] == 6.05   # held at the floor

@@ -66,8 +66,9 @@ def address(name: str) -> str:
 
 # One line per agent, shown on its Agentverse profile.
 DESCRIPTIONS = {
-    "orchestrator": "LaunchKit: tell me what you want to sell and I'll take you from idea to a researched, "
-                    "priced, branded side hustle with a website online. I ask before anything costs money.",
+    "orchestrator": "LaunchKit helps you start a side hustle on under $2,000: a market check, real suppliers, "
+                    "your price and break-even, a brand name and a live one-page website, all in one chat. "
+                    "It asks before anything costs money.",
     "market": "LaunchKit market research: local competitors, typical price and demand for a product.",
     "supplier": "LaunchKit supplier research: who can make or wholesale a product, unit cost and minimum order.",
     "finance": "LaunchKit finances: margin after card fees, first order cost, break-even and budget fit.",
@@ -79,6 +80,18 @@ DESCRIPTIONS = {
 }
 _REPO = Path(__file__).resolve().parent.parent
 
+# @handles on Agentverse: at most 20 characters, lowercase letters, digits and hyphens.
+HANDLES = {"orchestrator": "launchkit", "demo_supplier": "lk-demo-supplier"}
+
+
+def handle(name: str) -> str:
+    return HANDLES.get(name, f"launchkit-{name}")
+
+
+def display_name(name: str) -> str:
+    """The orchestrator is the product, so it is just LaunchKit. The address comes from the seed, not the name."""
+    return "LaunchKit" if name == "orchestrator" else f"launchkit-{name.replace('_', '-')}"
+
 
 def readme_path(name: str) -> str | None:
     """The README published to the agent's Agentverse profile, if one has been written."""
@@ -88,7 +101,8 @@ def readme_path(name: str) -> str | None:
 
 def agent_kwargs(name: str) -> dict:
     kwargs = {
-        "name": f"launchkit-{name.replace('_', '-')}",
+        "name": display_name(name),
+        "handle": handle(name),
         "seed": seed(name),
         "port": int(os.getenv(f"{name.upper()}_PORT", PORTS[name])),
         "mailbox": not LOCAL,

@@ -1,6 +1,6 @@
 """Run one specialist by hand. No other agents, no mailbox, no ASI:One needed.
 
-    python -m launchkit.try_agent market "handmade tote bags" "San Jose, CA" 2000
+    python -m launchkit.try_agent market "custom printed tote bags" "San Jose, CA" 2000
     python -m launchkit.try_agent finance "tote bags" "San Jose, CA" 2000 \
         --inputs '{"supplier": {"unit_cost_usd": 6.2, "moq": 100}}'
 

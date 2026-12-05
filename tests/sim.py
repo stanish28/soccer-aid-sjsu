@@ -87,7 +87,7 @@ async def send(ctx: Context, text: str):
 @user.on_event("startup")
 async def begin(ctx: Context):
     seen["step"] = 1
-    await send(ctx, "I want to sell handmade tote bags in San Jose with $2,000")
+    await send(ctx, "I want to sell custom printed tote bags in San Jose with $2,000")
 
 
 @chat.on_message(ChatAcknowledgement)
@@ -110,11 +110,11 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
         if fields.get("location") != "San Jose" or fields.get("budget_usd") != "2000" or fields.get("product"):
             fail(f"intake form prefill wrong: {fields}")
         seen["step"] = 2
-        await send(ctx, json.dumps({"action": "submit_brief", "product": "handmade tote bags",
+        await send(ctx, json.dumps({"action": "submit_brief", "product": "custom printed tote bags",
                                     "location": "San Jose, CA", "budget_usd": "2000", "sales_channel": "online"}))
     elif step == 2 and kind == "review":
         rows = {r["label"]: r["value"] for r in payload["summary_rows"]}
-        if rows != {"Selling": "handmade tote bags", "Where": "San Jose, CA", "Budget": "$2,000", "Channel": "Online"}:
+        if rows != {"Selling": "custom printed tote bags", "Where": "San Jose, CA", "Budget": "$2,000", "Channel": "Online"}:
             fail(f"review card wrong: {rows}")
         seen["step"] = 3
         await send(ctx, "The user confirmed the brief.")  # planner-style prose instead of JSON
@@ -176,12 +176,12 @@ def finish():
         "kit says site is not deployed": "not online yet" in kit,
         "kit reports the silent agent": "**Social kit**: Not available (timed out)" in kit,
         "kit counts finished parts": "5 of 6 parts finished" in kit,
-        "approval shows negotiated price": approval["Unit price"].startswith("$6.18 (first quote $6.50, saves $32.00)"),
-        "approval shows deposit": approval["Deposit due now"] == "$185.40 (30%)" and approval["Order total"] == "$618.00",
+        "approval shows negotiated price": approval["Unit price"].startswith("$6.48 (first quote $6.82, saves $34.00)"),
+        "approval shows deposit": approval["Deposit due now"] == "$194.40 (30%)" and approval["Order total"] == "$648.00",
         "approval says test funds": "No real money" in approval["Money"],
-        "order confirmed with numbers": "100 units at $6.18, deposit $185.40" in seen["confirmed"],
+        "order confirmed with numbers": "100 units at $6.48, deposit $194.40" in seen["confirmed"],
         "log has purchase order": "Sent a purchase order" in log and "(you approved)" in log,
-        "log has deposit": "Paid the $185.40 deposit" in log,
+        "log has deposit": "Paid the $194.40 deposit" in log,
         "log has verification": "Verified the order" in log,
     }
     if SCENARIO == "paid":

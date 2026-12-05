@@ -8,7 +8,7 @@ Shared instructions for every coding agent on this repo (Claude Code, Cursor, Co
 
 **Submission deadline: Saturday Dec 5, 10:00 AM PST.** The venue closes at 5:00 PM, which is not the deadline. Feature freeze is 6:00 AM.
 
-The pitch is a consumer one: **one person, a side hustle, under $2,000**. The judges asked for consumer and end to end, not business tooling. Demo persona: "I want to sell handmade tote bags in San Jose with $2,000."
+The pitch is a consumer one: **one person, a side hustle, under $2,000**. The judges asked for consumer and end to end, not business tooling. Demo persona: "I want to sell custom printed tote bags in San Jose with $2,000."
 
 How it runs, how to test it and the file layout are in `README.md`. Tools and the submission checklist are in `docs/PLAYBOOK.md`.
 
@@ -39,7 +39,8 @@ Coding agents can't message each other. Everything goes through git.
 3. **Check for requests addressed to your lane** in the other three board files every time you pull. Answer in your own file.
 4. **Ship to `main` in small pieces, at least once an hour.** `main` must always run. If your session can only push to its own branch, open a pull request straight away and have your human tell the lead. Work that sits on a branch is invisible to the other three.
 5. **Before every push:** `python -m pytest tests/test_units.py` (one second). **Before pushing a change another agent consumes:** `python -m pytest` (about 80 seconds, plays two whole conversations).
-6. Something everyone needs to know (an API quirk, a decision) goes in **Decisions and notes** below, one line, in its own commit. Lane A can rewrite the rest of this file; everyone else only appends there.
+6. Something everyone needs to know (an API quirk, a decision) goes under **Notes for everyone** in your own board file. **Only lane A edits `AGENTS.md`**, and copies the notes that matter into **Decisions and notes** below. Three people appending to this file at once put merge conflict markers on `main`, so this is now a hard rule.
+7. **Never commit a file that contains `<<<<<<<`, `=======` or `>>>>>>>` lines.** If a pull or a stash leaves those in a file, fix the file first.
 
 ## The contract between agents
 
@@ -55,7 +56,7 @@ This is what lets four people build without talking.
 - Test your agent alone, with your real keys, no other agents running:
 
 ```bash
-python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
+python -m launchkit.try_agent supplier "custom printed tote bags" "San Jose, CA" 2000
 ```
 
 - An action tool (anything that costs money, signs, files or registers something) goes through the gate in `launchkit/actions.py`: register `@actions.executor("kind")`, and the chat trigger calls `actions.propose(...)` with the rows for the approval card. Lane D writes the tool and the executor; lane A adds the chat trigger. Start every tool with `config.require_test_mode("provider")`.
@@ -89,13 +90,11 @@ python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
 
 Newest first. One line each, with the date.
 
-- 2026-12-05: The organisers said in person that teams may use tools they built before the hackathon, so the launch video and site scripts from another repo are allowed. The scope call (only after the core kit works end to end) is still lane A's.
-- 2026-12-04 (lane D): Lane D needs from **lane A**: wire the Buy link (`launchkit/tools/payment_link.py`: import it in `orchestrator.py`, a chat trigger and kit-card button, then re-run the website with `buy_url`), the handles and search description in `config.py`, and a test in `tests/`. Steps in `docs/board/D.md` under Requests.
-- 2026-12-04 (lane D): Lane D needs from **lanes B and C**: a heads-up when market, Demo Supplier, social or website behaviour changes, and from C when the first real Vercel deploy works, so the Agentverse pages in `docs/agents/` stay true.
+- 2026-12-05: The organisers said in person that teams may use tools they built before the hackathon, so the launch video and site scripts from another repo are allowed. Say which parts are reused in the README and writeup. The scope call (only after the core kit works end to end) is still lane A's.
+- 2026-12-04: Demo line changed to "custom printed tote bags". Real supplier data prices a blank tote at $0.69, which isn't a handmade bag.
+- 2026-12-04: Hosting decided (lane D): the submission agents run on one laptop that stays on, plugged in, lid open, in one place, from submission until 4:00 PM Saturday. That laptop is the lead's MacBook. Runbook in `docs/HOSTING.md`.
 - 2026-12-04 (lane D): Agentverse profiles (name, description, handle, README) are published only when someone clicks Connect in an agent's Inspector, not on restart. After changing them, click Connect again on each agent.
-- 2026-12-04 (lane D): Hosting decided: the submission agents run on one laptop that stays on (plugged in, lid open, at home) until 4:00 PM Saturday. Runbook in `docs/HOSTING.md`.
-- 2026-12-04: Pitch locked: one person, a side hustle, under $2,000. Demo uses handmade tote bags in San Jose with $2,000.
+- 2026-12-04: Pitch locked: one person, a side hustle, under $2,000. Demo: tote bags in San Jose with $2,000.
 - 2026-12-04: The submission deadline is 10:00 AM PST Saturday (event schedule). An earlier version of this file said 5:00 PM, which is when the venue closes.
-- 2026-12-04: Launch videos and the site/video scripts from another repo are out of scope until the core kit works end to end. The rules say projects must be built during the hackathon, so check with the organisers before copying older code in.
 - 2026-12-04: Product decided: LaunchKit, a side hustle launcher. The starter `agent.py` and `brain.py` are gone; the code lives in `launchkit/`.
 - 2026-12-04: `uagents` 0.26 installs and runs. Each agent's mailbox needs connecting once through its Inspector link, by a person, in a browser.
