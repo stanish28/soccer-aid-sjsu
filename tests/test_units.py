@@ -1,0 +1,96 @@
+"""Fast checks for the pure logic. Run: python -m pytest tests/test_units.py"""
+
+import asyncio
+import json
+
+import pytest
+
+from launchkit import cards, intake
+from launchkit.agents import finance
+from launchkit.agents.demo_supplier import answer_counter, list_price
+from launchkit.agents.website import render
+from launchkit.models import Brief
+
+BRIEF = Brief(idea="x", product="tote bags", location="San Jose, CA", budget_usd=2000)
+
+
+def test_budget_parsing():
+    assert intake.parse_budget("$2,000") == 2000
+    assert intake.parse_budget("50k") == 50000
+    assert intake.parse_budget(1500) == 1500
+    assert intake.parse_budget("none") is None
+    assert intake.parse_budget(0) is None
+
+
+def test_guess_without_llm_reads_budget_and_city():
+    draft = asyncio.run(intake.guess("I want to sell tote bags in San Jose with $2,000"))
+    assert draft["budget_usd"] == 2000
+    assert draft["location"] == "San Jose"
+
+
+def test_guess_keeps_existing_fields():
+    draft = asyncio.run(intake.guess("make it $3k", {"product": "tote bags", "location": "San Jose"}))
+    assert draft == {"product": "tote bags", "location": "San Jose", "budget_usd": 3000}
+
+
+def test_to_brief_reports_missing_fields():
+    brief, missing = intake.to_brief("idea", {"product": "bags"})
+    assert brief is None and missing == ["location", "budget"]
+    brief, missing = intake.to_brief("idea", {"product": "bags", "location": "SJ", "budget_usd": "1,500",
+                                              "sales_channel": "In Person"})
+    assert missing == [] and brief.budget_usd == 1500 and brief.sales_channel == "in_person"
+
+
+def test_finance_within_budget():
+    m = finance.compute(budget=2000, unit_cost=6.0, moq=100, price=20.0)
+    assert m["payment_fee_usd"] == 0.88
+    assert m["margin_per_unit_usd"] == 13.12
+    assert m["first_order_cost_usd"] == 600 and m["fits_budget"] and m["left_after_first_order_usd"] == 1400
+    assert m["break_even_units"] == 32  # 600 / (20 - 0.88) = 31.4
+    assert m["profit_if_first_order_sells_usd"] == 1312
+
+
+def test_finance_over_budget_and_assumed_price():
+    m = finance.compute(budget=500, unit_cost=6.0, moq=100)
+    assert m["price_is_assumed"] and m["price_usd"] == 15.0
+    assert not m["fits_budget"] and m["affordable_units"] == 83
+    assert "over your $500 budget" in finance.summarize(m, 500)
+
+
+def test_finance_rejects_losing_price():
+    with pytest.raises(ValueError):
+        finance.compute(budget=1000, unit_cost=10, moq=50, price=10)
+    with pytest.raises(ValueError):
+        finance.compute(budget=1000, unit_cost=0, moq=50)
+
+
+def test_supplier_pricing_and_floor():
+    assert list_price("handmade tote bags", 100) == 6.50
+    assert list_price("handmade tote bags", 500) == 5.98
+    assert list_price("widgets", 100) == 8.00
+    assert answer_counter(6.50, 6.18)[0] == 6.18   # 5% under list is above the 93% floor
+    assert answer_counter(6.50, 5.00)[0] == 6.05   # held at the floor
+    assert answer_counter(6.50, 7.00)[0] == 6.50   # never charges more than list
+
+
+def test_selection_parsing():
+    assert cards.parse_selection('{"action": "approve", "id": "ab"}') == {"action": "approve", "id": "ab"}
+    assert cards.parse_selection("The user confirmed the brief.") == {}
+    assert cards.parse_selection("[1, 2]") == {}
+
+
+def test_card_metadata_is_all_strings_and_small():
+    msg = cards.card_message("hi", "custom", cards.intake_form({"product": "tote bags", "budget_usd": 2000.0}))
+    meta = msg.content[1].metadata
+    assert all(isinstance(v, str) for v in meta.values())
+    assert meta["card_protocol_version"] == "1" and meta["card_kind"] == "custom"
+    payload = json.loads(meta["card_payload"])
+    assert "root" in payload and len(meta["card_payload"]) < 64_000
+    inputs = [c for c in payload["root"]["children"] if c["type"] == "input"]
+    assert inputs[0]["default"] == "tote bags" and inputs[2]["default"] == "2000"
+    assert "default" not in inputs[1]
+
+
+def test_website_escapes_untrusted_text():
+    page = render(BRIEF, {"name": "<script>x</script>", "colors": ["#fff", "#000", "#f00"]}, {})
+    assert "<script>x" not in page and "&lt;script&gt;" in page

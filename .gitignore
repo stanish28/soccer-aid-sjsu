@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 .DS_Store
 agent*_data.json
+*_data.json
+.pytest_cache/
