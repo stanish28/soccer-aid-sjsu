@@ -1,0 +1,10 @@
+# installed packages, render previews, check screenshots, frames
+node_modules/
+**/stills/
+**/sheet.jpg
+**/_check/
+out/
+# keep source music out of git (licences usually forbid redistributing the audio file)
+*.mp3
+*.wav
+*.m4a
