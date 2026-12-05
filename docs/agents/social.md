@@ -10,6 +10,7 @@ A specialist agent inside LaunchKit. Using the brand agent's name and tagline, i
 ## What it does
 
 - Asks the ASI:One model for a bio of at most 140 characters that says what the brand sells and where, and three posts: the launch, what the product is and who it's for, and an invitation to follow and see the new website. The prompt allows only the facts it's given: no invented prices, discounts, dates, materials, staff, shipping terms, awards, reviews or customer counts.
+- The bio doesn't say people can buy yet, since the shop opens only when the founder creates a Buy link.
 - Suggests a handle for each platform from the brand name, cut to that platform's length limit (Instagram 30, TikTok 24, X 15), with two alternatives such as `shop…` or the name plus the city's initials.
 - Gives each platform's sign-up link. The founder signs up; the agent never does.
 

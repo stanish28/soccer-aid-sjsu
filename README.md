@@ -13,8 +13,8 @@ Our entry for SJSU Fetch-a-thon 2026 (Fetch.ai Personal Agent Hackathon, Decembe
 | --- | --- |
 | Demo video | _to be added_ |
 | ASI:One shared chat | _to be added_ |
-| LaunchKit on Agentverse (`@launchkit`) | _to be added_ |
-| Other agents on Agentverse | _to be added_, one per agent in the Profile column under [Agents](#agents) |
+| LaunchKit on Agentverse (`@launchkit`) | https://agentverse.ai/agents/details/agent1qw3y2yk8ukq8ejz5wn6mtxegz3zz7vd8pepgrrzg2xm2eqpze7ls2e0zenu/profile |
+| Other agents on Agentverse | One per agent, in the Profile column under [Agents](#agents) |
 
 ## Who it's for
 

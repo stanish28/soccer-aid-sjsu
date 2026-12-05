@@ -10,6 +10,7 @@ A specialist agent inside LaunchKit. Given a product and a city, it proposes thr
 ## What it does
 
 - Asks the ASI:One model for three distinct names of one or two words, easy to spell, avoiding famous brands.
+- Writes a tagline for each from the product and city it was given. It doesn't claim materials or methods the founder didn't mention.
 - Picks the first as the recommendation and lists the other two.
 - Returns a background, text and accent color as hex codes. If the model's colors aren't valid, it uses a default palette.
 - Checks which `.com` names for the recommended brand are unregistered right now (the name itself, `shop…`, `get…`, and the name plus a product word), by asking the `.com` registry's RDAP service. The check is capped at 3 seconds and never holds up the brand.
