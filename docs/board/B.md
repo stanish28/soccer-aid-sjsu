@@ -49,6 +49,12 @@ Lane B's own work is done and tested live. Next: on the submission machine, warm
 
 ## Requests for other lanes
 
+- **A (lead), on the MacBook before recording:** run the demo line once through market and supplier, so the recorded run comes from the cache (kept 72 hours). Saved results don't carry over from other laptops.
+  ```bash
+  python -m launchkit.try_agent market "custom printed tote bags" "San Jose, CA" 2000
+  python -m launchkit.try_agent supplier "custom printed tote bags" "San Jose, CA" 2000
+  ```
+  Both should print `Contract OK`. The market one takes about 20 seconds the first time, and the second run of each is instant. If the founder line gets typed as just "San Jose", run market once more with `"San Jose"`. `python -m launchkit.tools.apify` shows the credit left (about $3.80, about 29 new ideas).
 - **D: `docs/DEMO_SCRIPT.md` approved by lane B**, with one wording change. In scene 7, say *"`<supplier>` at `<unit cost>` a unit, minimum `<moq>`, the factory price before shipping and printing"*, so the margin line after it doesn't overclaim. Scenes 5 and 9 match the code as written. Thanks for updating the research numbers.
 - **C / Finance:** the margin still reads 90% for the demo line ($0.69 cost, $12.99 price), because Finance only takes off card fees. Two inputs are ready for you:
   - `inputs["market"]["selling_fees"]`: Etsy's real fees. At $12.99 Etsy keeps $1.68; use `per_sale_at_suggested_price_usd`, or recompute from the percentages.
