@@ -1,0 +1,3 @@
+# Optional extras for the launch video (pip install -r media/requirements.txt).
+# Captions from a voiceover:
+faster-whisper>=1.2,<2

@@ -1,0 +1,124 @@
+<!doctype html>
+<!--
+  Launch-video template. Copy this folder to projects/<your-app>/ and edit:
+    1. BRAND: the :root tokens below (accent colour, fonts) and the brand name in #toplogo / #end.
+    2. SCENES: each <section class="scene" id="..."> is one beat. Keep a headline to ~2 short lines.
+    3. TIMING: the `scenes` map in the script ([start, end] seconds). Leave ~0.2s between scenes.
+    4. SCREENSHOTS: put PNGs in assets/ (scripts/screenshot.js can take them for you).
+  Preview: open this file in Chrome. Render: see README.md.
+  Honesty rules: label sample data "DEMO", never show fake results as real, no invented reviews/customers.
+-->
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../engine/components.css">
+<style>
+/* ── 1. BRAND ─────────────────────────────────────────────── */
+:root{--accent:#7c5cff;--on-accent:#ffffff}
+.brand{font-family:var(--sans);font-weight:800;letter-spacing:-.03em;color:var(--text)}
+.brand span{color:var(--accent)}
+.placeholder{height:640px;display:grid;place-items:center;font-family:var(--mono);font-size:26px;color:var(--text3);background:repeating-linear-gradient(45deg,var(--bg2) 0 20px,var(--bg3) 20px 40px)}
+</style>
+</head>
+<body><div id="stage">
+  <div class="glow" style="width:700px;height:700px;left:-200px;top:-200px;background:var(--accent);opacity:.33"></div>
+  <div class="glow" style="width:600px;height:600px;right:-220px;bottom:-120px;background:var(--blue);opacity:.2"></div>
+  <div class="grid"></div>
+  <div class="brand" id="toplogo" style="position:absolute;left:80px;top:62px;font-size:40px">My<span>App</span></div>
+
+  <!-- ── 2. SCENES ─────────────────────────────────────────── -->
+  <!-- hook: the one-sentence promise -->
+  <section class="scene" id="hook">
+    <div class="hl" style="top:400px;font-size:100px">
+      <span class="ln"><span>I built an app</span></span>
+      <span class="ln"><span>that does</span></span>
+      <span class="ln"><span><em>the thing.</em></span></span>
+    </div>
+    <div class="sub" style="top:800px">One line on what it does for you.</div>
+  </section>
+
+  <!-- grid: what it covers (platforms, sports, file types, integrations...) -->
+  <section class="scene" id="grid">
+    <div class="num">01</div><div class="kick">Coverage</div>
+    <div class="hl"><span class="ln"><span>Works with</span></span><span class="ln"><span><em>everything you use.</em></span></span></div>
+    <div class="tiles">
+      <div class="tile"><div class="ic">◎</div><h3>Feature one</h3><p>Short plain-language benefit.</p></div>
+      <div class="tile"><div class="ic">◈</div><h3>Feature two</h3><p>Short plain-language benefit.</p></div>
+      <div class="tile"><div class="ic">△</div><h3>Feature three</h3><p>Short plain-language benefit.</p></div>
+      <div class="tile"><div class="ic">⇄</div><h3>Feature four</h3><p>Short plain-language benefit.</p></div>
+    </div>
+  </section>
+
+  <!-- screen: a real screenshot in a browser frame, plus a card that pops over it -->
+  <section class="scene" id="screen">
+    <div class="num">02</div><div class="kick">The app</div>
+    <div class="hl"><span class="ln"><span>See it</span></span><span class="ln"><span><em>in action.</em></span></span></div>
+    <div class="frame" id="shot" style="left:60px;right:60px;top:450px"><div class="bar"><i></i><i></i><i></i><b>MyApp · Dashboard</b></div>
+      <img src="assets/screen.png" onerror="this.outerHTML='<div class=placeholder>assets/screen.png</div>'"></div>
+    <div class="card" id="popcard" style="left:90px;right:90px;top:820px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px"><span class="tag">RESULT</span><span class="demo">DEMO</span></div>
+      <div style="font-size:40px;font-weight:700;margin-bottom:22px">Something useful happened</div>
+      <div class="stats">
+        <div class="stat"><small>Metric A</small><strong id="n1">0</strong></div>
+        <div class="stat"><small>Metric B</small><strong id="n2">0</strong></div>
+        <div class="stat"><small>Metric C</small><strong id="n3" style="color:var(--accent)">0</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- checks: a list that ticks off one by one -->
+  <section class="scene" id="checks">
+    <div class="num">03</div><div class="kick">Built right</div>
+    <div class="hl"><span class="ln"><span>Every detail</span></span><span class="ln"><span><em>handled.</em></span></span></div>
+    <div style="position:absolute;left:80px;right:80px;top:470px">
+      <div class="check"><span class="box"></span>First guarantee<span class="val">value</span></div>
+      <div class="check"><span class="box"></span>Second guarantee<span class="val">value</span></div>
+      <div class="check"><span class="box"></span>Third guarantee<span class="val">value</span></div>
+      <div class="check"><span class="box"></span>Fourth guarantee<span class="val">value</span></div>
+    </div>
+  </section>
+
+  <!-- alerts: phone with notification bubbles -->
+  <section class="scene" id="alerts">
+    <div class="num">04</div><div class="kick">Notifications</div>
+    <div class="hl"><span class="ln"><span>Keeps you</span></span><span class="ln"><span><em>in the loop.</em></span></span></div>
+    <div class="phone">
+      <div class="top"><span class="av">MA</span><b>MyApp<small>Notifications</small></b></div>
+      <div class="msg" style="top:120px"><b>● FIRST EVENT</b><br>What happened, in one line.<span class="tm">DEMO · 9:41 AM</span></div>
+      <div class="msg" style="top:300px"><b>▲ SECOND EVENT</b><br>What happened next.<span class="tm">DEMO · 9:52 AM</span></div>
+      <div class="msg" style="top:480px"><b>✓ DONE</b><br>The outcome.<span class="tm">DEMO · 10:03 AM</span></div>
+    </div>
+  </section>
+
+  <div id="wipe"></div>
+  <div id="end">
+    <div class="brand" style="font-size:110px;color:var(--on-accent)">My<span style="color:var(--on-accent);opacity:.55">App</span></div>
+    <h2>The tagline<br>goes here.</h2>
+    <div class="pills"><span>Feature</span><span>Feature</span><span>Feature</span><span>Feature</span></div>
+    <div class="foot">myapp.com</div>
+  </div>
+  <div id="prog"></div>
+</div>
+<script src="../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../engine/engine.js"></script>
+<script>
+// ── 3. TIMING ──────────────────────────────────────────────
+const scenes = { hook: [0, 4.4], grid: [4.6, 10], screen: [10.2, 16], checks: [16.2, 21.4], alerts: [21.6, 27] };
+LaunchVideo({
+  scenes, endAt: 27.7,
+  build({ tl, at, cnt, E }) {
+    tl.from('#hook .sub', { opacity: 0, y: 20, duration: .5, ease: E }, at('hook', 1.3))
+      .from('#grid .tile', { opacity: 0, y: 60, scale: .95, duration: .5, stagger: .2, ease: E }, at('grid', .4))
+      .from('#shot', { y: 140, opacity: 0, scale: .92, duration: .7, ease: E }, at('screen', .2))
+      .to('#shot', { scale: 1.07, duration: 5, ease: 'none' }, at('screen', .8))
+      .from('#popcard', { y: 120, opacity: 0, scale: .9, duration: .6, ease: 'back.out(1.4)' }, at('screen', 1.8))
+      .from('#checks .check', { opacity: 0, x: 70, duration: .4, stagger: .1, ease: E }, at('checks', .4))
+      .from('#alerts .phone', { y: 160, opacity: 0, duration: .6, ease: E }, at('alerts', .2))
+      .from('#alerts .msg', { opacity: 0, y: 30, scale: .95, transformOrigin: 'left bottom', duration: .4, stagger: 1.1, ease: 'back.out(1.6)' }, at('alerts', 1));
+    cnt(0, 1, at('screen', 2.1), 1, p => { n1.textContent = Math.round(42 * p); n2.textContent = Math.round(7 * p); n3.textContent = '+' + Math.round(12 * p) + '%'; });
+  },
+  states(t, at) {
+    document.querySelectorAll('#checks .check').forEach((el, i) => el.classList.toggle('on', t >= at('checks', 1.2 + i * .3)));
+  },
+});
+</script>
+</body></html>
