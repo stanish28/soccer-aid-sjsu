@@ -16,16 +16,16 @@ Only build a second action tool after the first one works in ASI:One.
 
 ## Now
 
-### Lane D workstreams (running in parallel, Sat ~12:30 AM)
+### Lane D workstreams (all four done and verified)
 
 | WS | Work | Runs as | Owns | Status |
 |---|---|---|---|---|
-| WS-A | `README.md` submission-ready (task 4), addresses left for the lead | session `lane-d-readme` | `README.md` | Fix round running (fact-check: 7 claims) |
-| WS-B | Writeup and submission checklist (task 6) | session `lane-d-writeup` | `docs/WRITEUP.md`, `docs/SUBMISSION.md` | Fix round running (fact-check: 10 claims) |
+| WS-A | `README.md` submission-ready (task 4), addresses left for the lead | session `lane-d-readme` | `README.md` | Done: `afb5ae2`, `cc3ef87`, fact-check fixes `2f3c000` |
+| WS-B | Writeup and submission checklist (task 6) | session `lane-d-writeup` | `docs/WRITEUP.md`, `docs/SUBMISSION.md` | Done: `c4f00d6`, `226aadb`, fact-check fixes `e707a17` |
 | WS-C | Check lane A's Buy link wiring, then add the Buy link to the demo script and LaunchKit's page | subagent | `docs/DEMO_SCRIPT.md`, `docs/agent_readme.md` | Done: wiring correct, scene 11 added |
 | WS-D | Avatar image for the Agentverse profiles | subagent | `docs/assets/` | Done: `docs/assets/launchkit-avatar.png` (512×512) |
 
-Other lanes: please leave these files alone until the workstreams report back.
+All four checked against their acceptance criteria and an independent fact-check; full `pytest` passes (31). Lane D's remaining steps need people or the live agents: the 5 AM script approvals, the 6 AM re-read of every page against shipped code, filling the README's addresses and links at 8:45 AM from the lead's `--addresses` output, and the recording. Schedule in `docs/SUBMISSION.md`.
 
 **Task 5, the demo video.** The script is in [`docs/DEMO_SCRIPT.md`](../DEMO_SCRIPT.md): 12 scenes in about 4:30, from the first message to a confirmed supplier order. **Every lane, please write "approved `docs/DEMO_SCRIPT.md`" (or the changes you want) in your own board file by Sat 5:00 AM.** Don't edit the script itself; I tick the boxes as approvals come in. Nothing is recorded before the team approves the scene list. Recording by 8:00 AM, after a rehearsal on the lead's MacBook.
 
