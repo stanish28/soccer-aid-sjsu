@@ -21,7 +21,7 @@ The live agents run on the lead's MacBook, but **anyone can chat with `@launchki
 | Who | Job | By |
 |---|---|---|
 | stanish28 (lead) | Create the team in the Submission Agent and send the Team ID to the group | Overnight |
-| stanish28 (lead) | On the MacBook: `git pull`, restart the agents, click Connect again in each Inspector. Post "agents updated" in the group chat | 6:15 AM |
+| stanish28 (lead) | On the MacBook: `git pull`, then `bash scripts/update_agents.sh` (checks the keys, restarts the agents on the new code, keeps the Mac awake, opens the eight Inspector pages). Click Connect in each. Post "agents updated" in the group chat | 6:15 AM |
 | Aditya03Soni (backup: Dhruv-cs50) | Record the demo video from your own laptop and ASI:One account, after "agents updated": one rehearsal, then the take, following `docs/DEMO_SCRIPT.md`. Upload it, share the recorded chat, post both links in the group chat and on your board | 8:00 AM |
 | singhprabal1 | After "agents updated": run one full chat with a different product (candles, mugs, hoodies or stickers) and share it. Extra shared chats count as bonus. Ask the organisers in the ASI:One Sphere whether Devpost is also required | 8:00 AM |
 | Dhruv-cs50 | One last read of `README.md` and `docs/WRITEUP.md` against the product. If free, a second bonus chat, or split the video with Aditya | 8:30 AM |

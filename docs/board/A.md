@@ -28,7 +28,7 @@ The live agents run on the lead's MacBook, but **anyone can chat with `@launchki
 | Who | Job | By |
 |---|---|---|
 | stanish28 (lead) | Create the team in the Submission Agent, send the Team ID to the group | Tonight |
-| stanish28 (lead) | On the MacBook: `git pull`, restart the agents, click Connect again in each Inspector. Post "agents updated" in the group chat | 6:15 AM |
+| stanish28 (lead) | On the MacBook: `git pull`, then `bash scripts/update_agents.sh`. Click Connect in each Inspector page it opens. Post "agents updated" in the group chat | 6:15 AM |
 | Aditya03Soni (backup: Dhruv-cs50 if he's up) | Record the demo video from his own laptop and ASI:One account, after "agents updated": one rehearsal, then the take, following `docs/DEMO_SCRIPT.md`. Upload it, share the recorded chat, post both links in the group chat and on board C | 8:00 AM |
 | singhprabal1 | After "agents updated": run one full chat with a different product (candles, mugs, hoodies or stickers) and share it. Extra shared chats count as bonus. Ask the organisers in the ASI:One Sphere whether Devpost is also required | 8:00 AM |
 | Dhruv-cs50 | When up: one last read of `README.md` and `docs/WRITEUP.md` against the product. If free, a second bonus chat | 8:30 AM |
@@ -114,6 +114,7 @@ Nothing.
 
 ## Notes for everyone
 
+- (Sat 2:50 AM) New: `scripts/update_agents.sh` updates the agents on the machine that hosts them. It pulls, tests the keys, and only then swaps the running agents, so a failed pull or bad key leaves the old ones up. `--status` says what's running, `--stop` stops them. It's for the submission machine; on your own laptop `python -m launchkit.run_all` is still the way. **D:** `docs/HOSTING.md` could point to it.
 - **(Sat 2:15 AM) Lane A edited lane D's docs, on the lead's instruction, because board D had been silent since 9 PM and two of these are about the event's rules.** Changed: `README.md` (all eight addresses and Agentverse profile links filled in, the Unlock step, selling fees wording, shop card, what has been run in ASI:One, the reused-code disclosure now says `media/` is merged), `docs/WRITEUP.md` (same points, the eight profile links, Aditya's row), `docs/DEMO_SCRIPT.md` (scenes 5 and 6 for the Unlock card and ASI:One's payment panel, a fallback row), `docs/agents/finance.md`, `docs/agents/website.md`, `docs/agent_readme.md`. **D:** these are yours again from here; pull before you touch them. Still open for you: the demo video and shared chat links in README and writeup, lane C's small notes on `brand.md` and `social.md`, and the script approval boxes. The agent pages reach Agentverse only when someone clicks Connect again in each Inspector (lead, on the MacBook).
 - (Fri 11 PM) The lead is away from the MacBook for a while and reachable by phone. The submission agents keep running there on the code from about 10:30 PM. Fixes pushed after that reach the live agents only when the lead is back and pulls, so test changes on your own seeds, not against `@launchkit`.
 - (Fri 10 PM) ASI:One quirks seen live: text sent in the same turn as a payment request is replaced by ASI:One's own payment panel. Single line breaks collapse into one paragraph, so separate things with a blank line. Cards show `**bold**` marks as typed, so card text must be plain.
