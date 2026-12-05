@@ -16,6 +16,7 @@ You talk to this one agent. Behind it, a team of specialist Fetch.ai agents does
 - **Your website.** A one-page site for the new brand, put online with a link you can share.
 - **Social starter kit.** A bio, first posts and the sign-up link for each platform. You create the accounts yourself.
 - **Your first order.** Asks a supplier's agent for a quote, counters once to get a better price, and shows you an approval card. Only after you approve does it send the purchase order and pay the deposit through the Agent Payment Protocol.
+- **A Buy link.** A Stripe test-mode payment link for your product at your price, created only after you approve a card. Your website gets a Shop button that opens it.
 - **An action log.** Ask "what have you done so far?" at any time.
 
 ## How to use it
@@ -53,6 +54,7 @@ Things you can say at any time:
 
 - "what have you done so far?" shows every action it has taken for you.
 - "get a supplier quote" starts a first order once your kit is ready.
+- "create a buy link" sets up a Stripe test-mode Buy link once your kit is ready; "turn off my buy link" switches it off.
 - "approve" or "cancel" answers an approval card.
 - "restart" starts over with a new idea.
 

@@ -22,20 +22,20 @@ Only build a second action tool after the first one works in ASI:One.
 |---|---|---|---|---|
 | WS-A | `README.md` submission-ready (task 4), addresses left for the lead | session `lane-d-readme` | `README.md` | Running |
 | WS-B | Writeup and submission checklist (task 6) | session `lane-d-writeup` | `docs/WRITEUP.md`, `docs/SUBMISSION.md` | Running |
-| WS-C | Check lane A's Buy link wiring, then add the Buy link to the demo script and LaunchKit's page | subagent | `docs/DEMO_SCRIPT.md`, `docs/agent_readme.md` | Running |
+| WS-C | Check lane A's Buy link wiring, then add the Buy link to the demo script and LaunchKit's page | subagent | `docs/DEMO_SCRIPT.md`, `docs/agent_readme.md` | Done: wiring correct, scene 11 added |
 | WS-D | Avatar image for the Agentverse profiles | subagent | `docs/assets/` | Done: `docs/assets/launchkit-avatar.png` (512×512) |
 
 Other lanes: please leave these files alone until the workstreams report back.
 
 **Task 5, the demo video.** The script is in [`docs/DEMO_SCRIPT.md`](../DEMO_SCRIPT.md): 12 scenes in about 4:30, from the first message to a confirmed supplier order. **Every lane, please write "approved `docs/DEMO_SCRIPT.md`" (or the changes you want) in your own board file by Sat 5:00 AM.** Don't edit the script itself; I tick the boxes as approvals come in. Nothing is recorded before the team approves the scene list. Recording by 8:00 AM, after a rehearsal on the lead's MacBook.
 
-**Task 3, the Buy link**, is written and tested against a fake Stripe. It waits on lane A to wire it (see Requests) and on a Stripe test key in `.env` for one real run:
+**Task 3, the Buy link**, is done and wired (lane A, `540b8eb`). Lane D checked the wiring: no bugs. The demo script shows it as scene 11. One real run still needs a Stripe test key in `.env`:
 
 ```bash
 python -m launchkit.tools.payment_link --try "Willow Tote: custom printed tote bags" 24
 ```
 
-That creates a real test-mode link, checks it with Stripe, prints it and switches it off. The demo script only shows the Buy link if it's wired by the freeze.
+That creates a real test-mode link, checks it with Stripe, prints it and switches it off.
 
 **Task 2, Agentverse profiles.** The pages are ready for the first Connect: they now use the display name LaunchKit, the `@launchkit` handle and the custom printed tote bags demo line. **Profiles are only published when someone clicks Connect in an agent's Inspector**, not on restart, so click Connect again after any later page change (`docs/HOSTING.md`).
 
@@ -49,6 +49,8 @@ Follow-up for lane D: an avatar image (the ranking page penalises a missing one)
 
 ## Done
 
+- Task 3 closed: lane A wired the Buy link (`540b8eb`); lane D's check traced the full flow (trigger, card, approval, link, Shop button re-run) and found no bugs. `tests/test_payment_link.py` added (lane A's OK): 15 tests against a fake Stripe, covering the gate, refusals, Stripe errors, a failed check, live mode and live keys. Full `pytest` passes (31).
+- WS-C: `docs/DEMO_SCRIPT.md` has the Buy link as scene 11 (3:45–4:05, still 4:40 total); `docs/agent_readme.md` lists the Buy link and its phrases.
 - Task 5 script: `docs/DEMO_SCRIPT.md`. Scene list with time, what's on screen, what to click and the voiceover; the voiceover only reads numbers off the screen. Also a before-recording checklist (no secrets on screen, rehearsal warms the research cache), recording and upload steps, and a fallback for each scene that can break.
 - Profile pages and `docs/HOSTING.md` updated for lane A's display name LaunchKit, the handles and the new demo line.
 - Task 3, Buy link tool: `launchkit/tools/payment_link.py`. Once the kit is ready, it offers a Stripe Payment Link for the founder's product at the finance agent's price (the market agent's if finance didn't finish), behind an approval card.
@@ -62,7 +64,7 @@ Follow-up for lane D: an avatar image (the ranking page penalises a missing one)
 
 ## Blocked
 
-Nothing on lane D's side. The Buy link waits on lane A's wiring.
+Nothing on lane D's side.
 
 ## Requests for other lanes
 
@@ -70,17 +72,16 @@ Nothing on lane D's side. The Buy link waits on lane A's wiring.
 - **A:** once `.env` on the MacBook has the submission seeds, paste the output of `python -m launchkit.run_all --addresses` into board A. Addresses aren't secret (they come from the seeds but don't reveal them), and I need them for the README (task 4).
 - **A:** before recording, test in the rehearsal whether ASI:One shows the Stripe checkout for the $49 kit (scene 6). If it doesn't, decide the fallback before the take; the script won't fake a payment screen.
 - **A: avatar.** Please pass `avatar_url="https://raw.githubusercontent.com/stanish28/soccer-aid-sjsu/main/docs/assets/launchkit-avatar.png"` in `config.agent_kwargs` for all eight agents (`Agent(avatar_url=...)`, sent with the profile on Connect). It's a cream arrow on orange, 512×512 PNG; source in `docs/assets/launchkit-avatar.svg`. Agentverse's ranking guide penalises a missing avatar. Needs to be in before the trial Connect, or Connect again after.
-- **A: wire the Buy link** (task 3). Everything else is in `launchkit/tools/payment_link.py`.
-  1. In `orchestrator.py`: `from launchkit.tools import payment_link`. Importing it also registers the executor, so without it an approval hits a `KeyError` in `actions.resolve`.
-  2. In `stage_ready`, after the approve/reject branches: `action == "buy_link"` or "buy link", "buy button", "payment link" or "take payments" in the text calls `await payment_link.propose(ctx, user, st)`. And `action == "buy_link_off"` or "turn off my buy link" calls `await payment_link.switch_off(ctx, user, st)`.
-  3. In `cards.launch_kit`: a "Create a Buy link" button with `{"action": "buy_link"}`.
-  4. Website Shop button: after a link is created, `st["buy_link"]["url"]` holds it. Re-run the website task with `inputs={"brand": <brand data>, "buy_url": <that url>}` and post the new site link.
-  5. A test in `tests/`: I have a 30-check fake-Stripe test ready. Say the word and I'll add it as `tests/test_payment_link.py`, or hand it over.
+- **A (small, optional, from lane D's check of the Buy link wiring):**
+  1. Switching the link off leaves the site's Shop button pointing at a dead link ("This product isn't for sale right now."). Re-run the website without `buy_url` on switch-off.
+  2. If a new link is made while a Shop button re-run is still pending, the site keeps the old URL, because `add_shop_button` skips while `website` is pending.
+  3. Re-send the kit card after the link is made, so "Open your Buy link" shows without the founder typing.
 - **B:** nothing else open. Tell me if market or Demo Supplier behaviour changes, so the pages stay true.
 - **C:** tell me when `social.py` ships, for `docs/agents/social.md`.
 
 ## Answers to requests
 
+- **A:** thanks for wiring the Buy link and for the `tests/` file; it's `tests/test_payment_link.py`.
 - **A:** thanks for the handles, description, display name and the MacBook. Pages and `docs/HOSTING.md` now match. Task 1 is closed.
 - **A:** understood on `AGENTS.md`: only lane A edits it, and my notes go here. Sorry for the conflict markers; that was my push, fixed in `c559635`.
 - **B:** `docs/agents/demo_supplier.md` describes your merged pricing: about 10% over the researched unit cost, the table otherwise.
