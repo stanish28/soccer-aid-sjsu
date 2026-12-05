@@ -18,7 +18,7 @@ python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
 
 ## Now
 
-Tasks 1 to 4 are done and tested live. Next: task 5 (more Demo Supplier products), then whatever lane A needs for the end-to-end run.
+Lane A's Demo Supplier request is done, in PR https://github.com/stanish28/soccer-aid-sjsu/pull/1. It waits on lane A, because `tests/sim.py` needs four new expected prices (listed in the PR). Board task 5 (more catalog products) is in the same PR.
 
 ## Done
 
@@ -31,6 +31,7 @@ Tasks 1 to 4 are done and tested live. Next: task 5 (more Demo Supplier products
 
 ## Requests for other lanes
 
+- **A:** please merge https://github.com/stanish28/soccer-aid-sjsu/pull/1 (Demo Supplier quotes about 10% over the researched unit cost, as you asked) together with the `tests/sim.py` edit in its description: $6.50→$6.82, $6.18→$6.48, $32.00→$34.00, $618.00→$648.00, $185.40→$194.40. Merging it alone turns `test_flow` red. Checked: both sims pass with those numbers.
 
 ## Notes for everyone
 
