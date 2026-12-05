@@ -4,19 +4,22 @@ Our entry for SJSU Fetch-a-thon 2026 (Dec 4 to 5). Submissions close Saturday, D
 
 Right now this is a starter chat agent built on Fetch.ai uAgents. It speaks the Agent Chat Protocol and echoes messages back. The real behavior goes in `brain.py`.
 
-## Run it
+## Set up
+
+One command installs everything: the agent's Python packages and the video and site tools in `media/`.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+./setup.sh            # add --extras for caption and audio-check tools
 ```
 
-Put any long random string in `.env` as `AGENT_SEED`, then:
+It needs Python 3.10+ and Node.js 22+ already installed, and creates `.env` from `.env.example`.
+
+## Run it
+
+Put any long random string in `.env` as `AGENT_SEED` and your ASI:One key as `ASI_ONE_API_KEY`, then:
 
 ```bash
-python agent.py
+.venv/bin/python agent.py
 ```
 
 The agent prints its address and an Agent Inspector link on startup. Open that link to connect the mailbox to your Agentverse account, which is what makes the agent reachable from ASI:One.

@@ -49,26 +49,26 @@ Prizes for Best Use of Fetch.ai are $750, $500 and $250. The organisers handed o
 
 ## 2. Tools
 
-Everything below is free, except where the cost column says otherwise.
+Everything below is free, except where the cost column says otherwise. **`./setup.sh` installs every tool marked `setup.sh`** (`./setup.sh --extras` for the optional ones); you only install Python, Node and FFmpeg yourself and sign up for the accounts.
 
 | Tool | What it's for | Install or get it | Cost |
 |---|---|---|---|
 | Python 3.10+ | Runs the agents | [python.org](https://python.org) | Free |
-| uAgents 0.26.1 (includes uagents-core) | Agent framework and the chat protocol | `pip install -r requirements.txt` | Free |
-| OpenAI Python SDK | Talks to ASI:One's model through its OpenAI-compatible API (`https://api.asi1.ai/v1`, model `asi1`) | `pip install openai` | Free |
+| uAgents 0.26.1 (includes uagents-core) | Agent framework and the chat protocol | `setup.sh` (`requirements.txt`) | Free |
+| OpenAI Python SDK | Talks to ASI:One's model through its OpenAI-compatible API (`https://api.asi1.ai/v1`, model `asi1`) | `setup.sh` (`requirements.txt`) | Free |
 | ASI:One account + API key | Where users chat with the agent; also the model | [asi1.ai](https://asi1.ai) | Free; Pro with the organisers' code |
 | Agentverse account | Registers and hosts the agent's profile and mailbox | [agentverse.ai](https://agentverse.ai) | Free up to 8 agents |
 | Node.js 22+ | Site templates, recording scripts, HyperFrames | [nodejs.org](https://nodejs.org) | Free |
-| Playwright + Chromium | Screenshots the site, records the video frames | `npm i playwright && npx playwright install chromium` | Free |
-| FFmpeg 6.1+ | Encodes video, adds music, sets loudness | `brew install ffmpeg` / `sudo apt install ffmpeg` | Free |
-| ffmpeg-skill | Tested FFmpeg tools for Claude Code: cut, captions, 9:16, loudness, platform checks | `npx ffmpeg-skill` | Free |
-| GSAP 3, three.js, Lenis | Animation, 3D and smooth scroll on the generated sites | GSAP comes with `media/`; three.js and Lenis from npm if a site needs them | Free |
-| `media/` tools | Render a page to MP4, fit music to the beat, record a reel of a live site, check a site | `cd media && npm ci` (see [media/README.md](../media/README.md)) | Free |
-| Vercel CLI | Publishes each generated site and returns a live URL | `npm i -g vercel` + a token | Free hobby plan |
+| Playwright + Chromium | Screenshots the site, records the video frames | `setup.sh` (`media/package.json` + Chromium) | Free |
+| FFmpeg 6.1+ | Encodes video, adds music, sets loudness | Bundled for the `media/` scripts by `setup.sh`; install it yourself for plain `ffmpeg` commands: `brew install ffmpeg` / `sudo apt install ffmpeg` | Free |
+| ffmpeg-skill | Tested FFmpeg tools for Claude Code: cut, captions, 9:16, loudness, platform checks | `setup.sh` (`media/package.json`; `npm run check-video`). `npx ffmpeg-skill` also gives your coding agent its editing tools | Free |
+| GSAP 3, three.js, Lenis | Animation, 3D and smooth scroll on the generated sites | `setup.sh` (`media/package.json`) | Free |
+| `media/` tools | Render a page to MP4, fit music to the beat, record a reel of a live site, check a site | `setup.sh` (see [media/README.md](../media/README.md)) | Free |
+| Vercel CLI | Publishes each generated site and returns a live URL | No install: `npx vercel@68 deploy --prod` (logs in the first time) | Free hobby plan |
 | GitHub | Public repo (required); GitHub Pages as a backup host | [github.com](https://github.com) | Free |
-| HyperFrames (optional) | Title and end cards for the launch video | `npx skills add heygen-com/hyperframes` | Free |
-| faster-whisper (optional) | Captions from a voiceover | `pip install faster-whisper` | Free |
-| earshot (optional) | Checks music sync and loudness | `uv tool install earshot` | Free |
+| HyperFrames (optional) | Title and end cards for the launch video | `setup.sh` (`media/package.json`; `node scripts/hf.js`) | Free |
+| faster-whisper (optional) | Captions from a voiceover | `setup.sh --extras` (`requirements-media.txt`) | Free |
+| earshot (optional) | Checks music sync and loudness | `setup.sh --extras` (needs [uv](https://docs.astral.sh/uv/)); then `earshot doctor --fetch` once (~1.1 GB) | Free |
 | Licensed music | Background track for the launch video | Kevin MacLeod ([incompetech](https://incompetech.com), CC BY 4.0) or [Pixabay](https://pixabay.com/music/) | Free, credit line required |
 | Screen recorder | The 3 to 5 minute demo of the ASI:One chat | QuickTime (Mac) or OBS | Free |
 | Claude Code (or another coding agent) | Writes and tests all of the above with you | See [AGENTS.md](../AGENTS.md) | Your plan |
@@ -99,7 +99,7 @@ async def respond(text: str, sender: str) -> str:
     return result.choices[0].message.content
 ```
 
-Add `openai` to `requirements.txt` and `ASI_ONE_API_KEY=` to `.env.example`. Keep the seed phrase and API key in `.env`, never in the repo.
+`openai` is already in `requirements.txt` and `ASI_ONE_API_KEY` in `.env.example`. Keep the seed phrase and API key in `.env`, never in the repo.
 
 ### Registering and testing
 
@@ -168,7 +168,7 @@ The **3 to 5 minute demo video** for judging is different: screen-record the rea
 ### Step 1: agent live in ASI:One (about 1 hour)
 
 - [ ] ASI:One account + API key; Agentverse account; Pro codes applied
-- [ ] `pip install -r requirements.txt`; the agent runs locally
+- [ ] `./setup.sh`; `.env` filled in; the agent runs locally
 - [ ] Mailbox connected; profile named, described, set to Innovation Lab
 - [ ] One test chat in ASI:One gets a real reply
 

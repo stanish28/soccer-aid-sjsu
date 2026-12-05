@@ -17,11 +17,9 @@ It is a chat agent on Fetch.ai uAgents (`uagents>=0.26,<0.27`). It speaks the Ag
 ## Setup and run
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env   # then set AGENT_SEED to a long random string
-python agent.py
+./setup.sh             # agent + media tools; --extras adds faster-whisper and earshot
+                       # then set AGENT_SEED and ASI_ONE_API_KEY in .env
+.venv/bin/python agent.py
 ```
 
 On startup it prints the agent address and an Agent Inspector link. Opening that link and connecting the mailbox to Agentverse is a one-time manual step that a person has to do in a browser. Until then the log shows `Agent mailbox not found`, which is expected. The `not enough funds to register on Almanac contract` warning is harmless.
@@ -61,6 +59,7 @@ Each teammate (or their agent) keeps one row up to date. Edit only your own row.
 
 Newest first. One line each, with the date.
 
+- 2026-12-05: Added `setup.sh` (one-command install), `openai` in `requirements.txt`, `requirements-media.txt` (faster-whisper), and three.js, Lenis and ffmpeg-skill in `media/package.json`. Tested from a fresh copy.
 - 2026-12-05: Added `media/`: video render, music fit, reel recorder and site checker (see `media/README.md`). Run them from inside `media/` after `npm ci`. No website templates yet.
 - 2026-12-05: Deadline confirmed as 5:00 PM PST (HackPack and event page). Added `docs/PLAYBOOK.md`.
 - 2026-12-04: Repo verified to install and run with `uagents` 0.26. The agent starts, publishes the chat protocol manifest and registers on the Almanac API. Mailbox still needs connecting through the Inspector.

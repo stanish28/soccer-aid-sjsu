@@ -1,0 +1,3 @@
+# Optional extras for the launch video (setup.sh --extras installs these).
+# Captions from a voiceover:
+faster-whisper>=1.2,<2

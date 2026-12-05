@@ -6,13 +6,15 @@ Adapted from a personal launch-video toolkit: hardcoded paths and personal brand
 
 ## Set up (once)
 
-Needs Node 22+ and FFmpeg 6.1+ (only for the plain FFmpeg commands; the scripts bring their own copy).
+From the repo root, `./setup.sh` installs all of this. To do only this folder by hand:
 
 ```bash
 cd media
-npm ci
+npm ci                            # GSAP, three.js, Lenis, Playwright, FFmpeg, HyperFrames, ffmpeg-skill
 npx playwright install chromium   # skip if you already have Chrome; or set CHROME_PATH
 ```
+
+The scripts bring their own FFmpeg. System FFmpeg 6.1+ is only needed for the plain `ffmpeg` commands and the video check.
 
 ## Launch video (4:5, 1080×1350)
 
@@ -52,13 +54,24 @@ ffmpeg -framerate 30 -i out/reel-frames/f%04d.jpg -c:v libx264 -pix_fmt yuv420p 
 
 The recorder runs the page on a fake clock, so animations and 3D stay smooth even when the browser is slow.
 
-## Website check before publishing
+## Websites
+
+three.js (r128) and Lenis are installed for 3D scenes and smooth scrolling. Copy the files a site needs next to its `index.html` rather than loading them from a CDN: `node_modules/three/build/three.min.js`, `node_modules/lenis/dist/lenis.min.js`, `node_modules/gsap/dist/gsap.min.js`.
+
+### Check before publishing
 
 ```bash
 node sites/check.mjs ../site            # or: node sites/check.mjs <folder> / /about/
 ```
 
 It serves the folder, opens each route at desktop, tablet, phone and phone with reduced motion, scrolls through it, and fails on script errors, broken links or images, a missing title, sideways scrolling, or keyboard focus that can't enter the page. Desktop and phone screenshots go to `<folder>/_check/`.
+
+### Publish
+
+```bash
+cd <site-folder>
+npx vercel@68 deploy --prod   # asks you to log in to Vercel the first time; prints the live URL
+```
 
 ## Title and end cards (optional)
 
@@ -67,14 +80,15 @@ It serves the folder, opens each route at desktop, tablet, phone and phone with 
 ## Checking a finished video
 
 ```bash
-npx ffmpeg-skill   # installs the ffmpeg-skill tools for your coding agent (see its README for where they land)
-python3 <ffmpeg-skill>/scripts/check.py final.mp4 --platform reels
+npm run check-video -- final.mp4 --platform reels    # ffmpeg-skill's platform check: codec, size, loudness, ...
 ```
 
-Nobody on the team should post a video until a person has listened to it once: coding agents can measure loudness and sync but can't hear.
+To give your coding agent all of ffmpeg-skill's editing tools (cut, captions, reframe), run `npx ffmpeg-skill` once.
+
+Nobody on the team should post a video until a person has listened to it once: coding agents can measure loudness and sync but can't hear. With `./setup.sh --extras`, `earshot` can measure those too (run `earshot doctor --fetch` once to download its models, about 1.1 GB).
 
 ## Licences
 
 - Fonts in `fonts/`: Inter, Space Mono and Playfair Display, under the SIL Open Font License 1.1 (texts in `fonts/licenses/`).
-- GSAP, Playwright, ffmpeg-static and HyperFrames come from npm under their own licences.
+- GSAP, three.js, Lenis, Playwright, ffmpeg-static, HyperFrames and ffmpeg-skill come from npm under their own licences.
 - Music is never committed (`*.mp3`, `*.wav`, `*.m4a` are ignored). Use Pixabay, or a CC BY track with its credit line.
