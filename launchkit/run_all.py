@@ -4,10 +4,13 @@
     python -m launchkit.run_all orchestrator    just the ones you name
     python -m launchkit.run_all --addresses     print each agent's address and exit
     python -m launchkit.run_all --setup         create or complete .env: asks for each key, typing stays hidden
+    python -m launchkit.run_all --setup ASI1_API_KEY    ask again for the keys you name, keep the rest
     python -m launchkit.run_all --new-seeds     print eight fresh seed lines to paste into .env
-    python -m launchkit.run_all --check         say what's set in .env and what's missing (never prints values)
+    python -m launchkit.run_all --check         say what's set in .env, then test each key against its service
+                                                (never prints values)
 """
 
+import asyncio
 import getpass
 import os
 import secrets
@@ -18,6 +21,72 @@ import time
 from pathlib import Path
 
 from launchkit import config
+
+
+def _key_problem(value: str) -> str | None:
+    """Why this can't be a real key, judged only by its shape. None when it looks fine."""
+    if not value.isascii() or not value.isprintable():
+        return "has characters a key can't contain. Was a masked key (with dots or bullets) copied?"
+    if any(ch.isspace() for ch in value):
+        return "has a space in it"
+    if len(value) < 16:
+        return f"is only {len(value)} characters long"
+    return None
+
+
+async def _http_ok(url: str, token: str) -> str | None:
+    """None when the service accepts the token, else what it said."""
+    import aiohttp
+
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=20), trust_env=True) as session:
+            async with session.get(url, headers={"Authorization": f"Bearer {token}"}) as response:
+                return None if response.status < 300 else f"the service answered {response.status}"
+    except Exception as exc:
+        return f"couldn't reach it ({type(exc).__name__})"
+
+
+def _live_asi() -> str | None:
+    from openai import OpenAI
+
+    from launchkit import llm
+
+    try:
+        OpenAI(base_url=config.ASI1_BASE_URL, api_key=config.ASI1_API_KEY, timeout=45).chat.completions.create(
+            model=config.ASI1_MODEL, messages=[{"role": "user", "content": "Reply with the word ok."}], max_tokens=2600)
+        return None
+    except Exception as exc:
+        key = config.ASI1_API_KEY
+        shape = f"The saved key is {len(key)} characters" + ("" if key.startswith("sk_") else
+                                                              " and doesn't start with sk_ like ASI:One keys do")
+        return f"{llm.describe_error(exc)}. {shape}. Make a new key at asi1.ai/developer and copy the whole thing"
+
+
+def _live_stripe() -> str | None:
+    import stripe
+
+    try:
+        balance = stripe.Balance.retrieve(api_key=config.STRIPE_SECRET_KEY)
+        return "that is a LIVE key. Use a test key" if balance.livemode else None
+    except Exception as exc:
+        return f"Stripe refused the secret key ({type(exc).__name__})"
+
+
+def live_checks() -> list[tuple[str, str | None]]:
+    """Test each key that is set against its service. (name, problem or None)."""
+    results = []
+    tests = [
+        ("ASI1_API_KEY", config.ASI1_API_KEY, _live_asi),
+        ("STRIPE_SECRET_KEY", config.STRIPE_SECRET_KEY if config.STRIPE_SECRET_KEY.startswith("sk_test_") else "", _live_stripe),
+        ("VERCEL_TOKEN", config.VERCEL_TOKEN,
+         lambda: asyncio.run(_http_ok("https://api.vercel.com/v2/user", config.VERCEL_TOKEN))),
+        ("APIFY_TOKEN", config.APIFY_TOKEN,
+         lambda: asyncio.run(_http_ok("https://api.apify.com/v2/users/me", config.APIFY_TOKEN))),
+    ]
+    for name, value, test in tests:
+        if value:
+            results.append((name, _key_problem(value) or test()))
+    return results
 
 
 def check() -> int:
@@ -43,6 +112,12 @@ def check() -> int:
     for label, ok, note, required in rows:
         blocking |= required and not ok
         print(f"{'ok  ' if ok else 'FIX ' if required else 'warn'}  {label:13} {note}")
+    print("\nTesting each key against its service...")
+    for name, problem in live_checks():
+        blocking |= bool(problem) and name in {"ASI1_API_KEY", "STRIPE_SECRET_KEY"}
+        print(f"{'ok  ' if not problem else 'FIX '}  {name:18} {'works' if not problem else problem}")
+        if problem:
+            print(f"      To enter it again: python -m launchkit.run_all --setup {name}")
     print("\nNot ready: fix the FIX lines." if blocking else "\nReady to run: python -m launchkit.run_all")
     return 1 if blocking else 0
 
@@ -67,10 +142,15 @@ def _read_env(path: Path) -> dict[str, str]:
     return values
 
 
-def setup(folder: Path, ask=getpass.getpass) -> Path:
-    """Create or complete .env. Keeps every value already there, makes missing seeds, asks for missing keys."""
+def setup(folder: Path, ask=getpass.getpass, redo: tuple[str, ...] = ()) -> Path:
+    """Create or complete .env. Keeps every value already there, makes missing seeds, asks for missing keys.
+
+    Names in `redo` are asked for again even if they are set.
+    """
     env_path, example = folder / ".env", folder / ".env.example"
     values = _read_env(env_path)
+    for name in redo:
+        values[name] = ""
     made = 0
     for name in config.PORTS:
         if not values.get(f"{name.upper()}_SEED"):
@@ -87,6 +167,9 @@ def setup(folder: Path, ask=getpass.getpass) -> Path:
             value = ask(f"  {label}: ").strip()
             if value and prefix and not value.startswith(prefix):
                 print(f"    That doesn't start with {prefix}, so I haven't saved it. This build only takes test keys.")
+                continue
+            if value and _key_problem(value):
+                print(f"    That {_key_problem(value)}, so I haven't saved it. Copy the full key and try again.")
                 continue
             break
         values[name] = value
@@ -107,8 +190,12 @@ def setup(folder: Path, ask=getpass.getpass) -> Path:
 
 def main() -> None:
     args = sys.argv[1:]
-    if args == ["--setup"]:
-        setup(Path(__file__).resolve().parent.parent)
+    if args[:1] == ["--setup"]:
+        names = {name for name, _, _ in _KEYS}
+        unknown = [name for name in args[1:] if name not in names]
+        if unknown:
+            raise SystemExit(f"Unknown key: {', '.join(unknown)}. Choose from: {', '.join(sorted(names))}")
+        setup(Path(__file__).resolve().parent.parent, redo=tuple(args[1:]))
         raise SystemExit(subprocess.call([sys.executable, "-m", "launchkit.run_all", "--check"]))
     if args == ["--new-seeds"]:
         for name in config.PORTS:

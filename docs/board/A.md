@@ -83,6 +83,7 @@ Nothing.
 
 ## Notes for everyone
 
+- (Dec 4, late) `python -m launchkit.run_all --check` now tests each key against its service and says what the service answered. `--setup ASI1_API_KEY` (or any key name) asks again for just that key. A failed ASI:One call now logs one line with the status and reply instead of a traceback.
 **The whole kit ran for real, end to end, at 9:05 PM** (every specialist's `run()` in dependency order, live services, the demo line): market 14s, supplier 22s, brand 4s, finance instant, website 9s with a real Vercel deploy, social 11s. **33.5 seconds in total**, all six contracts pass. Etsy price about $13, Alibaba $0.69 at 100 units, break-even after 6 sales. The site looks good on a phone and the feature cards animate in on scroll. What is still untested is only the chat inside ASI:One.
 
 **Stripe verified for real (test mode):** kit checkout creation and the Buy link. Two bugs fixed in `stripe_kit.py` on the way: Stripe's 2026 API dropped `payment_method_types` and renamed `ui_mode` "embedded" to "embedded_page", and the current `stripe` library returns metadata as an object with no `.get()`, which would have made every paid kit fail verification.

@@ -146,7 +146,8 @@ def test_env_setup_keeps_existing_values_and_refuses_live_keys(tmp_path, capsys)
 
     shutil.copy(Path(run_all.__file__).resolve().parent.parent / ".env.example", tmp_path / ".env.example")
     (tmp_path / ".env").write_text("ORCHESTRATOR_SEED=keep-me\nMY_OWN_SETTING=1\nAPIFY_TOKEN=apify_kept\n")
-    answers = iter(["asi-key", "sk_live_nope", "sk_test_good", "pk_test_good", "vercel-token", ""])
+    answers = iter(["sk_abc…masked…xyz", "asi-key-0123456789abcdef", "sk_live_nope", "sk_test_good_0123456789",
+                    "pk_test_good_0123456789", "vercel-token-0123456789", ""])
     asked = []
 
     def ask(prompt):
@@ -156,10 +157,15 @@ def test_env_setup_keeps_existing_values_and_refuses_live_keys(tmp_path, capsys)
     env = run_all._read_env(run_all.setup(tmp_path, ask=ask))
     assert env["ORCHESTRATOR_SEED"] == "keep-me" and env["MY_OWN_SETTING"] == "1" and env["APIFY_TOKEN"] == "apify_kept"
     assert len(env["MARKET_SEED"]) > 30 and len({env[f"{n.upper()}_SEED"] for n in run_all.config.PORTS}) == 8
-    assert env["STRIPE_SECRET_KEY"] == "sk_test_good" and env["STRIPE_PUBLISHABLE_KEY"] == "pk_test_good"
-    assert env["ASI1_API_KEY"] == "asi-key" and env["VERCEL_TOKEN"] == "vercel-token" and env["VERCEL_TEAM_ID"] == ""
+    assert env["STRIPE_SECRET_KEY"] == "sk_test_good_0123456789" and env["STRIPE_PUBLISHABLE_KEY"] == "pk_test_good_0123456789"
+    assert env["ASI1_API_KEY"] == "asi-key-0123456789abcdef"                 # the masked paste was refused
+    assert env["VERCEL_TOKEN"] == "vercel-token-0123456789" and env["VERCEL_TEAM_ID"] == ""
     assert env["LIVE_MODE"] == "false"
     assert not any("Apify" in prompt for prompt in asked)                      # already set, so never asked
     out = capsys.readouterr().out
     assert "sk_live" not in out and "sk_test_good" not in out and "asi-key" not in out   # nothing typed is echoed
+    # asking again for one key keeps everything else
+    again = run_all._read_env(run_all.setup(tmp_path, ask=lambda prompt: "asi-key-replacement-0123456789", redo=("ASI1_API_KEY",)))
+    assert again["ASI1_API_KEY"] == "asi-key-replacement-0123456789"
+    assert again["ORCHESTRATOR_SEED"] == "keep-me" and again["STRIPE_SECRET_KEY"] == "sk_test_good_0123456789"
     assert (tmp_path / ".env").stat().st_mode & 0o077 == 0

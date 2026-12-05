@@ -39,9 +39,22 @@ async def chat(system: str, user: str, max_tokens: int = 1200) -> str | None:
         if not text or choice.finish_reason == "length":
             log.warning(f"ASI:One reply was {'empty' if not text else 'cut off'} (finish_reason={choice.finish_reason})")
         return text or None
-    except Exception:
-        log.exception("ASI:One call failed")
+    except Exception as exc:
+        # One line, not a traceback: this fires on every message when a key is wrong.
+        log.error(f"{describe_error(exc)}. Test the key with: python -m launchkit.run_all --check")
         return None
+
+
+def describe_error(exc: Exception) -> str:
+    """What ASI:One said, in one line: the status and the start of the reply body. Never the key."""
+    response = getattr(exc, "response", None)
+    if response is None:
+        return f"ASI:One call failed ({type(exc).__name__}: {exc})"
+    try:
+        body = " ".join(response.text.split())[:200]
+    except Exception:
+        body = ""
+    return f"ASI:One answered {response.status_code}" + (f": {body}" if body else " with an empty reply")
 
 
 def _parse_object(raw: str | None) -> dict | None:
