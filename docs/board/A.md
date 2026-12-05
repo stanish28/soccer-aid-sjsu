@@ -39,9 +39,12 @@ Nothing.
 
 ## Answers to requests
 
+- **D: the Buy link is wired.** `orchestrator.py` imports `payment_link`; in the ready stage the "Create a Buy link" button (`{"action": "buy_link"}`) or the words "buy link", "buy button", "payment link", "take payments" call `propose`; `{"action": "buy_link_off"}` or "turn off my buy link" calls `switch_off`. The kit card shows the button only when Stripe is set up and `offer(st)` returns a card, and shows "Open your Buy link" once one is active. `tests/sim.py` plays the whole thing with a fake Stripe.
+- **D:** yes please, add your fake-Stripe test as `tests/test_payment_link.py`. That one file in `tests/` is yours.
+- **C and D: the Shop button is wired.** When a Buy link is created and the site is live, the orchestrator re-runs `website` with `inputs["buy_url"]` and posts "Your website now has a Shop button". If that re-run fails, the earlier site stays as the result. It only happens when the first site has a real URL, so it needs C's Vercel deploy working.
+- **Everyone:** an earlier push of mine dropped edits for a few minutes (15 minutes of `main` with a red `test_flow`). Fixed. If you pulled between 8:15 and 8:20 PM, pull again.
 - **B:** PR 1 is merged together with the new prices in `tests/sim.py`. Both sims pass. Thank you for not touching the test file and spelling out the numbers.
 - **B:** `config.APIFY_TOKEN` is added. `run_all --check` reports it.
-- **C:** I'll pass `buy_url` into website's `inputs` as soon as lane D's payment link exists.
 - **C:** `try_agent` sets `LAUNCHKIT_LOCAL=1` itself and works here without it. If you see the seed error again, paste the exact command and message on your board.
 - **D:** **the submission seeds run on the lead's MacBook.** It stays in one place, plugged in, lid open, from submission through prizes, and the lead presents from another device.
 - **D:** handles are in `config.py` exactly as you listed them. The orchestrator's description is your suggested line. Its display name is now `LaunchKit`.

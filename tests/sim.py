@@ -24,7 +24,7 @@ from uagents_core.contrib.protocols.payment import (  # noqa: E402
 from launchkit import config, llm  # noqa: E402
 from launchkit.agents import brand, demo_supplier, finance, orchestrator, website  # noqa: E402
 from launchkit.models import TaskRequest  # noqa: E402
-from launchkit.tools import stripe_kit  # noqa: E402
+from launchkit.tools import payment_link, stripe_kit, vercel  # noqa: E402
 from launchkit.worker import make_worker  # noqa: E402
 
 
@@ -46,6 +46,25 @@ stripe_kit.create_checkout = lambda user, job_id, description: {
     "id": "cs_test_good", "checkout_session_id": "cs_test_good", "client_secret": "secret",
     "publishable_key": "pk_test_sim", "currency": "usd", "amount_cents": "4900", "ui_mode": "embedded"}
 stripe_kit.verify_paid = lambda transaction_id, job_id: transaction_id == "cs_test_good"
+
+
+deployed: list[str] = []  # every page the website agent put "online"
+links: dict = {"made": [], "off": []}
+
+if SCENARIO == "paid":  # the paid run also has hosting and a Buy link; the free run has neither
+    async def fake_deploy(name: str, html: str) -> str:
+        deployed.append(html)
+        return "https://willow-tote.vercel.app"
+
+    def fake_create_link(name, price_usd, job_id, attempt=1):
+        links["made"].append((name, price_usd))
+        return {"id": "plink_sim", "url": "https://buy.stripe.com/test_sim"}
+
+    vercel.configured = lambda: True
+    vercel.deploy_site = fake_deploy
+    payment_link.create_link = fake_create_link
+    payment_link.verify_link = lambda link_id, price_usd: []
+    payment_link.deactivate = lambda link_id: links["off"].append(link_id)
 
 
 async def fake_market(ctx, brief, inputs):
@@ -122,6 +141,7 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
         seen["step"] = 4
     elif step == 4 and kind == "custom" and payload["root"]["title"] == "Your Launch Kit":
         seen["kit"] = text
+        seen["kit_buttons"] = [c["label"] for c in payload["root"]["children"][-1]["children"]]
         seen["step"] = 5
         await send(ctx, json.dumps({"action": "start_deal"}))
     elif step == 5 and kind == "review":
@@ -138,6 +158,25 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
         seen["step"] = 8
         await send(ctx, json.dumps({"action": "approve", "id": seen["approval_id"]}))  # replay the approval
     elif step == 8 and "nothing waiting" in text:
+        if SCENARIO != "paid":
+            finish()
+        seen["step"] = 9
+        await send(ctx, json.dumps({"action": "buy_link"}))
+    elif step == 9 and kind == "review":
+        seen["buy_card"] = {r["label"]: r["value"] for r in payload["summary_rows"]}
+        seen["step"] = 10
+        await send(ctx, "yes, approve it")  # prose, the way ASI:One's planner relays a button press
+    elif step == 10 and "Your Buy link is live" in text:
+        seen["buy_live"] = text
+    elif step == 10 and "now has a Shop button" in text:
+        seen["shop"] = text
+        seen["step"] = 11
+        await send(ctx, "please turn off my buy link")
+    elif step == 11 and "switched off" in text:
+        seen["step"] = 12
+        await send(ctx, "what have you done so far?")
+    elif step == 12 and text.startswith("Here's everything"):
+        seen["log2"] = text
         finish()
 
 
@@ -173,7 +212,8 @@ def finish():
     checks = {
         "kit has finance numbers": "keep $16.80 per sale" in kit and "break even after selling 27 units" in kit,
         "kit has brand": "Willow Tote" in kit,
-        "kit says site is not deployed": "not online yet" in kit,
+        "kit reports the site": ("Your site is live: https://willow-tote.vercel.app" if SCENARIO == "paid"
+                                 else "not online yet") in kit,
         "kit reports the silent agent": "**Social kit**: Not available (timed out)" in kit,
         "kit counts finished parts": "5 of 6 parts finished" in kit,
         "approval shows negotiated price": approval["Unit price"].startswith("$6.48 (first quote $6.82, saves $34.00)"),
@@ -188,8 +228,21 @@ def finish():
         checks["kit payment requested"] = seen["request"] == {"amount": "49.00", "method": "stripe", "stripe_id": "cs_test_good"}
         checks["foreign checkout refused"] = seen["cancelled"] == ["cs_test_someone_elses"]
         checks["log has kit payment"] = "Took payment for the Launch Kit ($49)" in log
+        card, log2 = seen["buy_card"], seen["log2"]
+        checks["kit offers a Buy link"] = "Create a Buy link" in seen["kit_buttons"]
+        checks["buy card shows product and price"] = (card["Product"] == "Willow Tote: custom printed tote bags"
+                                                      and card["Price"].startswith("$24.00 each"))
+        checks["buy card says test mode and undoable"] = "Test mode" in card["Mode"] and card["Can it be undone"].startswith("Yes")
+        checks["buy link made once at the approved price"] = links["made"] == [("Willow Tote: custom printed tote bags", 24.0)]
+        checks["buy link reported"] = "https://buy.stripe.com/test_sim" in seen["buy_live"]
+        checks["site rebuilt with the Shop button"] = (len(deployed) == 2 and "buy.stripe.com/test_sim" not in deployed[0]
+                                                       and 'href="https://buy.stripe.com/test_sim"' in deployed[1])
+        checks["buy link switched off"] = links["off"] == ["plink_sim"]
+        checks["log has the buy link steps"] = all(part in log2 for part in (
+            "Created a Buy link", "Added a Shop button to your website", "Switched off the Buy link"))
     else:
         checks["log says no payment taken"] = "No payment taken" in log
+        checks["no Buy link offered without Stripe"] = "Create a Buy link" not in seen["kit_buttons"]
     failed = [name for name, ok in checks.items() if not ok]
     if failed:
         fail("checks failed: " + ", ".join(failed))

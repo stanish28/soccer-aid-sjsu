@@ -36,7 +36,7 @@ from launchkit.models import (
     deposit_due,
     order_total,
 )
-from launchkit.tools import stripe_kit
+from launchkit.tools import payment_link, stripe_kit  # importing payment_link registers its executor
 
 agent = Agent(**config.agent_kwargs("orchestrator"))
 chat = Protocol(spec=chat_protocol_spec)
@@ -65,6 +65,8 @@ _YES = re.compile(r"\b(yes|yep|yeah|confirm\w*|approv\w*|correct|go ahead|looks 
 _NO = re.compile(r"\b(no|nope|cancel\w*|reject\w*|declin\w*|edit\w*|change\w*|wrong)\b")
 _LOG = re.compile(r"what have you done|action log|what did you do")
 _DEAL = re.compile(r"\b(supplier quote|get a quote|negotiat\w*|order from)\b")
+_BUY_OFF = re.compile(r"\b(turn|switch)\w* off\b.*\bbuy link\b|\b(remove|disable|deactivate)\b.*\bbuy link\b")
+_BUY = re.compile(r"\b(buy link|buy button|payment link|take payments|checkout link)\b")
 
 _background: set[asyncio.Task] = set()
 
@@ -123,9 +125,10 @@ def settled(st: dict, task: str) -> bool:
     return task in st["results"]
 
 
-async def dispatch(ctx: Context, user: str, st: dict, task: str) -> None:
+async def dispatch(ctx: Context, user: str, st: dict, task: str, extra: dict | None = None) -> None:
     st["pending"][task] = time.time()
     inputs = {dep: st["results"][dep]["data"] for dep in PLAN[task] if st["results"][dep]["ok"]}
+    inputs.update(extra or {})
     await ctx.send(config.address(task), TaskRequest(
         job_id=st["job_id"], task=task, brief=Brief(**st["brief"]), inputs=inputs))
     watchdog = asyncio.create_task(_watchdog(ctx, user, st["job_id"], task))
@@ -157,6 +160,16 @@ async def advance(ctx: Context, user: str, st: dict) -> None:
 
 async def record(ctx: Context, user: str, st: dict, res: TaskResult) -> None:
     st["pending"].pop(res.task, None)
+    if res.task == "website" and st.pop("site_update", False):
+        url = (res.data or {}).get("url") if res.ok else ""
+        if url:
+            st["results"]["website"] = {"ok": True, "summary": res.summary, "data": res.data, "error": ""}
+            state.log_action(st, "Added a Shop button to your website", f"It opens your Buy link. Site: {url}")
+            await say(ctx, user, f"Your website now has a Shop button that opens your Buy link: {url}")
+        else:
+            await say(ctx, user, "I couldn't add the Shop button to your website this time. "
+                                 "Your Buy link still works on its own, and your site is unchanged.")
+        return
     st["results"][res.task] = {"ok": res.ok, "summary": res.summary, "data": res.data, "error": res.error}
     label = LABELS[res.task]
     if res.task == PREVIEW_TASK and st["stage"] == "preview":
@@ -180,10 +193,29 @@ async def deliver_kit(ctx: Context, user: str, st: dict) -> None:
     website_url = (st["results"]["website"]["data"] or {}).get("url", "") if st["results"]["website"]["ok"] else ""
     done = sum(1 for task in PLAN if st["results"][task]["ok"])
     plain = "\n".join(f"**{title}**: {body}" for title, body in sections)
+    link = st.get("buy_link") or {}
+    buy_url = link.get("url", "") if link.get("active") else ""
+    # Offer the Buy link only when it could work: Stripe is set up and the kit has a price.
+    can_sell = bool(config.STRIPE_SECRET_KEY) and not buy_url and not isinstance(payment_link.offer(st), str)
+    hint = "Say **get a supplier quote** to order stock"
+    if can_sell:
+        hint += ", **create a buy link** to take payments"
+    elif buy_url:
+        plain += f"\n**Buy link**: {buy_url}"
     await ctx.send(user, cards.card_message(
         f"Your Launch Kit is ready ({done} of {len(PLAN)} parts finished).\n{plain}\n"
-        "Say **get a supplier quote** to order stock, or **what have you done so far?** for the action log.",
-        "custom", cards.launch_kit(brief, sections, website_url)))
+        f"{hint}, or **what have you done so far?** for the action log.",
+        "custom", cards.launch_kit(brief, sections, website_url, can_sell=can_sell, buy_url=buy_url)))
+
+
+async def add_shop_button(ctx: Context, user: str, st: dict) -> None:
+    """A Buy link was just created: rebuild the site so its Shop button opens it."""
+    site = st["results"].get("website") or {}
+    if not site.get("ok") or not (site.get("data") or {}).get("url") or "website" in st["pending"]:
+        return  # no live site to update
+    st["site_update"] = True
+    await dispatch(ctx, user, st, "website", extra={"buy_url": st["buy_link"]["url"]})
+    await say(ctx, user, "Adding a Shop button to your website that opens the Buy link. One moment.")
 
 
 # --- Selling the kit (we are the seller) -------------------------------------
@@ -494,16 +526,27 @@ async def stage_working(ctx, user, st, text, sel, low):
                          f"Working on: {', '.join(waiting)}.")
 
 
+def _has_buy_link(st: dict) -> bool:
+    return bool((st.get("buy_link") or {}).get("active"))
+
+
 async def stage_ready(ctx, user, st, text, sel, low):
     action = sel.get("action", "")
+    had_link = _has_buy_link(st)
     if action in {"approve", "reject"}:
         await actions.resolve(ctx, user, st, action == "approve", sel.get("id"))
     elif st.get("pending_action") and (says_yes(low) or says_no(low)):
         await actions.resolve(ctx, user, st, says_yes(low))
     elif action == "start_deal" or _DEAL.search(low):
         await start_deal(ctx, user, st)
+    elif action == "buy_link_off" or _BUY_OFF.search(low):
+        await payment_link.switch_off(ctx, user, st)
+    elif action == "buy_link" or _BUY.search(low):
+        await payment_link.propose(ctx, user, st)
     else:
         await deliver_kit(ctx, user, st)
+    if not had_link and _has_buy_link(st):
+        await add_shop_button(ctx, user, st)
 
 
 STAGES = {

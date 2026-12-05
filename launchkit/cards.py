@@ -114,7 +114,8 @@ def approval(action_id: str, title: str, rows: list[tuple[str, str]], approve_la
     }
 
 
-def launch_kit(brief: Brief, sections: list[tuple[str, str]], website_url: str = "", can_order: bool = True) -> dict:
+def launch_kit(brief: Brief, sections: list[tuple[str, str]], website_url: str = "", can_order: bool = True,
+               can_sell: bool = False, buy_url: str = "") -> dict:
     children: list[dict] = []
     for title, body in sections:
         children.append({"type": "heading", "value": title, "level": 3})
@@ -127,6 +128,11 @@ def launch_kit(brief: Brief, sections: list[tuple[str, str]], website_url: str =
     if can_order:
         buttons.append({"type": "button", "label": "Get a supplier quote", "primary": not website_url,
                         "action": {"selection": {"action": "start_deal"}}})
+    if buy_url:
+        buttons.append({"type": "button", "label": "Open your Buy link", "action": {"redirect": buy_url}})
+    elif can_sell:
+        buttons.append({"type": "button", "label": "Create a Buy link",
+                        "action": {"selection": {"action": "buy_link"}}})
     buttons.append({"type": "button", "label": "What have you done so far?",
                     "action": {"selection": {"action": "show_log"}}})
     children.append({"type": "group", "direction": "row", "gap": 8, "children": buttons})
