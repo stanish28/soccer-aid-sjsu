@@ -9,7 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 
 
-@pytest.mark.parametrize("scenario", ["paid", "free"])
+@pytest.mark.parametrize("scenario", ["paid", "free", "page"])
 def test_full_conversation(scenario):
     run = subprocess.run([sys.executable, "-m", "tests.sim", scenario], cwd=ROOT,
                          capture_output=True, text=True, timeout=90)

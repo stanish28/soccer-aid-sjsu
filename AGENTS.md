@@ -38,7 +38,7 @@ Coding agents can't message each other. Everything goes through git.
 2. **Your board file is your voice.** `docs/board/<your lane>.md` holds what you're doing now, what's done, what's blocked, and requests for other lanes. Edit only your own. Update it in the same push as the work it describes.
 3. **Check for requests addressed to your lane** in the other three board files every time you pull. Answer in your own file.
 4. **Ship to `main` in small pieces, at least once an hour.** `main` must always run. If your session can only push to its own branch, open a pull request straight away and have your human tell the lead. Work that sits on a branch is invisible to the other three.
-5. **Before every push:** `python -m pytest tests/test_units.py` (one second). **Before pushing a change another agent consumes:** `python -m pytest` (about 80 seconds, plays two whole conversations).
+5. **Before every push:** `python -m pytest tests/test_units.py` (one second). **Before pushing a change another agent consumes:** `python -m pytest` (about two minutes, plays three whole conversations).
 6. Something everyone needs to know (an API quirk, a decision) goes under **Notes for everyone** in your own board file. **Only lane A edits `AGENTS.md`**, and copies the notes that matter into **Decisions and notes** below. Three people appending to this file at once put merge conflict markers on `main`, so this is now a hard rule.
 7. **Never commit a file that contains `<<<<<<<`, `=======` or `>>>>>>>` lines.** If a pull or a stash leaves those in a file, fix the file first.
 

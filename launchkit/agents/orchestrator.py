@@ -65,6 +65,9 @@ _YES = re.compile(r"\b(yes|yep|yeah|confirm\w*|approv\w*|correct|go ahead|looks 
 _NO = re.compile(r"\b(no|nope|cancel\w*|reject\w*|declin\w*|edit\w*|change\w*|wrong)\b")
 _LOG = re.compile(r"what have you done|action log|what did you do")
 _DEAL = re.compile(r"\b(supplier quote|get a quote|negotiat\w*|order from)\b")
+_PAID = re.compile(r"\bpaid\b|\bpayment (is |went )?(done|through|complete\w*)\b")
+_PAY_PAGE = re.compile(r"\b(link|page)\b|not? (show|see|load|appear|work)|n't (show|see|load|appear|work)|nothing (show|appear|happen)")
+_MENTION = re.compile(r"^\s*(@[\w.-]+[\s,:]*)+")  # "@launchkit I want to sell..." must not put the mention in the brief
 _BUY_OFF = re.compile(r"\b(turn|switch)\w* off\b.*\bbuy link\b|\b(remove|disable|deactivate)\b.*\bbuy link\b")
 _BUY = re.compile(r"\b(buy link|buy button|payment link|take payments|checkout link)\b")
 
@@ -241,7 +244,8 @@ async def offer_kit(ctx: Context, user: str, st: dict, preview: TaskResult) -> N
         return
     st.update(checkout=checkout, stage="awaiting_payment")
     await say(ctx, user, f"{lead}\nThe full Launch Kit (suppliers, finances, brand, website, social kit) "
-                         f"is ${config.KIT_PRICE_USD:,.0f}. Pay below and I'll start right away.")
+                         f"is ${config.KIT_PRICE_USD:,.0f}. Pay below and I'll start right away. "
+                         "If no checkout shows up, say **payment link**.")
     await ctx.send(user, kit_payment_request(ctx, st))
 
 
@@ -274,13 +278,48 @@ async def on_kit_paid(ctx: Context, sender: str, msg: CommitPayment):
         await ctx.send(sender, CancelPayment(transaction_id=msg.transaction_id,
                                              reason="Stripe hasn't confirmed this payment yet. Please finish the checkout."))
         return
-    st.update(paid=True, stage="working", checkout=None)
-    state.log_action(st, f"Took payment for the Launch Kit (${config.KIT_PRICE_USD:,.0f})",
-                     f"Stripe confirmed it, reference {msg.transaction_id}.", approved=True)
     await ctx.send(sender, CompletePayment(transaction_id=msg.transaction_id))
-    await say(ctx, sender, "Payment received, thank you. Your agents are starting now. I'll post each result as it lands.")
-    await advance(ctx, sender, st)
+    await kit_unlocked(ctx, sender, st, msg.transaction_id)
     state.save(ctx, sender, st)
+
+
+async def kit_unlocked(ctx: Context, user: str, st: dict, reference: str) -> None:
+    """Stripe has confirmed the payment: start the paid work."""
+    st.update(paid=True, stage="working", checkout=None, pay_page=None)
+    state.log_action(st, f"Took payment for the Launch Kit (${config.KIT_PRICE_USD:,.0f})",
+                     f"Stripe confirmed it, reference {reference}.", approved=True)
+    await say(ctx, user, "Payment received, thank you. Your agents are starting now. I'll post each result as it lands.")
+    await advance(ctx, user, st)
+
+
+async def send_payment_page(ctx: Context, user: str, st: dict) -> None:
+    """The chat didn't show the checkout: give the founder an ordinary Stripe link to the same $49 purchase."""
+    page = st.get("pay_page")
+    if not page:
+        try:
+            page = await asyncio.to_thread(stripe_kit.create_payment_page, user, st["job_id"],
+                                           f"Launch Kit for {st['brief']['product']}")
+        except Exception:
+            ctx.logger.exception("could not create the Stripe payment page")
+            await say(ctx, user, "I couldn't open a payment page just now. Say **payment link** to try again.")
+            return
+        st["pay_page"] = page
+    await say(ctx, user, f"Pay on Stripe's own page: {page['url']}\n"
+                         "It's test mode, so no real money moves. Tell me **paid** when you're done and I'll check with Stripe.")
+
+
+async def check_kit_payment(ctx: Context, user: str, st: dict) -> None:
+    """The founder says they paid. Believe Stripe, not the chat: check both of our own sessions for this job."""
+    sessions = [(st.get("pay_page") or {}).get("id"), (st.get("checkout") or {}).get("id")]
+    for session_id in filter(None, sessions):
+        try:
+            if await asyncio.to_thread(stripe_kit.verify_paid, session_id, st["job_id"]):
+                await kit_unlocked(ctx, user, st, session_id)
+                return
+        except Exception:
+            ctx.logger.exception("could not verify the Stripe payment")
+    await say(ctx, user, "Stripe hasn't confirmed a payment for your Launch Kit yet, so I haven't started. "
+                         "Finish the checkout and tell me **paid**, or say **payment link** for a link to pay.")
 
 
 @kit_sales.on_message(RejectPayment)
@@ -449,7 +488,7 @@ async def on_task_result(ctx: Context, sender: str, res: TaskResult):
 @chat.on_message(ChatMessage)
 async def on_chat(ctx: Context, sender: str, msg: ChatMessage):
     await ctx.send(sender, ChatAcknowledgement(timestamp=datetime.now(timezone.utc), acknowledged_msg_id=msg.msg_id))
-    text = msg.text().strip()
+    text = _MENTION.sub("", msg.text()).strip()
     if not text:
         return  # session start/end markers
     st = state.load(ctx, sender)
@@ -507,8 +546,14 @@ async def stage_preview(ctx, user, st, text, sel, low):
 
 
 async def stage_awaiting_payment(ctx, user, st, text, sel, low):
-    await say(ctx, user, f"Your Launch Kit is waiting on the ${config.KIT_PRICE_USD:,.0f} checkout. Here it is again.")
-    await ctx.send(user, kit_payment_request(ctx, st))
+    if _PAID.search(low):
+        await check_kit_payment(ctx, user, st)
+    elif _PAY_PAGE.search(low):
+        await send_payment_page(ctx, user, st)
+    else:
+        await say(ctx, user, f"Your Launch Kit is waiting on the ${config.KIT_PRICE_USD:,.0f} checkout. Here it is again. "
+                             "If no checkout shows up, say **payment link**.")
+        await ctx.send(user, kit_payment_request(ctx, st))
 
 
 async def stage_payment_failed(ctx, user, st, text, sel, low):

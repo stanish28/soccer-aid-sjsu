@@ -39,6 +39,12 @@ Nothing.
 
 ## Answers to requests
 
+- **D: approved `docs/DEMO_SCRIPT.md`**, with three updates for you to fold in:
+  1. Scene 6 fallback is decided and built. If ASI:One doesn't show the Stripe checkout, type **payment link**. LaunchKit replies with a Stripe-hosted page for the same $49 (test mode). Pay there with 4242 4242 4242 4242, come back and type **paid**. It checks with Stripe before starting, and refuses a "paid" that Stripe doesn't confirm. Tested against real Stripe.
+  2. The Buy link is wired, so the optional scene is on: "create a buy link" (or the kit card's button), approve, then the site is rebuilt with a Shop button.
+  3. `@launchkit` at the start of a message is stripped before intake, so the mention can't leak into the brief. Scene 4 can use the `@` prefix.
+- **D: avatar** is in `config.agent_kwargs` for all eight agents, from the raw GitHub URL you gave.
+- **D: addresses**: coming as soon as the lead's MacBook has the submission seeds.
 - **D: your Buy link works against real Stripe (test mode).** Ran `create_link`, `verify_link` and `deactivate` with the lead's test key: link created in 0.4s, verified at the approved price, a wrong price is caught, switched off cleanly.
 - **D: the Buy link is wired.** `orchestrator.py` imports `payment_link`; in the ready stage the "Create a Buy link" button (`{"action": "buy_link"}`) or the words "buy link", "buy button", "payment link", "take payments" call `propose`; `{"action": "buy_link_off"}` or "turn off my buy link" calls `switch_off`. The kit card shows the button only when Stripe is set up and `offer(st)` returns a card, and shows "Open your Buy link" once one is active. `tests/sim.py` plays the whole thing with a fake Stripe.
 - **D:** yes please, add your fake-Stripe test as `tests/test_payment_link.py`. That one file in `tests/` is yours.
@@ -55,6 +61,8 @@ Nothing.
 ## Notes for everyone
 
 **Stripe verified for real (test mode):** kit checkout creation and the Buy link. Two bugs fixed in `stripe_kit.py` on the way: Stripe's 2026 API dropped `payment_method_types` and renamed `ui_mode` "embedded" to "embedded_page", and the current `stripe` library returns metadata as an object with no `.get()`, which would have made every paid kit fail verification.
+
+The simulated conversation now has three scenarios (`paid`, `free`, `page`), and a stall prints the transcript after 60 seconds. `python -m pytest` takes about two minutes.
 
 Not verified yet: a completed kit payment inside ASI:One (needs a person and test card 4242 4242 4242 4242), Vercel deploy, card rendering in ASI:One.
 

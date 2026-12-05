@@ -80,6 +80,8 @@ DESCRIPTIONS = {
 }
 _REPO = Path(__file__).resolve().parent.parent
 
+AVATAR_URL = "https://raw.githubusercontent.com/stanish28/soccer-aid-sjsu/main/docs/assets/launchkit-avatar.png"
+
 # @handles on Agentverse: at most 20 characters, lowercase letters, digits and hyphens.
 HANDLES = {"orchestrator": "launchkit", "demo_supplier": "lk-demo-supplier"}
 
@@ -108,6 +110,7 @@ def agent_kwargs(name: str) -> dict:
         "mailbox": not LOCAL,
         "publish_agent_details": not LOCAL,
         "description": DESCRIPTIONS[name],
+        "avatar_url": AVATAR_URL,
     }
     if readme_path(name):
         kwargs["readme_path"] = readme_path(name)

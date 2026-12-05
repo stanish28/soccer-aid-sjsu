@@ -1,6 +1,6 @@
 """Plays a founder against every agent in one process, the way ASI:One would talk to the orchestrator.
 
-Run: python -m tests.sim paid   (or: free)
+Run: python -m tests.sim paid   (or: free, or: page for the pay-by-link fallback)
 Nothing leaves the machine: no mailbox, fake LLM, fake Stripe. Exits 0 when the whole flow checks out.
 """
 
@@ -8,11 +8,12 @@ import json
 import os
 import sys
 import tempfile
+import threading
 
 SCENARIO = sys.argv[1] if len(sys.argv) > 1 else "paid"
 os.environ.update(LAUNCHKIT_LOCAL="1", TASK_TIMEOUT="4", ASI1_API_KEY="", VERCEL_TOKEN="", LIVE_MODE="false",
-                  STRIPE_SECRET_KEY="sk_test_sim" if SCENARIO == "paid" else "",
-                  STRIPE_PUBLISHABLE_KEY="pk_test_sim" if SCENARIO == "paid" else "")
+                  STRIPE_SECRET_KEY="sk_test_sim" if SCENARIO != "free" else "",
+                  STRIPE_PUBLISHABLE_KEY="pk_test_sim" if SCENARIO != "free" else "")
 os.chdir(tempfile.mkdtemp(prefix="launchkit-sim-"))  # agent storage files land here
 
 from uagents import Agent, Bureau, Context, Protocol  # noqa: E402
@@ -45,7 +46,10 @@ llm.chat_json = fake_chat_json
 stripe_kit.create_checkout = lambda user, job_id, description: {
     "id": "cs_test_good", "checkout_session_id": "cs_test_good", "client_secret": "secret",
     "publishable_key": "pk_test_sim", "currency": "usd", "amount_cents": "4900", "ui_mode": "embedded"}
-stripe_kit.verify_paid = lambda transaction_id, job_id: transaction_id == "cs_test_good"
+stripe_kit.create_payment_page = lambda user, job_id, description: {
+    "id": "cs_test_page", "url": "https://checkout.stripe.com/c/pay/cs_test_page"}
+paid_sessions = set() if SCENARIO == "page" else {"cs_test_good"}  # what "Stripe" says has been paid
+stripe_kit.verify_paid = lambda transaction_id, job_id: transaction_id in paid_sessions
 
 
 deployed: list[str] = []  # every page the website agent put "online"
@@ -99,6 +103,12 @@ def fail(why: str):
     os._exit(1)
 
 
+# A conversation that stalls should say where, not just hang until the test runner kills it.
+_stall = threading.Timer(60, lambda: fail(f"stalled at step {seen['step']}"))
+_stall.daemon = True
+_stall.start()
+
+
 async def send(ctx: Context, text: str):
     await ctx.send(TARGET, ChatMessage(content=[TextContent(text)]))
 
@@ -106,7 +116,7 @@ async def send(ctx: Context, text: str):
 @user.on_event("startup")
 async def begin(ctx: Context):
     seen["step"] = 1
-    await send(ctx, "I want to sell custom printed tote bags in San Jose with $2,000")
+    await send(ctx, "@launchkit I want to sell custom printed tote bags in San Jose with $2,000")
 
 
 @chat.on_message(ChatAcknowledgement)
@@ -138,6 +148,17 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
         seen["step"] = 3
         await send(ctx, "The user confirmed the brief.")  # planner-style prose instead of JSON
     elif step == 3 and SCENARIO == "free" and "at no charge" in text:
+        seen["step"] = 4
+    elif step == 3 and SCENARIO == "page" and "checkout.stripe.com/c/pay/cs_test_page" in text:
+        seen["page_offer"] = text
+        seen["step"] = 3.1
+        await send(ctx, "paid")  # claims to have paid before paying; Stripe disagrees
+    elif step == 3.1 and "hasn't confirmed" in text:
+        seen["early_claim_refused"] = True
+        paid_sessions.add("cs_test_page")  # now the founder really pays on Stripe's page
+        seen["step"] = 3.2
+        await send(ctx, "ok I've paid now")
+    elif step == 3.2 and "Payment received" in text:
         seen["step"] = 4
     elif step == 4 and kind == "custom" and payload["root"]["title"] == "Your Launch Kit":
         seen["kit"] = text
@@ -182,8 +203,11 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
 
 @pay.on_message(RequestPayment)
 async def on_request(ctx: Context, sender: str, msg: RequestPayment):
-    if seen["step"] != 3 or SCENARIO != "paid":
+    if seen["step"] != 3 or SCENARIO == "free":
         fail("unexpected payment request")
+    if SCENARIO == "page":  # the chat client never shows the checkout, so the founder asks for a link
+        await send(ctx, "the checkout isn't showing up")
+        return
     seen["request"] = {"amount": msg.accepted_funds[0].amount, "method": msg.accepted_funds[0].payment_method,
                        "stripe_id": msg.metadata["stripe"]["id"]}
     # First try to pay with a checkout that isn't ours; the orchestrator must refuse it.
@@ -240,6 +264,10 @@ def finish():
         checks["buy link switched off"] = links["off"] == ["plink_sim"]
         checks["log has the buy link steps"] = all(part in log2 for part in (
             "Created a Buy link", "Added a Shop button to your website", "Switched off the Buy link"))
+    elif SCENARIO == "page":
+        checks["payment page offered in test mode"] = "no real money moves" in seen.get("page_offer", "")
+        checks["claim of payment checked with Stripe first"] = seen.get("early_claim_refused") is True
+        checks["log has kit payment by page"] = "Stripe confirmed it, reference cs_test_page" in log
     else:
         checks["log says no payment taken"] = "No payment taken" in log
         checks["no Buy link offered without Stripe"] = "Create a Buy link" not in seen["kit_buttons"]

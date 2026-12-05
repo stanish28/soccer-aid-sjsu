@@ -29,23 +29,36 @@ def _create_session(**params):
         return stripe.checkout.Session.create(ui_mode="embedded", **params)
 
 
+def _order(user: str, job_id: str, description: str) -> dict:
+    """What is being bought. The same for the embedded checkout and the payment page."""
+    return {
+        "mode": "payment",
+        "expires_at": int(time.time()) + 1800,
+        "line_items": [{
+            "price_data": {
+                "currency": "usd",
+                "product_data": {"name": "LaunchKit Launch Kit", "description": description},
+                "unit_amount": int(round(config.KIT_PRICE_USD * 100)),
+            },
+            "quantity": 1,
+        }],
+        "metadata": {"job_id": job_id, "user_address": user},
+    }
+
+
+def create_payment_page(user: str, job_id: str, description: str) -> dict:
+    """A Stripe-hosted page with an ordinary link, for when the chat doesn't show the embedded checkout."""
+    session = _stripe().checkout.Session.create(success_url=config.STRIPE_SUCCESS_URL, **_order(user, job_id, description))
+    return {"id": session.id, "url": session.url}
+
+
 def create_checkout(user: str, job_id: str, description: str) -> dict:
     """Embedded Checkout session, in the shape ASI:One expects under RequestPayment.metadata['stripe']."""
     amount_cents = int(round(config.KIT_PRICE_USD * 100))
     session = _create_session(
         redirect_on_completion="if_required",
-        mode="payment",
         return_url=f"{config.STRIPE_SUCCESS_URL}?session_id={{CHECKOUT_SESSION_ID}}",
-        expires_at=int(time.time()) + 1800,
-        line_items=[{
-            "price_data": {
-                "currency": "usd",
-                "product_data": {"name": "LaunchKit Launch Kit", "description": description},
-                "unit_amount": amount_cents,
-            },
-            "quantity": 1,
-        }],
-        metadata={"job_id": job_id, "user_address": user},
+        **_order(user, job_id, description),
     )
     return {
         "client_secret": session.client_secret,
