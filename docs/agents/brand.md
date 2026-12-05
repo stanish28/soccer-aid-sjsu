@@ -12,6 +12,7 @@ A specialist agent inside LaunchKit. Given a product and a city, it proposes thr
 - Asks the ASI:One model for three distinct names of one or two words, easy to spell, avoiding famous brands.
 - Picks the first as the recommendation and lists the other two.
 - Returns a background, text and accent color as hex codes. If the model's colors aren't valid, it uses a default palette.
+- Checks which `.com` names for the recommended brand are unregistered right now (the name itself, `shop…`, `get…`, and the name plus a product word), by asking the `.com` registry's RDAP service. The check is capped at 3 seconds and never holds up the brand.
 
 ## Input and output
 
@@ -30,10 +31,12 @@ It replies with a `TaskResult`. Its `data` holds:
 | `tagline` | Its tagline |
 | `options` | All three names with their taglines |
 | `colors` | Background, text and accent colors, as hex codes |
+| `domains` | Each `.com` idea with `available`: true (unregistered), false (taken) or null (couldn't tell) |
 
 ## Limitations
 
-- Names are **not checked** for trademarks, business registrations or domain availability. Check before you commit to one.
+- Names are **not checked** for trademarks or business registrations. Check before you commit to one.
+- The `.com` check says whether a domain is registered right now. It doesn't reserve or buy anything.
 - Needs the ASI:One model. If the model doesn't answer, it reports that the step didn't finish.
 
 ## About

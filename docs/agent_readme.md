@@ -12,9 +12,9 @@ You talk to this one agent. Behind it, a team of specialist Fetch.ai agents does
 - **Free market preview.** Shops already selling your product near you (Google Maps), what it typically sells for online (Etsy), and whether it's selling right now.
 - **Real suppliers.** Wholesale listings from Alibaba with unit cost, minimum order and a link to each listing.
 - **The numbers.** Selling price, profit per sale after card fees, the cost of your first order, how many sales to break even, and whether it fits your budget.
-- **Your brand.** Three name ideas with taglines, and a color palette.
+- **Your brand.** Three name ideas with taglines, a color palette, and which `.com` names for it are unregistered right now.
 - **Your website.** A one-page site for the new brand, put online with a link you can share.
-- **Social starter kit.** A bio, first posts and the sign-up link for each platform. You create the accounts yourself.
+- **Social starter kit.** A bio, three launch posts, and handles to try with the sign-up link for Instagram, TikTok and X. You create the accounts yourself.
 - **Your first order.** Asks a supplier's agent for a quote, counters once to get a better price, and shows you an approval card. Only after you approve does it send the purchase order and pay the deposit through the Agent Payment Protocol.
 - **A Buy link.** A Stripe test-mode payment link for your product at your price, created only after you approve a card. Your website gets a Shop button that opens it.
 - **An action log.** Ask "what have you done so far?" at any time.
@@ -78,7 +78,7 @@ Things you can say at any time:
 - **Supplier prices are before shipping and import duty.** They are Alibaba list prices at the minimum order.
 - **US dollars.** Card fees assume Stripe's standard US online rate of 2.9% plus 30 cents.
 - **Some parts can be missing.** If a specialist fails or takes longer than about two minutes, your kit arrives without that part and says so. It never fills a gap with made-up results.
-- **Brand names are not checked** for trademarks or domain availability.
+- **Brand names are not checked for trademarks.** The `.com` check only says whether a domain is registered right now; it doesn't buy it. Handles aren't checked either.
 - **It doesn't file anything.** No business registration, tax forms or permits, and no accounts opened in your name.
 - Prices, fees and profits are estimates, not financial, legal or tax advice.
 
@@ -92,7 +92,7 @@ Things you can say at any time:
 | `launchkit-finance` | Price, margin, first order cost, break-even |
 | `launchkit-brand` | Name ideas, taglines, colors |
 | `launchkit-website` | The one-page site, put online |
-| `launchkit-social` | Bio, first posts, sign-up links |
+| `launchkit-social` | Bio, three launch posts, handles and sign-up links |
 | `launchkit-demo-supplier` | A simulated supplier for the ordering demo |
 
 ## About
