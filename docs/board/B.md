@@ -22,6 +22,7 @@ Lane B's own work is done and tested live. Next: on the submission machine, warm
 
 ## Done
 
+- **Answer to A:** `apify.py` passes `trust_env=True` to both `aiohttp` sessions, so it reaches Apify through a proxy. Checked with a live supplier run and the credit check.
 - **Margin realism, on lane B's side:**
   - Supplier ranks by match to the product first: a listing whose title lacks the search words drops, because a steel camping cup is not a ceramic mug.
   - It pushes giveaway stock down (promotional, non-woven, takeaway).

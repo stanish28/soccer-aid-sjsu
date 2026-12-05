@@ -136,7 +136,7 @@ async def _run_live(actor: str, run_input: dict, timeout_secs: float, max_items:
     started = time.monotonic()
     deadline = started + timeout_secs
     try:
-        async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {token()}"},
+        async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {token()}"}, trust_env=True,
                                          timeout=aiohttp.ClientTimeout(total=timeout_secs + 15)) as session:
             run = (await _call(session, "POST", f"/acts/{actor.replace('/', '~')}/runs", json=run_input,
                                params=params))["data"]
@@ -170,7 +170,7 @@ async def usage() -> dict:
     """This month's Apify spend and limit, from the account the token belongs to."""
     if not token():
         raise ApifyError("APIFY_TOKEN isn't set")
-    async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {token()}"},
+    async with aiohttp.ClientSession(headers={"Authorization": f"Bearer {token()}"}, trust_env=True,
                                      timeout=aiohttp.ClientTimeout(total=15)) as session:
         data = (await _call(session, "GET", "/users/me/limits"))["data"]
     used = float(data["current"]["monthlyUsageUsd"])
