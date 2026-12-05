@@ -5,3 +5,14 @@ __pycache__/
 *.pyc
 .DS_Store
 agent*_data.json
+
+# media/: installed packages, render previews, check screenshots, frames
+node_modules/
+**/stills/
+**/sheet.jpg
+**/_check/
+media/out/
+# keep source music out of git (licences usually forbid redistributing the audio file)
+*.mp3
+*.wav
+*.m4a

@@ -62,7 +62,8 @@ Everything below is free, except where the cost column says otherwise.
 | Playwright + Chromium | Screenshots the site, records the video frames | `npm i playwright && npx playwright install chromium` | Free |
 | FFmpeg 6.1+ | Encodes video, adds music, sets loudness | `brew install ffmpeg` / `sudo apt install ffmpeg` | Free |
 | ffmpeg-skill | Tested FFmpeg tools for Claude Code: cut, captions, 9:16, loudness, platform checks | `npx ffmpeg-skill` | Free |
-| GSAP 3, three.js, Lenis | Animation, 3D and smooth scroll on the generated sites | npm, or pinned local copies | Free |
+| GSAP 3, three.js, Lenis | Animation, 3D and smooth scroll on the generated sites | GSAP comes with `media/`; three.js and Lenis from npm if a site needs them | Free |
+| `media/` tools | Render a page to MP4, fit music to the beat, record a reel of a live site, check a site | `cd media && npm ci` (see [media/README.md](../media/README.md)) | Free |
 | Vercel CLI | Publishes each generated site and returns a live URL | `npm i -g vercel` + a token | Free hobby plan |
 | GitHub | Public repo (required); GitHub Pages as a backup host | [github.com](https://github.com) | Free |
 | HyperFrames (optional) | Title and end cards for the launch video | `npx skills add heygen-com/hyperframes` | Free |
@@ -72,7 +73,7 @@ Everything below is free, except where the cost column says otherwise.
 | Screen recorder | The 3 to 5 minute demo of the ASI:One chat | QuickTime (Mac) or OBS | Free |
 | Claude Code (or another coding agent) | Writes and tests all of the above with you | See [AGENTS.md](../AGENTS.md) | Your plan |
 
-> **Not in this repo yet:** the site and video scripts the steps below refer to (`scripts/render.js`, `scripts/music.js`, `instagram/reels/record.js`, `sites/build.js`) and the pinned GSAP/three.js copies. They live in a separate repo. Copy them in, or rebuild them here, before relying on those steps. Claim that work on the Team board in `AGENTS.md`.
+> **Where the tools are:** the video and site tools are in [`media/`](../media/README.md): `scripts/render.js` (page to MP4), `scripts/music.js` (fit music to the beat), `scripts/screenshot.js`, `reels/record.js` (record a live page as a reel) and `sites/check.mjs` (check a site before publishing). All commands below run from inside `media/`. There are no website templates with `{{slots}}` yet; build the first one in `media/sites/` and claim that on the Team board in `AGENTS.md`.
 
 ---
 
@@ -125,8 +126,8 @@ Every site starts from a **tested template**, not a blank page, so it's fast, ph
 1. **Make two or three templates first.** Single `index.html` files with slots: `{{name}}`, `{{tagline}}`, `{{features}}`, `{{cta}}`, plus colour tokens (`--accent`, `--bg`, `--ink`). Use plain HTML, CSS and JavaScript, GSAP for motion, and three.js only when a product needs 3D. Support light and dark mode. No page builder.
 2. **Turn the brief into slot values.** Ask the model (ASI:One or Claude) for JSON only: name, one-line tagline, three features of up to 8 words each, call to action, two hex colours. Validate the JSON before using it, and ask again if it's broken.
 3. **Fill the template.** Escape every value (no raw HTML from a model), drop it into the slots, check the colours have enough contrast, and save `sites/<slug>/index.html`.
-4. **Check it like a person would.** Playwright opens the page at 1440×900 and 390×844, fails on any script error, and saves screenshots of both.
-5. **Publish.** `vercel deploy --prod` (or a GitHub Pages branch) returns a live URL.
+4. **Check it like a person would.** `node sites/check.mjs <site-folder>` opens the page at 1440×900, 768×1024 and 390×844 (plus reduced motion), fails on script errors, broken images, sideways scrolling and the like, and saves desktop and phone screenshots.
+5. **Publish.** `vercel deploy --prod` from the site folder (or a GitHub Pages branch) returns a live URL. Vercel needs a token from your account.
 6. **Revise.** "Make it darker" changes only the colour tokens; "new tagline" changes one slot. Each version gets its own URL, so nothing earlier breaks.
 
 Rules for every page: say who made it, no invented reviews, users or prices, and only the user's own claims in the slots.
@@ -140,13 +141,13 @@ Every launch video follows the same six steps, whether it shows a website, an ap
 **Storyboard first:** write the scene list and get it approved by the team before rendering anything.
 
 1. **Shot list from the storyboard.** A fixed recipe the code fills in: hero at 0 s, slow scroll through the three features, a tap on the call to action, end card with name and URL.
-2. **Record frame by frame.** `instagram/reels/record.js` opens the live page in headless Chromium with a fake clock, scrolls on cue, and saves 30 frames a second. Recording frames, not the screen, means no dropped frames and the same result every time.
+2. **Record frame by frame.** `reels/record.js` opens the live page in headless Chromium with a fake clock, scrolls on cue, and saves 30 frames a second. Recording frames, not the screen, means no dropped frames and the same result every time.
 3. **Captions.** One short line per scene from the slot values (for example "Plan every class. One calm app."), burned in near the top so phone app buttons don't cover them.
-4. **Music.** A CC BY or Pixabay track, cut to length with `scripts/music.js fit`, faded out, loudness set to −14 LUFS for Reels and Shorts.
-5. **Encode and check.** FFmpeg to H.264, then `python3 .claude/skills/ffmpeg-skill/scripts/check.py out.mp4 --platform reels` must pass before the agent sends the link.
+4. **Music.** A CC BY or Pixabay track, cut to length with `scripts/music.js fit ... --lufs -14`, faded out, loudness set to −14 LUFS for Reels and Shorts (the script's default is −16, which fails the Reels check).
+5. **Encode and check.** FFmpeg to H.264, then the ffmpeg-skill platform check (`check.py out.mp4 --platform reels`, from wherever `npx ffmpeg-skill` installed it) must pass before the agent sends the link.
 6. **Deliver.** Upload the MP4 (for example next to the site on Vercel) and keep the music credit line with it wherever it's posted.
 
-Without the scripts, the core FFmpeg steps look like this:
+For a video made outside `media/`, the core FFmpeg steps look like this:
 
 ```bash
 # frames (frame_00001.png, ...) at 30 fps -> H.264, vertical, web-friendly

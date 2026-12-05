@@ -61,6 +61,7 @@ Each teammate (or their agent) keeps one row up to date. Edit only your own row.
 
 Newest first. One line each, with the date.
 
-- 2026-12-05: Deadline confirmed as 5:00 PM PST (HackPack and event page). Added `docs/PLAYBOOK.md`. The site and video scripts it mentions are not in this repo yet.
+- 2026-12-05: Added `media/`: video render, music fit, reel recorder and site checker (see `media/README.md`). Run them from inside `media/` after `npm ci`. No website templates yet.
+- 2026-12-05: Deadline confirmed as 5:00 PM PST (HackPack and event page). Added `docs/PLAYBOOK.md`.
 - 2026-12-04: Repo verified to install and run with `uagents` 0.26. The agent starts, publishes the chat protocol manifest and registers on the Almanac API. Mailbox still needs connecting through the Inspector.
 - 2026-12-04: Product idea for "soccer aid" is **not decided yet**. Record it here once it is.
