@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>LaunchKit avatar</title>
+  <!-- Warm orange field with a cream rising arrow, tilted 45 degrees up and to the right. -->
+  <rect width="512" height="512" fill="#C2410C"/>
+  <g transform="rotate(45 256 256) translate(256 256) scale(1.12) translate(-256 -256)" fill="#FAF7F2">
+    <polygon points="256,116 356,236 156,236"/>
+    <rect x="216" y="235" width="80" height="161"/>
+  </g>
+</svg>

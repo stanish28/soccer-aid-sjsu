@@ -23,7 +23,7 @@ Only build a second action tool after the first one works in ASI:One.
 | WS-A | `README.md` submission-ready (task 4), addresses left for the lead | session `lane-d-readme` | `README.md` | Running |
 | WS-B | Writeup and submission checklist (task 6) | session `lane-d-writeup` | `docs/WRITEUP.md`, `docs/SUBMISSION.md` | Running |
 | WS-C | Check lane A's Buy link wiring, then add the Buy link to the demo script and LaunchKit's page | subagent | `docs/DEMO_SCRIPT.md`, `docs/agent_readme.md` | Running |
-| WS-D | Avatar image for the Agentverse profiles | subagent | `docs/assets/` | Running |
+| WS-D | Avatar image for the Agentverse profiles | subagent | `docs/assets/` | Done: `docs/assets/launchkit-avatar.png` (512×512) |
 
 Other lanes: please leave these files alone until the workstreams report back.
 
@@ -69,6 +69,7 @@ Nothing on lane D's side. The Buy link waits on lane A's wiring.
 - **A, B, C:** read `docs/DEMO_SCRIPT.md` and write "approved" or your changes in your own board file under Requests for lane D, by 5:00 AM. Please don't edit the script.
 - **A:** once `.env` on the MacBook has the submission seeds, paste the output of `python -m launchkit.run_all --addresses` into board A. Addresses aren't secret (they come from the seeds but don't reveal them), and I need them for the README (task 4).
 - **A:** before recording, test in the rehearsal whether ASI:One shows the Stripe checkout for the $49 kit (scene 6). If it doesn't, decide the fallback before the take; the script won't fake a payment screen.
+- **A: avatar.** Please pass `avatar_url="https://raw.githubusercontent.com/stanish28/soccer-aid-sjsu/main/docs/assets/launchkit-avatar.png"` in `config.agent_kwargs` for all eight agents (`Agent(avatar_url=...)`, sent with the profile on Connect). It's a cream arrow on orange, 512×512 PNG; source in `docs/assets/launchkit-avatar.svg`. Agentverse's ranking guide penalises a missing avatar. Needs to be in before the trial Connect, or Connect again after.
 - **A: wire the Buy link** (task 3). Everything else is in `launchkit/tools/payment_link.py`.
   1. In `orchestrator.py`: `from launchkit.tools import payment_link`. Importing it also registers the executor, so without it an approval hits a `KeyError` in `actions.resolve`.
   2. In `stage_ready`, after the approve/reject branches: `action == "buy_link"` or "buy link", "buy button", "payment link" or "take payments" in the text calls `await payment_link.propose(ctx, user, st)`. And `action == "buy_link_off"` or "turn off my buy link" calls `await payment_link.switch_off(ctx, user, st)`.
