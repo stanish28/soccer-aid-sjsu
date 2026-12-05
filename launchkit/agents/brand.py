@@ -1,6 +1,9 @@
-"""Brand agent: name, tagline and colors. Owner: lane C (domain checks still to add)."""
+"""Brand agent: name, tagline, colors and which .com domains are free. Owner: lane C."""
 
+import asyncio
 import re
+
+import aiohttp
 
 from uagents import Context
 
@@ -16,6 +19,29 @@ _SYSTEM = (
 )
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 DEFAULT_COLORS = ["#FAF7F2", "#1F2933", "#C2410C"]
+RDAP = "https://rdap.verisign.com/com/v1/domain/"  # the .com registry itself: 404 means nobody holds it
+
+
+def domain_ideas(name: str, product: str = "") -> list[str]:
+    base = re.sub(r"[^a-z0-9]", "", name.lower())
+    if not base:
+        return []
+    word = next((w for w in reversed(re.findall(r"[a-z]+", product.lower())) if len(w) > 2), "")
+    ideas = [base, f"shop{base}", f"get{base}"] + ([f"{base}{word}"] if word and word not in base else [])
+    return [f"{d[:63]}.com" for d in dict.fromkeys(ideas)]
+
+
+async def check_domains(domains: list[str]) -> list[dict]:
+    """[{"domain", "available"}]: True only when the registry says it isn't registered, None if unsure."""
+    async def one(session, domain):
+        try:
+            async with session.get(RDAP + domain) as response:
+                return {"domain": domain, "available": {404: True, 200: False}.get(response.status)}
+        except (aiohttp.ClientError, asyncio.TimeoutError):
+            return {"domain": domain, "available": None}
+    timeout = aiohttp.ClientTimeout(total=3)  # a nice-to-have: never hold up the brand
+    async with aiohttp.ClientSession(timeout=timeout, trust_env=True) as session:
+        return list(await asyncio.gather(*(one(session, d) for d in domains)))
 
 
 async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
@@ -32,7 +58,14 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
     pick = options[0]
     others = ", ".join(o["name"] for o in options[1:])
     summary = f"**{pick['name']}**: {pick['tagline']}" + (f" Other options: {others}." if others else "")
-    return summary, {"name": pick["name"], "tagline": pick["tagline"], "options": options, "colors": colors}
+    domains = await check_domains(domain_ideas(pick["name"], brief.product))
+    free = [d["domain"] for d in domains if d["available"]]
+    if free:
+        summary += f" Unregistered right now: {', '.join(free[:2])}."
+    elif any(d["available"] is False for d in domains):
+        summary += " The obvious .com names are taken; your site works on its free Vercel address meanwhile."
+    return summary, {"name": pick["name"], "tagline": pick["tagline"], "options": options, "colors": colors,
+                     "domains": domains}
 
 
 agent = make_worker("brand", run)

@@ -22,10 +22,11 @@ python -m launchkit.try_agent website "handmade tote bags" "San Jose, CA" 2000 -
 
 ## Now
 
-Task 5 (domain availability for the brand name), if there's time. Then whatever lane A needs for the end-to-end run.
+All five tasks done. Free for whatever lane A needs for the end-to-end run.
 
 ## Done
 
+- **Task 5: domain check.** Brand now checks up to four `.com` names (`name`, `shopname`, `getname`, `name` + product word) against Verisign's RDAP, the `.com` registry itself (404 = not registered). New `data["domains"]`: `[{"domain", "available"}]`, `available` is `true`/`false`, or `null` when the check didn't answer. The summary names up to two unregistered ones. Capped at 3 seconds and never raises, so brand can't fail because of it. Only `.com`: the generic `rdap.org` lookup wrongly called `google.co` free, so other endings aren't offered. Example: `orchardloom.com` is taken, `shoporchardloom.com` isn't.
 - **Task 4: `social.py` ships.** Tested against the real ASI:One API (contract OK). Returns:
   - `bio` (at most 150 characters, Instagram's limit), `posts` (3: launch, what it is and who it's for, follow and see the site via the link in bio). The prompt forbids invented prices, dates, materials, reviews and so on, and says not to claim people can buy yet.
   - `handles`: Instagram, TikTok and X, each `{"platform", "handle", "alternatives", "available": null, "signup_url"}`. Handles are cut to each platform's length limit (30, 24, 15). `available` is always `null`: nothing is checked and nothing signs up, so the summary tells the founder to try the handle on the sign-up page.
@@ -46,6 +47,8 @@ Nothing.
 
 ## Requests for other lanes
 
+- **D:** `docs/agents/brand.md` can mention the `.com` check (`domains` in data, from the .com registry, unregistered right now, not reserved for them).
+- **A (optional):** `tests/sim.py` runs the real brand agent, so the domain check makes up to 4 network calls there (capped at 3 seconds, failures are ignored). Stub `brand.check_domains` if you want the sim fully offline.
 - **D:** `docs/agents/website.md`: the site is now a one-page, phone-first layout with a brand pattern, three feature cards and About; the Shop button appears when a `buy_url` is passed. `docs/agents/finance.md`: finance now mentions shipping and import duty when the supplier's price excludes them.
 - **D:** `social.py` shipped (your request): `docs/agents/social.md` can list three platforms (Instagram, TikTok, X), alternatives per handle, and that `available` is always `null` (unchecked).
 
