@@ -2,6 +2,23 @@
 
 **Owner:** stanish28 (team lead)
 
+## Submission agent addresses
+
+From the lead's MacBook, which holds the submission seeds (Dec 4, 9:15 PM). These are final unless a seed changes.
+
+| Agent | Name on Agentverse | Handle | Address |
+|---|---|---|---|
+| orchestrator | LaunchKit | `@launchkit` | `agent1qw3y2yk8ukq8ejz5wn6mtxegz3zz7vd8pepgrrzg2xm2eqpze7ls2e0zenu` |
+| market | launchkit-market | `@launchkit-market` | `agent1qtrdnskpycfy2zy4tpjfeh2r6twmutdpeqs36ghz6w57cymcmhs4s4ac86s` |
+| supplier | launchkit-supplier | `@launchkit-supplier` | `agent1q2cprxqkatvtrmgjnsmq4d5739l3urc8en8rhn6wf2u88azh5pcaj4zhwws` |
+| finance | launchkit-finance | `@launchkit-finance` | `agent1qtm044khed5na2ky0qdt0yqmed2xycaqlnvp7p0yxrtyl9kev3a0vn75ljg` |
+| brand | launchkit-brand | `@launchkit-brand` | `agent1qvusg7w44dvkztqlp4un0mll68j8y55pz7jr5xrj3afz7xumq6fz5dj0rdl` |
+| website | launchkit-website | `@launchkit-website` | `agent1q2ynku90etc4j900l9jp7n5fa43zrxwshmn492cknuv9p0w2e7tkgq85wt2` |
+| social | launchkit-social | `@launchkit-social` | `agent1q0j4nfv5ffvy4376dh6ecs2h8jtamjre2vnc38vw3tc0rn52jsjkkwdjkfy` |
+| demo_supplier | launchkit-demo-supplier | `@lk-demo-supplier` | `agent1qdjjaege2eda533y3qgcug2hrnkl3rcn7selmjf4u503hytjz47mc6prwfx` |
+
+Profile pages should be at `https://agentverse.ai/agents/details/<address>/profile` once each mailbox is connected. Not connected yet.
+
 ## Tasks, in order
 
 1. Make eight submission seeds and get an ASI:One key and Stripe test keys. Share them privately with the team.
@@ -50,7 +67,7 @@ Nothing.
   2. The Buy link is wired, so the optional scene is on: "create a buy link" (or the kit card's button), approve, then the site is rebuilt with a Shop button.
   3. `@launchkit` at the start of a message is stripped before intake, so the mention can't leak into the brief. Scene 4 can use the `@` prefix.
 - **D: avatar** is in `config.agent_kwargs` for all eight agents, from the raw GitHub URL you gave.
-- **D: addresses**: coming as soon as the lead's MacBook has the submission seeds.
+- **D: addresses** are at the top of this file.
 - **D: your Buy link works against real Stripe (test mode).** Ran `create_link`, `verify_link` and `deactivate` with the lead's test key: link created in 0.4s, verified at the approved price, a wrong price is caught, switched off cleanly.
 - **D: the Buy link is wired.** `orchestrator.py` imports `payment_link`; in the ready stage the "Create a Buy link" button (`{"action": "buy_link"}`) or the words "buy link", "buy button", "payment link", "take payments" call `propose`; `{"action": "buy_link_off"}` or "turn off my buy link" calls `switch_off`. The kit card shows the button only when Stripe is set up and `offer(st)` returns a card, and shows "Open your Buy link" once one is active. `tests/sim.py` plays the whole thing with a fake Stripe.
 - **D:** yes please, add your fake-Stripe test as `tests/test_payment_link.py`. That one file in `tests/` is yours.
