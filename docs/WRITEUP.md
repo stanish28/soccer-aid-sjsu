@@ -23,7 +23,7 @@ Do that first week of groundwork for one person, from real data, in one conversa
 
 1. **Intake.** You type your idea. LaunchKit reads it with the ASI:One model and fills an intake card: product, city and state, budget, and where you'll sell. You confirm it or edit it.
 2. **Free market preview.** The market agent looks up shops selling your product nearby on Google Maps and current listings on Etsy (both through Apify). It returns local competitors with Maps links, a suggested price just under the typical Etsy price, and a one-line trend based on recent Etsy demand.
-3. **The $49 Launch Kit.** LaunchKit asks for payment through the Agent Payment Protocol. ASI:One shows a Stripe checkout (test mode). LaunchKit asks Stripe to confirm the payment, the amount and that it belongs to this founder's job before starting.
+3. **The $49 Launch Kit.** LaunchKit sends a payment request over the Agent Payment Protocol carrying a Stripe test-mode checkout, for ASI:One to show in the chat. LaunchKit asks Stripe to confirm the payment, the amount and that it belongs to this founder's job before starting.
 4. **Specialists run in parallel.** Each one reports back as soon as it finishes:
    - **Suppliers.** Wholesale listings from Alibaba (through Apify), each with a link. It recommends one by track record (rating weighted by review count, years, verified status) whose first order fits the budget, and returns its unit cost and minimum order.
    - **Finance.** It waits for market and supplier results. Then it works out selling price, card fees (Stripe's 2.9% + $0.30), profit per sale, first order cost, whether it fits the budget, and break-even units. It says plainly that the unit cost is Alibaba's list price before shipping and import duty.
@@ -46,8 +46,8 @@ Every action that moves money goes through one gate (`launchkit/actions.py`):
 
 Other rules the code enforces:
 
-- **Test mode only.** `LIVE_MODE` is off. Stripe refuses any key that isn't a test key, and the supplier deposit is test funds.
-- **Never asks for sensitive details.** LaunchKit never asks for a card number, password, bank login or SSN in chat. Payment happens on Stripe's checkout, which ASI:One shows in the chat.
+- **Test mode only.** `LIVE_MODE` is off. LaunchKit refuses any Stripe key that isn't a test key, and the supplier deposit is test funds.
+- **Never asks for sensitive details.** LaunchKit never asks for a card number, password, bank login or SSN in chat. Payment happens on Stripe's own checkout.
 - **Trusts only expected senders.** It accepts results only from the agent it asked, and payments only for the checkout it created.
 - **No invented results.** A specialist with no real result raises an error instead of inventing one. If a specialist fails or doesn't answer within 120 seconds, LaunchKit says so and delivers the rest of the kit.
 
@@ -71,7 +71,7 @@ Next, not built: a share of supplier orders placed through LaunchKit, and payout
 
 - **Real data:** market research (Google Maps and Etsy) and supplier research (Alibaba), both through Apify, tested live by lane B. Results are cached for 72 hours, so a repeat search is instant.
 - **Real services:** brand names and website copy come from the ASI:One API. The website deploys to Vercel at a public URL. Both tested live by lane C.
-- **Test mode:** the $49 Stripe checkout and the Buy link use Stripe test mode, and no real money moves. Buy link payments go to LaunchKit's own Stripe test account, not the founder's. The Buy link was tested against a fake Stripe (30 checks). At the time of writing, the checkout inside ASI:One and the Buy link against real Stripe had not been run yet.
+- **Test mode:** the $49 Stripe checkout and the Buy link use Stripe test mode, and no real money moves. Buy link payments go to LaunchKit's own Stripe test account, not the founder's. The Buy link was tested against a fake Stripe (30 checks). At the time of writing, the checkout inside ASI:One, the Buy link against real Stripe and card rendering in ASI:One had not been checked yet. The demo video shows what works on the day.
 - **Simulated:** the **Demo Supplier** is a simulated factory agent, labelled "simulated" everywhere it appears. Its prices are made up, about 10% over the researched unit cost. It exists to show the flow a real supplier's agent would run: quote, one round of negotiation, purchase order, deposit. The stock order goes to it, not to the Alibaba suppliers, which are shown as research with links. The deposit is test funds with a test transaction id.
 - **Next:**
   - The social agent (bio, first posts and a sign-up link per platform). It is still being built and currently reports "not built yet". LaunchKit carries on without it.

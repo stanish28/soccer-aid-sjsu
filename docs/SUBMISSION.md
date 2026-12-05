@@ -11,11 +11,12 @@ Email addresses, seeds, keys and promo codes never go in this file or anywhere i
 | Done | When | Owner | Item |
 |---|---|---|---|
 | [ ] | 6:00 AM | Everyone | Feature freeze. Bug fixes only after this. |
-| [ ] | 6:00 AM | Dhruv-cs50 | Re-read `docs/WRITEUP.md` against what shipped, especially the social agent and "What's real". Update it if anything changed. If any code built before the hackathon (launch video or site scripts) went into the repo, name it under "Reused code". |
+| [ ] | 6:00 AM | Dhruv-cs50 | Re-read `docs/WRITEUP.md` against what shipped, especially the social agent and "What's real". Update it if anything changed. If any tool built before the hackathon (for example the launch video or site scripts) was used for anything submitted (repo, videos, sites), name it under "Reused code" in `docs/WRITEUP.md` and tell the README owner. |
 | [ ] | 6:00 AM | stanish28 | All eight agents run from the **submission seeds on the lead's MacBook**, mailboxes connected (`docs/HOSTING.md`). |
 | [ ] | 6:00 AM | Dhruv-cs50 | Each agent's Agentverse README shows the `innovationlab` and `hackathon` badges (`docs/agent_readme.md`, `docs/agents/*.md`). If a page changed since the last Connect, click **Connect** again in that agent's Inspector. |
 | [ ] | 8:00 AM | stanish28 | Run `python -m launchkit.run_all --addresses` on the MacBook. Paste the output into board A so the README gets every address. |
 | [ ] | 8:00 AM | Dhruv-cs50 | Demo video recorded and uploaded (`docs/DEMO_SCRIPT.md`). |
+| [ ] | 8:45 AM | Dhruv-cs50 | Copy the demo video, shared chat and eight profile URLs from the table below into the Links section of `docs/WRITEUP.md`, replacing the placeholders. Push to `main`, then hand the table to the lead. |
 
 **Agentverse profile URLs and agent addresses must come from the agents running on the submission seeds on the lead's MacBook.** Agents started from anyone's development seeds are different agents with different profiles. Don't submit those links.
 
