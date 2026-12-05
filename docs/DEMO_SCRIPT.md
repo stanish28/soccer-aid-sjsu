@@ -8,7 +8,7 @@ The judged demo for SJSU Fetch-a-thon 2026: **one real ASI:One chat with LaunchK
 
 ## Team approval
 
-Tick when you've read the scene list and agree with it. Anything you want changed goes in your board file under Requests for lane D.
+Don't edit this file to approve (it's lane D's, and several people editing one file at once is how conflict markers reach `main`). Instead, write "approved `docs/DEMO_SCRIPT.md`", or the changes you want, in your own board file under Requests for lane D. Lane D ticks the boxes below as the approvals come in.
 
 - [ ] Lane A
 - [ ] Lane B
@@ -54,7 +54,9 @@ Times are targets. Words in angle brackets, like `<price>`, are read off the scr
 
 - [ ] Agents running on the lead's MacBook (`docs/HOSTING.md`), eight of them in `pgrep -fl 'launchkit.agents\.'`.
 - [ ] All mailboxes connected, and the profiles published after the last README change (Connect again if in doubt).
-- [ ] One full rehearsal of the exact founder line, start to finish. It warms the research cache and shows which scenes work.
+- [ ] One full rehearsal of the exact founder line, start to finish. It warms the research cache and shows which scenes work. In the rehearsal, also check:
+  - Does the review card show the product as "custom printed tote bags", without `@launchkit` mixed into it? If the mention leaks into the brief, record the take without the `@` prefix (open the chat from LaunchKit's profile instead).
+  - Do button taps work? Card taps arrive as clean selections only on a direct @mention; through ASI:One's planner they can arrive as prose. If a tap doesn't do anything, type the reply instead ("yes", "approve", "get a supplier quote") and use typing in the take.
 - [ ] Start the recorded chat fresh: say **restart** to LaunchKit, or open a new ASI:One chat.
 - [ ] Browser: one window, zoom 110 to 125%, bookmarks bar hidden, other tabs closed, notifications off (Do Not Disturb).
 - [ ] Nothing secret visible: no `.env`, no Stripe dashboard, no terminal history with keys.

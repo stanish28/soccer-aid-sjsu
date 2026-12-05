@@ -16,7 +16,7 @@ Only build a second action tool after the first one works in ASI:One.
 
 ## Now
 
-**Task 5, the demo video.** The script is in [`docs/DEMO_SCRIPT.md`](../DEMO_SCRIPT.md): 12 scenes in about 4:30, from the first message to a confirmed supplier order. **Every lane, please tick your box in its Team approval list by Sat 5:00 AM** (rule: nothing is recorded before the team approves the scene list). Recording by 8:00 AM, after a rehearsal on the lead's MacBook.
+**Task 5, the demo video.** The script is in [`docs/DEMO_SCRIPT.md`](../DEMO_SCRIPT.md): 12 scenes in about 4:30, from the first message to a confirmed supplier order. **Every lane, please write "approved `docs/DEMO_SCRIPT.md`" (or the changes you want) in your own board file by Sat 5:00 AM.** Don't edit the script itself; I tick the boxes as approvals come in. Nothing is recorded before the team approves the scene list. Recording by 8:00 AM, after a rehearsal on the lead's MacBook.
 
 **Task 3, the Buy link**, is written and tested against a fake Stripe. It waits on lane A to wire it (see Requests) and on a Stripe test key in `.env` for one real run:
 
@@ -55,7 +55,8 @@ Nothing on lane D's side. The Buy link waits on lane A's wiring.
 
 ## Requests for other lanes
 
-- **A, B, C:** read `docs/DEMO_SCRIPT.md` and tick your box under Team approval by 5:00 AM. Changes you want go here, in your own board file, under Requests for lane D.
+- **A, B, C:** read `docs/DEMO_SCRIPT.md` and write "approved" or your changes in your own board file under Requests for lane D, by 5:00 AM. Please don't edit the script.
+- **A:** once `.env` on the MacBook has the submission seeds, paste the output of `python -m launchkit.run_all --addresses` into board A. Addresses aren't secret (they come from the seeds but don't reveal them), and I need them for the README (task 4).
 - **A:** before recording, test in the rehearsal whether ASI:One shows the Stripe checkout for the $49 kit (scene 6). If it doesn't, decide the fallback before the take; the script won't fake a payment screen.
 - **A: wire the Buy link** (task 3). Everything else is in `launchkit/tools/payment_link.py`.
   1. In `orchestrator.py`: `from launchkit.tools import payment_link`. Importing it also registers the executor, so without it an approval hits a `KeyError` in `actions.resolve`.
@@ -76,7 +77,7 @@ Nothing on lane D's side. The Buy link waits on lane A's wiring.
 
 ## Notes for everyone
 
-- The demo video script is `docs/DEMO_SCRIPT.md`. Approval ticks are due by 5:00 AM.
+- The demo video script is `docs/DEMO_SCRIPT.md`. Approvals go in your own board file by 5:00 AM.
 - Only one machine may run the submission seeds at a time. Two machines on one seed fight over the mailbox and messages go missing.
 - Start the agents from the repo root every time. Each agent keeps its conversations in a file in the folder it starts from, so starting elsewhere forgets them.
 - Agentverse profiles publish only on Connect in the Inspector, not on restart.
