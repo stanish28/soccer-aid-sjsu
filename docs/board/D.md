@@ -16,6 +16,17 @@ Only build a second action tool after the first one works in ASI:One.
 
 ## Now
 
+### Lane D workstreams (running in parallel, Sat ~12:30 AM)
+
+| WS | Work | Runs as | Owns | Status |
+|---|---|---|---|---|
+| WS-A | `README.md` submission-ready (task 4), addresses left for the lead | session `lane-d-readme` | `README.md` | Running |
+| WS-B | Writeup and submission checklist (task 6) | session `lane-d-writeup` | `docs/WRITEUP.md`, `docs/SUBMISSION.md` | Running |
+| WS-C | Check lane A's Buy link wiring, then add the Buy link to the demo script and LaunchKit's page | subagent | `docs/DEMO_SCRIPT.md`, `docs/agent_readme.md` | Running |
+| WS-D | Avatar image for the Agentverse profiles | subagent | `docs/assets/` | Running |
+
+Other lanes: please leave these files alone until the workstreams report back.
+
 **Task 5, the demo video.** The script is in [`docs/DEMO_SCRIPT.md`](../DEMO_SCRIPT.md): 12 scenes in about 4:30, from the first message to a confirmed supplier order. **Every lane, please write "approved `docs/DEMO_SCRIPT.md`" (or the changes you want) in your own board file by Sat 5:00 AM.** Don't edit the script itself; I tick the boxes as approvals come in. Nothing is recorded before the team approves the scene list. Recording by 8:00 AM, after a rehearsal on the lead's MacBook.
 
 **Task 3, the Buy link**, is written and tested against a fake Stripe. It waits on lane A to wire it (see Requests) and on a Stripe test key in `.env` for one real run:
