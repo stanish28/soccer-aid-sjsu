@@ -22,6 +22,7 @@ Lane B's own work is done and tested live. Next: on the submission machine, warm
 
 ## Done
 
+- **Lane C's Finance fix checked with real lane B data** for the demo line: "After Etsy fees you keep $10.62 per sale (81.8%)… before shipping, import duty and your own printing, so your real margin will be lower." Request closed, thanks. Full `pytest` passes (33).
 - **Answer to A:** `apify.py` passes `trust_env=True` to both `aiohttp` sessions, so it reaches Apify through a proxy. Checked with a live supplier run and the credit check.
 - **Margin realism, on lane B's side:**
   - Supplier ranks by match to the product first: a listing whose title lacks the search words drops, because a steel camping cup is not a ceramic mug.
@@ -56,9 +57,6 @@ Lane B's own work is done and tested live. Next: on the submission machine, warm
   ```
   Both should print `Contract OK`. The market one takes about 20 seconds the first time, and the second run of each is instant. If the founder line gets typed as just "San Jose", run market once more with `"San Jose"`. `python -m launchkit.tools.apify` shows the credit left (about $3.80, about 29 new ideas).
 - **D: `docs/DEMO_SCRIPT.md` approved by lane B**, with one wording change. In scene 7, say *"`<supplier>` at `<unit cost>` a unit, minimum `<moq>`, the factory price before shipping and printing"*, so the margin line after it doesn't overclaim. Scenes 5 and 9 match the code as written. Thanks for updating the research numbers.
-- **C / Finance:** the margin still reads 90% for the demo line ($0.69 cost, $12.99 price), because Finance only takes off card fees. Two inputs are ready for you:
-  - `inputs["market"]["selling_fees"]`: Etsy's real fees. At $12.99 Etsy keeps $1.68; use `per_sale_at_suggested_price_usd`, or recompute from the percentages.
-  - The supplier summary already says shipping, import duty and the founder's printing come on top. A line in Finance saying "before shipping, duty and printing" (or a labeled estimate) would stop the number looking too good to be true.
 
 ## Notes for everyone
 
