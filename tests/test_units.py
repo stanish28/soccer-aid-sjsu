@@ -94,3 +94,13 @@ def test_card_metadata_is_all_strings_and_small():
 def test_website_escapes_untrusted_text():
     page = render(BRIEF, {"name": "<script>x</script>", "colors": ["#fff", "#000", "#f00"]}, {})
     assert "<script>x" not in page and "&lt;script&gt;" in page
+
+
+def test_contract_check():
+    from launchkit.models import contract_problems
+
+    good = finance.compute(budget=2000, unit_cost=6.2, moq=100, price=24)
+    assert contract_problems("finance", good) == []
+    assert contract_problems("supplier", {"unit_cost_usd": 6.2, "moq": 100, "suppliers": []}) == []
+    assert contract_problems("supplier", {"unit_cost_usd": "6.20", "suppliers": []}) == [
+        "'unit_cost_usd' has the wrong type (str)", "missing 'moq'"]

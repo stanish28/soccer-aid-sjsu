@@ -1,4 +1,4 @@
-"""Social agent: handle checks and the sign-up handoff cards. Owner: person 3."""
+"""Social agent: handle checks and the sign-up handoff cards. Owner: lane C."""
 
 from uagents import Context
 

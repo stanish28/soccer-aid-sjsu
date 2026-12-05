@@ -94,3 +94,26 @@ def order_total(unit_price_usd: float, quantity: int) -> float:
 
 def deposit_due(unit_price_usd: float, quantity: int, deposit_percent: float) -> float:
     return cents(order_total(unit_price_usd, quantity) * deposit_percent / 100)
+
+
+# --- What each specialist's `data` must contain, because another agent reads it ---
+
+CONTRACT: dict[str, dict[str, type | tuple[type, ...]]] = {
+    "market": {"suggested_price_usd": (int, float), "competitors": list, "trend": str},
+    "supplier": {"unit_cost_usd": (int, float), "moq": int, "suppliers": list},
+    "finance": {"price_usd": (int, float), "margin_per_unit_usd": (int, float)},
+    "brand": {"name": str, "tagline": str, "colors": list},
+    "website": {"url": str},
+    "social": {"handles": list, "bio": str, "posts": list},
+}
+
+
+def contract_problems(task: str, data: dict) -> list[str]:
+    """Empty when `data` has every key the rest of the team relies on, with the right type."""
+    problems = []
+    for key, kind in CONTRACT.get(task, {}).items():
+        if key not in data:
+            problems.append(f"missing '{key}'")
+        elif isinstance(data[key], bool) or not isinstance(data[key], kind):
+            problems.append(f"'{key}' has the wrong type ({type(data[key]).__name__})")
+    return problems

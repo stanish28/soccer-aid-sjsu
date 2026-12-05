@@ -1,4 +1,4 @@
-"""Website agent: writes a one-page site and deploys it. Owner: person 3."""
+"""Website agent: writes a one-page site and deploys it. Owner: lane C."""
 
 import html
 

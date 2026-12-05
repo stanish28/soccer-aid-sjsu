@@ -1,0 +1,35 @@
+# Lane A: Orchestrator and core
+
+**Owner:** stanish28 (team lead)
+
+## Tasks, in order
+
+1. Make eight submission seeds and get an ASI:One key and Stripe test keys. Share them privately with the team.
+2. Run all eight agents, connect each mailbox, and have one real chat with the orchestrator in ASI:One.
+3. Check in ASI:One: do the intake, review and approval cards render? Does the Stripe checkout show? Fix what doesn't.
+4. Create the team in the Fetch-a-thon Submission Agent and share the Team ID.
+5. Wire lane D's action tool into the chat once its executor exists.
+6. Answer contract requests from the other lanes fast. They are blocked until you do.
+
+## Now
+
+Merging the team instructions and assigning lanes.
+
+## Done
+
+- Orchestrator flow, approval gate, both payment flows, supplier ordering, tests (all passing against fakes).
+- `python -m launchkit.try_agent` for testing one specialist alone.
+
+## Blocked
+
+Nothing.
+
+## Requests for other lanes
+
+- **B, C, D:** put your name in your board file and in the lane table in `AGENTS.md` (tell the lead, lane A edits that file).
+- **B:** `supplier` data must have `unit_cost_usd` and `moq`, or finance and the supplier order can't run.
+- **C:** tell me the first time a real Vercel deploy works or fails. That code is untested against the real API.
+
+## Notes for everyone
+
+Not verified against real services yet: ASI:One LLM calls, Stripe checkout, Vercel deploy, card rendering.

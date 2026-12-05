@@ -1,4 +1,4 @@
-"""Brand agent: name, tagline and colors. Owner: person 3 (domain checks still to add)."""
+"""Brand agent: name, tagline and colors. Owner: lane C (domain checks still to add)."""
 
 import re
 

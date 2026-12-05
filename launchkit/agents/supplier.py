@@ -1,4 +1,4 @@
-"""Supplier agent: who can make or wholesale this, at what price and minimum order? Owner: person 2."""
+"""Supplier agent: who can make or wholesale this, at what price and minimum order? Owner: lane B."""
 
 from uagents import Context
 

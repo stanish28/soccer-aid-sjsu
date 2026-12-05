@@ -1,4 +1,4 @@
-"""Market agent: who already sells this nearby, and is demand rising? Owner: person 2."""
+"""Market agent: who already sells this nearby, and is demand rising? Owner: lane B."""
 
 from uagents import Context
 

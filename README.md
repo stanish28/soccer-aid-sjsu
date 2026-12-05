@@ -2,7 +2,7 @@
 
 Our entry for SJSU Fetch-a-thon 2026 (Fetch.ai Personal Agent Hackathon, Dec 4 to 5).
 
-LaunchKit is a team of agents that takes one person from "I want to start selling tote bags" to a researched, priced, branded side hustle with a live website, all inside one ASI:One chat. You talk to one agent. It hands the work to specialists, shows you each result, and asks before it does anything that costs money.
+LaunchKit is a team of agents that takes one person from "I want to start selling tote bags" to a researched, priced, branded side hustle with a live website, on a budget under $2,000, all inside one ASI:One chat. You talk to one agent. It hands the work to specialists, shows you each result, and asks before it does anything that costs money.
 
 ![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
 ![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
@@ -53,7 +53,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Fill in `.env`. Each agent needs its seed. The seed decides the agent's address, and the orchestrator finds the other agents by deriving their addresses from the seeds in its own `.env`, so everyone running agents for the same demo must use the same seeds. Share them privately. Never commit `.env`.
+Fill in `.env`. Each agent needs its seed. The seed decides the agent's address, and the orchestrator finds the other agents by deriving their addresses from the seeds in its own `.env`, so all eight agents in one running copy need seeds from the same `.env`. While developing, use your own seeds. The submission seeds run on one machine only, because two machines with the same seed fight over one mailbox. Never commit `.env`.
 
 Start everything:
 
@@ -71,6 +71,8 @@ Each agent prints an Agent Inspector link when it starts. Open it, click Connect
 
 Then open ASI:One, find `launchkit-orchestrator`, and say what you want to start.
 
+Working with a coding agent? `AGENTS.md` has the lanes, the rules and how the team's agents coordinate. `docs/PLAYBOOK.md` has the tools and the submission checklist.
+
 ## Test it without any keys
 
 ```bash
@@ -81,6 +83,12 @@ python -m pytest
 
 ```bash
 python -m tests.sim paid
+```
+
+To run one specialist alone with your real keys:
+
+```bash
+python -m launchkit.try_agent finance "tote bags" "San Jose, CA" 2000 --inputs '{"supplier": {"unit_cost_usd": 6.2, "moq": 100}}'
 ```
 
 ## Safety rules the code enforces
