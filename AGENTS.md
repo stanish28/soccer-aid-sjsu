@@ -89,6 +89,7 @@ python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
 
 Newest first. One line each, with the date.
 
+- 2026-12-05: The organisers said in person that teams may use tools they built before the hackathon, so the launch video and site scripts from another repo are allowed. The scope call (only after the core kit works end to end) is still lane A's.
 - 2026-12-04: Pitch locked: one person, a side hustle, under $2,000. Demo uses handmade tote bags in San Jose with $2,000.
 - 2026-12-04: The submission deadline is 10:00 AM PST Saturday (event schedule). An earlier version of this file said 5:00 PM, which is when the venue closes.
 - 2026-12-04: Launch videos and the site/video scripts from another repo are out of scope until the core kit works end to end. The rules say projects must be built during the hackathon, so check with the organisers before copying older code in.
