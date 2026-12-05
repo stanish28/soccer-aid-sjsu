@@ -38,6 +38,10 @@ WIDTH, HEIGHT, FPS = 1920, 1080, 30
 MIN_LEN, MAX_LEN = 180.0, 300.0  # the event's limit: 3 to 5 minutes
 DEV_NOTE = ("Recorded on a development copy of LaunchKit (same code as the submitted @launchkit agents, "
             "which were offline at recording time).")
+# Shown on two lines with a manual break, over one box drawn behind both lines, so the box is even.
+DEV_NOTE_LINES = ("Recorded on a development copy of LaunchKit",
+                  "(same code as the submitted @launchkit agents, which were offline at recording time).")
+NOTE_BOX = (160, 880, 1600, 130)  # x, y, width, height of the box at 1920x1080
 DEV_NOTE_SECONDS = 6.0
 PAYMENT_SCENE = 6
 PAYMENT_NOTE = "Stripe test mode, no real money"
@@ -69,10 +73,20 @@ class Plan:
     warnings: list[str] = field(default_factory=list)
 
 
-def load_cuts(path: Path, raw_length: float | None = None) -> list[Segment]:
+def load_cuts(path: Path, raw_length: float | None = None, fit: bool = False) -> list[Segment]:
     items = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(items, list) or not items:
         raise SystemExit(f"{path}: expected a non-empty list of {{start, end, scene}}")
+    if fit and raw_length:
+        # Testing only: scale every time so the whole cuts file fits the raw take.
+        try:
+            last = max(float(item["end"]) for item in items)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise SystemExit(f"{path}: every entry needs a numeric end ({exc})")
+        if last > raw_length:
+            k = raw_length / last
+            items = [{**item, "start": float(item["start"]) * k, "end": float(item["end"]) * k} for item in items]
+            print(f"--fit-to-raw: scaled every cut time by {k:.3f} so the cuts end at {fmt(raw_length)}.")
     segments, last_end = [], 0.0
     for i, item in enumerate(items, 1):
         try:
@@ -85,7 +99,9 @@ def load_cuts(path: Path, raw_length: float | None = None) -> list[Segment]:
         if seg.start < last_end:
             raise SystemExit(f"{path}, entry {i}: starts at {seg.start}, before the previous entry ends ({last_end})")
         if raw_length is not None and seg.end > raw_length + 0.05:
-            raise SystemExit(f"{path}, entry {i}: ends at {seg.end}s but the raw take is only {raw_length:.1f}s long")
+            raise SystemExit(f"{path}, entry {i}: ends at {seg.end}s but the raw take is only {raw_length:.1f}s long "
+                             "(the cuts file needs a raw take at least as long as its last end; for a test with "
+                             "a shorter take, add --fit-to-raw)")
         if not 1 <= seg.scene <= 99:
             raise SystemExit(f"{path}, entry {i}: scene must be 1 to 99")
         segments.append(seg)
@@ -185,7 +201,9 @@ def write_ass(p: Plan, path: Path) -> None:
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, "
         "Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Note,Arial,40,&H00FFFFFF,&H00FFFFFF,{box},{box},0,0,0,0,100,100,0,0,3,14,0,2,220,220,70,1",
+        # Note: plain text (BorderStyle 1, no outline); its box is drawn separately with the NoteBox style.
+        "Style: Note,Arial,38,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1",
+        f"Style: NoteBox,Arial,20,{box},{box},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
         f"Style: Caption,Arial,40,&H00FFFFFF,&H00FFFFFF,{box},{box},0,0,0,0,100,100,0,0,3,14,0,2,220,220,70,1",
         f"Style: Skip,Arial,34,&H00FFFFFF,&H00FFFFFF,{box},{box},0,1,0,0,100,100,0,0,3,12,0,9,60,60,50,1",
         f"Style: Payment,Arial,36,&H00FFFFFF,&H00FFFFFF,{box},{box},1,0,0,0,100,100,0,0,3,12,0,8,60,60,50,1",
@@ -194,7 +212,16 @@ def write_ass(p: Plan, path: Path) -> None:
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     for a, b, text, style in p.captions:
-        lines.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},{style},,0,0,0,,{ass_text(text)}")
+        start, end = ass_time(a), ass_time(b)
+        if style == "Note":
+            # One rectangle (an ASS vector drawing) behind both lines, then the text on top, centred in it.
+            x, y, w, h = NOTE_BOX
+            lines.append(f"Dialogue: 0,{start},{end},NoteBox,,0,0,0,,"
+                         f"{{\\an7\\pos({x},{y})\\p1}}m 0 0 l {w} 0 {w} {h} 0 {h}{{\\p0}}")
+            body = r"\N".join(ass_text(line) for line in DEV_NOTE_LINES) if text == DEV_NOTE else ass_text(text)
+            lines.append(f"Dialogue: 1,{start},{end},Note,,0,0,0,,{{\\an5\\pos({x + w // 2},{y + h // 2})}}{body}")
+            continue
+        lines.append(f"Dialogue: 0,{start},{end},{style},,0,0,0,,{ass_text(text)}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -253,6 +280,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--crf", type=int, default=20, help="x264 quality, lower is better (default 20)")
     ap.add_argument("--ffmpeg", help="path to ffmpeg (default: FFMPEG env var, then PATH)")
     ap.add_argument("--ffprobe", help="path to ffprobe (default: FFPROBE env var, then PATH)")
+    ap.add_argument("--fit-to-raw", action="store_true",
+                    help="testing only: scale the cuts file's times to fit a shorter raw take "
+                         "(e.g. try cuts.example.json, which needs 6:03, on a 2-minute clip)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and the ffmpeg command, render nothing")
     args = ap.parse_args(argv)
 
@@ -261,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
     if not raw.is_file():
         raise SystemExit(f"Raw take not found: {raw}")
     raw_len = media_length(ffprobe, raw)
-    segments = load_cuts(args.cuts, raw_len)
+    segments = load_cuts(args.cuts, raw_len, args.fit_to_raw)
     clips = find_clips(args.voiceover.resolve() if args.voiceover else None)
     p = plan(segments, clips, lambda f: media_length(ffprobe, f), args.min_skip, not args.no_dev_note)
 
