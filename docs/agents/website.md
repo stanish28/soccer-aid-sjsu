@@ -12,7 +12,9 @@ A specialist agent inside LaunchKit. Using the brand agent's name, tagline and c
 - Asks the ASI:One model for a headline, a subheading, three features and a short about section. The prompt allows only the facts it's given: no invented materials, staff, workshop, shipping terms, awards, reviews, customer counts or prices.
 - Builds a phone-first page: a header with the brand's initials, the headline, a pattern panel in the brand's colors, three feature cards and an About section. It stacks on a phone and goes two columns on wider screens.
 - Escapes every piece of text. It only uses the brand's colors if they're valid and readable (at least 4.5:1 contrast), otherwise a safe default palette.
-- Shows a **Shop** button when it's given a Buy link (an `https://` `buy_url`). Without one, the page says it's launching soon in the founder's city.
+- Adds a shop card after the headline: a drawing of the product type in the brand's colors, the product, and one sentence about it. Given a Buy link (an `https://` `buy_url`) it shows a **Shop** button, and on the card the approved price with **Buy now**. Without one the card says "Price coming soon", never a guessed price.
+- For printed, embroidered or engraved products it adds a short **How it works** strip.
+- Eases sections into place as you scroll, and switches that off for visitors who ask for reduced motion.
 - Deploys the page to Vercel and returns its public link.
 
 ## Input and output
@@ -25,7 +27,7 @@ It receives a `TaskRequest` with the brief and the brand agent's result:
  "inputs": {"brand": {"name": "…", "tagline": "…", "colors": ["#FAF7F2", "#1F2933", "#C2410C"]}}}
 ```
 
-An optional `"buy_url"` in `inputs` adds the Shop button.
+An optional `"buy_url"` in `inputs` adds the Shop button. Optional `"buy_price_usd"` and `"buy_name"` put the approved price and product name on the shop card.
 
 It replies with a `TaskResult`. Its `data` holds `url`, the public link, and `html`, the page itself.
 

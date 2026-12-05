@@ -30,8 +30,8 @@ You talk to one agent, LaunchKit. It hands the work to six specialist agents, po
 
 1. **Intake.** You say what you want to sell, your city, your budget and where you'll sell. LaunchKit fills in an intake card and asks you to confirm it.
 2. **Free market preview.** Local shops already selling the product (Google Maps), the typical online price (Etsy) and what Etsy keeps in fees per sale, and whether it's selling right now.
-3. **The $49 Launch Kit.** You pay through the Agent Payment Protocol with a Stripe test checkout. Without Stripe keys this step is skipped and the kit runs for free.
-4. **Specialists run.** Supplier finds real wholesale listings (Alibaba) with unit cost and minimum order. Finance waits for market and supplier, then works out price, margin after card fees, first order cost and break-even. Brand suggests names, a tagline and colors, and checks up to four .com names for the pick against the .com registry (RDAP). Website waits for brand, writes a one-page site and puts it on Vercel. Social waits for brand too, and writes a bio, three launch posts and handle ideas with a sign-up link per platform; you create the accounts yourself. If one specialist fails or times out, the rest still deliver, and the kit says which part is missing.
+3. **The $49 Launch Kit.** Under the preview is a card: **Unlock for $49** or **Not now**. Only when you unlock does LaunchKit send a payment request through the Agent Payment Protocol with a Stripe test checkout. Without Stripe keys this step is skipped and the kit runs for free.
+4. **Specialists run.** Supplier finds real wholesale listings (Alibaba) with unit cost and minimum order. Finance waits for market and supplier, then works out price, margin after selling fees (Etsy's when you sell online, card fees when you sell in person), first order cost and break-even. Brand suggests names, a tagline and colors, and checks up to four .com names for the pick against the .com registry (RDAP). Website waits for brand, writes a one-page site with a shop card for the product and puts it on Vercel. Social waits for brand too, and writes a bio, three launch posts and handle ideas with a sign-up link per platform; you create the accounts yourself. If one specialist fails or times out, the rest still deliver, and the kit says which part is missing.
 5. **Buy link.** On request, LaunchKit creates a Stripe test Payment Link for the product at the finance price, behind an approval card, and adds a Shop button to the site.
 6. **First stock order.** On request, LaunchKit asks a supplier's agent for a quote, counters once, and shows an approval card with the supplier, unit price, order total, deposit due now and delivery time, marked test funds only. Only after you approve does it send the purchase order and pay the deposit, agent to agent, through the Payment Protocol. The supplier in this step is the Demo Supplier, which is simulated.
 7. **Action log.** Ask "what have you done so far?" at any time.
@@ -40,16 +40,16 @@ You talk to one agent, LaunchKit. It hands the work to six specialist agents, po
 
 | Agent | Name | Handle | Job | Address | Profile |
 | --- | --- | --- | --- | --- | --- |
-| `orchestrator` | `LaunchKit` | `@launchkit` | The only agent you chat with: intake, approvals, payments, the kit | `agent1...` | _to be added_ |
-| `market` | `launchkit-market` | `@launchkit-market` | Local competitors, typical price, demand | `agent1...` | _to be added_ |
-| `supplier` | `launchkit-supplier` | `@launchkit-supplier` | Real suppliers, unit cost, minimum order | `agent1...` | _to be added_ |
-| `finance` | `launchkit-finance` | `@launchkit-finance` | Price, margin after card fees, first order cost, break-even | `agent1...` | _to be added_ |
-| `brand` | `launchkit-brand` | `@launchkit-brand` | Name ideas, tagline, colors, free .com names | `agent1...` | _to be added_ |
-| `website` | `launchkit-website` | `@launchkit-website` | Writes a one-page site and puts it online | `agent1...` | _to be added_ |
-| `social` | `launchkit-social` | `@launchkit-social` | Bio, three launch posts, handle ideas and sign-up links for Instagram, TikTok and X | `agent1...` | _to be added_ |
-| `demo_supplier` | `launchkit-demo-supplier` | `@lk-demo-supplier` | Demo Supplier (simulated): quotes, negotiates and takes a test deposit | `agent1...` | _to be added_ |
+| `orchestrator` | `LaunchKit` | `@launchkit` | The only agent you chat with: intake, approvals, payments, the kit | `agent1qw3y2yk8ukq8ejz5wn6mtxegz3zz7vd8pepgrrzg2xm2eqpze7ls2e0zenu` | [profile](https://agentverse.ai/agents/details/agent1qw3y2yk8ukq8ejz5wn6mtxegz3zz7vd8pepgrrzg2xm2eqpze7ls2e0zenu/profile) |
+| `market` | `launchkit-market` | `@launchkit-market` | Local competitors, typical price, demand | `agent1qtrdnskpycfy2zy4tpjfeh2r6twmutdpeqs36ghz6w57cymcmhs4s4ac86s` | [profile](https://agentverse.ai/agents/details/agent1qtrdnskpycfy2zy4tpjfeh2r6twmutdpeqs36ghz6w57cymcmhs4s4ac86s/profile) |
+| `supplier` | `launchkit-supplier` | `@launchkit-supplier` | Real suppliers, unit cost, minimum order | `agent1q2cprxqkatvtrmgjnsmq4d5739l3urc8en8rhn6wf2u88azh5pcaj4zhwws` | [profile](https://agentverse.ai/agents/details/agent1q2cprxqkatvtrmgjnsmq4d5739l3urc8en8rhn6wf2u88azh5pcaj4zhwws/profile) |
+| `finance` | `launchkit-finance` | `@launchkit-finance` | Price, margin after selling fees, first order cost, break-even | `agent1qtm044khed5na2ky0qdt0yqmed2xycaqlnvp7p0yxrtyl9kev3a0vn75ljg` | [profile](https://agentverse.ai/agents/details/agent1qtm044khed5na2ky0qdt0yqmed2xycaqlnvp7p0yxrtyl9kev3a0vn75ljg/profile) |
+| `brand` | `launchkit-brand` | `@launchkit-brand` | Name ideas, tagline, colors, free .com names | `agent1qvusg7w44dvkztqlp4un0mll68j8y55pz7jr5xrj3afz7xumq6fz5dj0rdl` | [profile](https://agentverse.ai/agents/details/agent1qvusg7w44dvkztqlp4un0mll68j8y55pz7jr5xrj3afz7xumq6fz5dj0rdl/profile) |
+| `website` | `launchkit-website` | `@launchkit-website` | Writes a one-page site and puts it online | `agent1q2ynku90etc4j900l9jp7n5fa43zrxwshmn492cknuv9p0w2e7tkgq85wt2` | [profile](https://agentverse.ai/agents/details/agent1q2ynku90etc4j900l9jp7n5fa43zrxwshmn492cknuv9p0w2e7tkgq85wt2/profile) |
+| `social` | `launchkit-social` | `@launchkit-social` | Bio, three launch posts, handle ideas and sign-up links for Instagram, TikTok and X | `agent1q0j4nfv5ffvy4376dh6ecs2h8jtamjre2vnc38vw3tc0rn52jsjkkwdjkfy` | [profile](https://agentverse.ai/agents/details/agent1q0j4nfv5ffvy4376dh6ecs2h8jtamjre2vnc38vw3tc0rn52jsjkkwdjkfy/profile) |
+| `demo_supplier` | `launchkit-demo-supplier` | `@lk-demo-supplier` | Demo Supplier (simulated): quotes, negotiates and takes a test deposit | `agent1qdjjaege2eda533y3qgcug2hrnkl3rcn7selmjf4u503hytjz47mc6prwfx` | [profile](https://agentverse.ai/agents/details/agent1qdjjaege2eda533y3qgcug2hrnkl3rcn7selmjf4u503hytjz47mc6prwfx/profile) |
 
-The lead fills in the addresses from the machine that runs the submission seeds. An address comes from its agent's seed, so it can only be printed where the eight seeds are in `.env`:
+These are the submission agents, running on the lead's MacBook. An address comes from its agent's seed, so it can only be printed where the eight seeds are in `.env`:
 
 ```bash
 python -m launchkit.run_all --addresses
@@ -185,11 +185,10 @@ Test mode and simulated parts:
 
 Tested against the real services: market and supplier research with live Apify data; brand names, website copy and social posts with the ASI:One model; the website deploy to Vercel; creating the $49 kit checkout and the Buy link with Stripe's test API.
 
-Not verified yet: a completed $49 payment inside ASI:One, and how the cards render in ASI:One. The tests cover both payment flows and the Buy link against a fake Stripe.
+Run in real ASI:One on the submission agents on Dec 4: the intake and review cards, the Stripe checkout inside the chat with a completed $49 test payment, all six specialists with real data, the Launch Kit card, the supplier order with its approval card, the Buy link with the Shop button, and the action log. The tests also cover both payment flows and the Buy link against a fake Stripe.
 
 Next:
 
-- Complete a $49 test payment inside ASI:One and check every card renders there.
 - Real supplier agents in place of the simulated one.
 - Domain checks beyond .com, trademark checks for brand names, and handle availability for the social kit.
 
@@ -207,8 +206,8 @@ Next:
 
 The organisers said teams may use tools built before the hackathon, as long as they say which parts are reused.
 
-- All the code on `main` (the agents, the tools, the tests and the docs) was written during the hackathon.
-- The launch-video and site-check tooling on the `claude/media-tools` branch (`media/`) is adapted from a personal launch-video toolkit built before the hackathon. It isn't merged into `main` and the agents don't use it.
+- The agents, the tools they call, the tests and the docs were written during the hackathon.
+- `media/` (launch-video and site-check tooling) is adapted from a personal launch-video toolkit built before the hackathon. It was merged into `main` on Dec 4 after the organisers said earlier tools are allowed. The agents don't use it.
 
 ## Layout
 

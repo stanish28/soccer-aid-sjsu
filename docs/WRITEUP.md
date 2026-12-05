@@ -23,12 +23,12 @@ Do that first week of groundwork for one person, from real data, in one conversa
 
 1. **Intake.** You type your idea. LaunchKit reads it with the ASI:One model and fills an intake card: product, city and state, budget, and where you'll sell. You confirm it or edit it.
 2. **Free market preview.** The market agent looks up shops selling your product nearby on Google Maps and current listings on Etsy (both through Apify). It returns local competitors with Maps links, a suggested price just under the typical Etsy price with what Etsy keeps in fees per sale, and a one-line trend based on recent Etsy demand.
-3. **The $49 Launch Kit.** LaunchKit sends a payment request over the Agent Payment Protocol carrying a Stripe test-mode checkout, for ASI:One to show in the chat. LaunchKit asks Stripe to confirm the payment, the amount and that it belongs to this founder's job before starting.
+3. **The $49 Launch Kit.** Under the preview is a card: **Unlock for $49** or **Not now**. Only when you unlock does LaunchKit send a payment request over the Agent Payment Protocol carrying a Stripe test-mode checkout, for ASI:One to show in the chat. LaunchKit asks Stripe to confirm the payment, the amount and that it belongs to this founder's job before starting.
 4. **Specialists run in parallel.** Each one reports back as soon as it finishes:
    - **Suppliers.** Wholesale listings from Alibaba (through Apify), each with a link. It recommends one whose first order fits the budget, ranked by how well the listing matches the product, then real stock over giveaway stock, then track record (rating weighted by review count, years, verified status), and returns its unit cost and minimum order. It says the price is the factory price, with shipping, duty and the founder's own printing on top.
-   - **Finance.** It waits for market and supplier results. Then it works out selling price, card fees (Stripe's 2.9% + $0.30), profit per sale, first order cost, whether it fits the budget, and break-even units. It says plainly that the unit cost is Alibaba's list price before shipping and import duty.
+   - **Finance.** It waits for market and supplier results. Then it works out selling price, what selling costs per sale (Etsy's fees from the market agent when you sell online, card fees of 2.9% + $0.30 when you sell in person), profit per sale, first order cost, whether it fits the budget, and break-even units. It says plainly that the unit cost is Alibaba's list price before shipping, import duty and your own printing.
    - **Brand.** Three names with taglines and a colour palette, from the ASI:One model. It also checks up to four `.com` names for the top pick against the `.com` registry (Verisign RDAP) and names the unregistered ones.
-   - **Website.** It writes copy for a one-page, phone-first site from the brand and deploys it to Vercel, so you get a public link that opens without a login.
+   - **Website.** It writes copy for a one-page, phone-first site from the brand, with a shop card for the product (it shows the price and a Buy now button once a Buy link exists, and "Price coming soon" before that), and deploys it to Vercel, so you get a public link that opens without a login.
    - **Social kit.** A short profile bio and three launch posts from the ASI:One model, plus handle ideas and the sign-up link for Instagram, TikTok and X. It never signs up for you and never claims a handle is free: it doesn't check, so you try the handle on the sign-up page.
 5. **Launch Kit card.** One card with every section, plus buttons: open your website, get a supplier quote, create a Buy link, and see the action log.
 6. **First stock order, agent to agent.** LaunchKit asks the simulated Demo Supplier's agent for a quote, counters once at 5% below, and gets a final price. It then shows an approval card with the supplier, unit price and savings, order total, deposit due now (30%), delivery time, and "Test funds only". Only after you approve does it send the purchase order. When the supplier asks for the deposit over the Payment Protocol, LaunchKit pays only if the amount matches what you approved, to the cent, and only once. Then it verifies the supplier's order confirmation.
@@ -71,7 +71,7 @@ Next, not built: a share of supplier orders placed through LaunchKit, and payout
 
 - **Real data:** market research (Google Maps and Etsy) and supplier research (Alibaba), both through Apify, tested live by lane B. Results are cached for 72 hours, so a repeat search is instant.
 - **Real services:** brand names, website copy and the social kit come from the ASI:One API. The website deploys to Vercel at a public URL. All tested live by lane C.
-- **Test mode:** the $49 Stripe checkout and the Buy link use Stripe test mode, and no real money moves. Buy link payments go to LaunchKit's own Stripe test account, not the founder's. Both were checked against the real Stripe API in test mode: the kit checkout is created, and the Buy link is created, verified at the approved price and switched off. At the time of writing, a completed kit payment inside ASI:One and card rendering in ASI:One had not been checked yet. The demo video shows what works on the day.
+- **Test mode:** the $49 Stripe checkout and the Buy link use Stripe test mode, and no real money moves. Buy link payments go to LaunchKit's own Stripe test account, not the founder's. Both were checked against the real Stripe API in test mode: the kit checkout is created, and the Buy link is created, verified at the approved price and switched off. On Dec 4 the whole flow ran in real ASI:One on the submission agents: the cards, the Stripe checkout inside the chat with a completed $49 test payment, the supplier order and the Buy link.
 - **Simulated:** the **Demo Supplier** is a simulated factory agent, labelled "simulated" in its quotes, its Agentverse profile and its code. Its prices are made up, about 10% over the researched unit cost. It exists to show the flow a real supplier's agent would run: quote, one round of negotiation, purchase order, deposit. The stock order goes to it, not to the Alibaba suppliers, which are shown as research with links. The deposit is test funds with a test transaction id.
 - **Next:**
   - Domain checks for endings other than `.com`, and trademark checks for the brand name.
@@ -85,7 +85,7 @@ Next, not built: a share of supplier orders placed through LaunchKit, and payout
 |---|---|
 | stanish28 (lead) | Orchestrator, payments, approvals, tests |
 | singhprabal1 | Market and supplier research |
-| Aditya03Soni | Brand, website, social |
+| Aditya03Soni | Brand, website, social, finance |
 | Dhruv-cs50 | Buy link, hosting, Agentverse profiles, docs, demo video |
 
 ## Links
@@ -93,8 +93,16 @@ Next, not built: a share of supplier orders placed through LaunchKit, and payout
 - Code: https://github.com/stanish28/soccer-aid-sjsu
 - Demo video: _(link added before submission)_
 - ASI:One shared chat: _(link added before submission)_
-- Agentverse profiles: _(eight links added before submission)_
+- Agentverse profiles:
+  - LaunchKit (`@launchkit`): https://agentverse.ai/agents/details/agent1qw3y2yk8ukq8ejz5wn6mtxegz3zz7vd8pepgrrzg2xm2eqpze7ls2e0zenu/profile
+  - Market: https://agentverse.ai/agents/details/agent1qtrdnskpycfy2zy4tpjfeh2r6twmutdpeqs36ghz6w57cymcmhs4s4ac86s/profile
+  - Supplier: https://agentverse.ai/agents/details/agent1q2cprxqkatvtrmgjnsmq4d5739l3urc8en8rhn6wf2u88azh5pcaj4zhwws/profile
+  - Finance: https://agentverse.ai/agents/details/agent1qtm044khed5na2ky0qdt0yqmed2xycaqlnvp7p0yxrtyl9kev3a0vn75ljg/profile
+  - Brand: https://agentverse.ai/agents/details/agent1qvusg7w44dvkztqlp4un0mll68j8y55pz7jr5xrj3afz7xumq6fz5dj0rdl/profile
+  - Website: https://agentverse.ai/agents/details/agent1q2ynku90etc4j900l9jp7n5fa43zrxwshmn492cknuv9p0w2e7tkgq85wt2/profile
+  - Social: https://agentverse.ai/agents/details/agent1q0j4nfv5ffvy4376dh6ecs2h8jtamjre2vnc38vw3tc0rn52jsjkkwdjkfy/profile
+  - Demo Supplier (simulated): https://agentverse.ai/agents/details/agent1qdjjaege2eda533y3qgcug2hrnkl3rcn7selmjf4u503hytjz47mc6prwfx/profile
 
 ## Reused code
 
-The organisers allow tools built before the hackathon, as long as teams say which parts are reused. All the code on `main` (the agents, the tools, the tests and the docs) was written during the hackathon. The first commit was on Dec 4 at 2:44 PM PST. The launch-video and site-check tooling on the `claude/media-tools` branch (`media/`) is adapted from a personal launch-video toolkit built before the hackathon. It isn't merged into `main` and the agents don't use it. LaunchKit uses open-source libraries (uAgents, the Stripe and OpenAI Python SDKs, aiohttp), listed in `requirements.txt`. It also uses third-party services: Apify scrapers, Stripe, Vercel and the ASI:One API.
+The organisers allow tools built before the hackathon, as long as teams say which parts are reused. The agents, the tools they call, the tests and the docs were written during the hackathon. The first commit was on Dec 4 at 2:44 PM PST. `media/` (launch-video and site-check tooling) is adapted from a personal launch-video toolkit built before the hackathon. It was merged into `main` on Dec 4 after the organisers said earlier tools are allowed. The agents don't use it. LaunchKit uses open-source libraries (uAgents, the Stripe and OpenAI Python SDKs, aiohttp), listed in `requirements.txt`. It also uses third-party services: Apify scrapers, Stripe, Vercel and the ASI:One API.

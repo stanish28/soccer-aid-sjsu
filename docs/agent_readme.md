@@ -11,7 +11,7 @@ You talk to this one agent. Behind it, a team of specialist Fetch.ai agents does
 
 - **Free market preview.** Shops already selling your product near you (Google Maps), what it typically sells for online (Etsy) and what Etsy keeps in fees, and whether it's selling right now.
 - **Real suppliers.** Wholesale listings from Alibaba with unit cost, minimum order and a link to each listing.
-- **The numbers.** Selling price, profit per sale after card fees, the cost of your first order, how many sales to break even, and whether it fits your budget.
+- **The numbers.** Selling price, profit per sale after selling fees (Etsy's when you sell online), the cost of your first order, how many sales to break even, and whether it fits your budget.
 - **Your brand.** Three name ideas with taglines, a color palette, and which `.com` names for it are unregistered right now.
 - **Your website.** A one-page site for the new brand, put online with a link you can share.
 - **Social starter kit.** A bio, three launch posts, and handles to try with the sign-up link for Instagram, TikTok and X. You create the accounts yourself.
@@ -77,7 +77,7 @@ Things you can say at any time:
 - **Test mode only.** The $49 Launch Kit and the supplier deposit use Stripe test mode and test funds.
 - **The supplier in the ordering step is simulated.** It is a demo agent, labeled "Demo Supplier (simulated)", that shows how LaunchKit would buy from a real supplier's agent.
 - **Supplier prices are factory prices.** They are Alibaba list prices at the minimum order, before shipping, import duty and your own printing or finishing.
-- **US dollars.** Card fees assume Stripe's standard US online rate of 2.9% plus 30 cents.
+- **US dollars.** Selling fees are Etsy's when you sell online. In person, card fees assume Stripe's standard US online rate of 2.9% plus 30 cents.
 - **Some parts can be missing.** If a specialist fails or takes longer than about two minutes, your kit arrives without that part and says so. It never fills a gap with made-up results.
 - **Brand names are not checked for trademarks.** The `.com` check only says whether a domain is registered right now; it doesn't buy it. Handles aren't checked either.
 - **It doesn't file anything.** No business registration, tax forms or permits, and no accounts opened in your name.
