@@ -46,20 +46,59 @@ async def _http_ok(url: str, token: str) -> str | None:
         return f"couldn't reach it ({type(exc).__name__})"
 
 
+_ASI_PROBE = {"model": config.ASI1_MODEL, "messages": [{"role": "user", "content": "Reply with the word ok."}],
+              "max_tokens": 2600}
+
+
+def _asi_second_opinion() -> str:
+    """The same request through Python's own HTTP client, to tell a bad key from a bad client library."""
+    import json
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request(
+        config.ASI1_BASE_URL.rstrip("/") + "/chat/completions", data=json.dumps(_ASI_PROBE).encode(),
+        headers={"Authorization": f"Bearer {config.ASI1_API_KEY}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:
+            return f"answered {response.status}, so the key is fine and the openai library is the problem"
+    except urllib.error.HTTPError as exc:
+        body = " ".join(exc.read(300).decode("utf-8", "replace").split())[:200]
+        return f"answered {exc.code} (server: {exc.headers.get('server', 'not named')}) {body}"
+    except Exception as exc:
+        return f"failed too ({type(exc).__name__}: {exc})"
+
+
+def _asi_details(exc: Exception) -> str:
+    """Facts for debugging a refused call. Describes the key's shape, never its value."""
+    import re
+    from importlib.metadata import version
+
+    key = config.ASI1_API_KEY
+    odd = len(re.findall(r"[^A-Za-z0-9_\-.]", key))
+    response = getattr(exc, "response", None)
+    proxies = [name for name in os.environ if name.lower() in {"http_proxy", "https_proxy", "all_proxy"}]
+    lines = [
+        f"key: {len(key)} characters, {'starts with sk_' if key.startswith('sk_') else 'does NOT start with sk_'}, "
+        f"{odd} that aren't letters, digits, _ . or -",
+        f"answered by: {response.headers.get('server', 'not named')} over {response.http_version}" if response is not None else "",
+        f"second try with Python's own HTTP client: {_asi_second_opinion()}",
+        f"libraries: openai {version('openai')}, python {sys.version.split()[0]}"
+        + (f", proxy settings in the environment: {', '.join(proxies)}" if proxies else ""),
+    ]
+    return "".join(f"\n      {line}" for line in lines if line)
+
+
 def _live_asi() -> str | None:
     from openai import OpenAI
 
     from launchkit import llm
 
     try:
-        OpenAI(base_url=config.ASI1_BASE_URL, api_key=config.ASI1_API_KEY, timeout=45).chat.completions.create(
-            model=config.ASI1_MODEL, messages=[{"role": "user", "content": "Reply with the word ok."}], max_tokens=2600)
+        OpenAI(base_url=config.ASI1_BASE_URL, api_key=config.ASI1_API_KEY, timeout=45).chat.completions.create(**_ASI_PROBE)
         return None
     except Exception as exc:
-        key = config.ASI1_API_KEY
-        shape = f"The saved key is {len(key)} characters" + ("" if key.startswith("sk_") else
-                                                              " and doesn't start with sk_ like ASI:One keys do")
-        return f"{llm.describe_error(exc)}. {shape}. Make a new key at asi1.ai/developer and copy the whole thing"
+        return llm.describe_error(exc) + _asi_details(exc)
 
 
 def _live_stripe() -> str | None:
