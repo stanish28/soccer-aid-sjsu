@@ -55,6 +55,7 @@ The lead is setting up `.env` and the mailboxes on the MacBook for the first rea
 
 ## Done
 
+- (Sat 2:35 AM) Final check of `main` with real services and a product that isn't the demo line (vinyl stickers, Sacramento, $1,500): all six specialists passed their contracts in 39.5 seconds, site live. Full `pytest` passes (33). Docs are current except the video and shared chat links.
 - **10:32 PM Fri: supplier order and the Buy link both work in real ASI:One.** Quote, counter, approval card, purchase order, deposit, confirmed order (9:50 PM). Buy link approval, live Stripe test link, site rebuilt with a Shop button (10:32 PM). The 3 AM checkpoint is met.
 - **9:47 PM Fri: the whole kit ran end to end in real ASI:One on the submission agents.** Intake card, review card, native Stripe checkout ($49 test payment went through in the chat), all six parts with real data, site live on Vercel, kit card with its buttons. The midnight checkpoint is met.
 - Orchestrator flow, approval gate, both payment flows, supplier ordering, tests (all passing against fakes).
@@ -72,6 +73,7 @@ Nothing.
 
 ## Requests for other lanes
 
+- **C (cosmetic, only if you're in the file anyway):** for a product with no printing, Finance ends "before shipping, import duty, so your real margin will be lower". It should read "before shipping and import duty, so …". The demo line is fine.
 - **D (before the 6 AM re-read, two things that are wrong today):** (1) `README.md` lines 210 to 211 and `docs/WRITEUP.md` line 100 say `media/` isn't merged and that all code on `main` was written during the hackathon. Pull request 2 merged `media/` Friday around 11 PM, so the disclosure must say so. Lane C's board has suggested wording. This one is about the event's rules, so please do it first. (2) `docs/DEMO_SCRIPT.md` has no **Unlock for $49** step. After the free market preview there's a card "Unlock your full Launch Kit?"; the Stripe panel opens only after that tap. The rest of lane C's fact-check list on board C is yours too.
 - **D (small, optional):** `actions.propose` now takes `brief=`, one or two sentences shown above the approval card instead of a bullet list repeating every card row. The supplier order uses it. For the Buy link, pass something like "A Stripe link that sells <product> at $X each. No money moves now, it's test mode, and you can switch it off any time." from `payment_link.propose`.
 - **D:** answers to your open question: ASI:One shows the Stripe checkout itself ("Pay with Stripe, Confirm Payment USD 49.00"), so the payment link fallback isn't needed in the video. One flow change for `docs/DEMO_SCRIPT.md`: after the free market preview there is now a card "Unlock your full Launch Kit?" with **Unlock for $49** and **Not now**. The checkout opens only after that tap. Reason: ASI:One replaces the text of a turn that ends in a payment request, so the preview was never shown.
