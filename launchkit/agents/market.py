@@ -4,7 +4,7 @@ Two Apify actors run in parallel, each time-boxed so the free preview lands in u
   - Google Maps (`compass/google-maps-extractor`): local shops for brief.product near brief.location.
   - Etsy search (`yumitori/etsy-search-scraper`): what the same product sells for online, and whether
     it's selling right now (sold today, in carts). That gives the price and the trend line.
-Both are cached for a day, so a demo rerun is instant. Nothing is invented: no Etsy prices means we raise.
+Both are cached for 72 hours, so a demo rerun is instant and free. A new product costs about $0.09. Nothing is invented: no Etsy prices means we raise.
 
 `data` keys other agents read:
   competitors: [{"name", "rating", "reviews", "address", "url"}]   local shops, Google's order
@@ -23,8 +23,9 @@ from launchkit.worker import make_worker
 
 MAPS = "compass/google-maps-extractor"
 ETSY = "yumitori/etsy-search-scraper"
-PLACES = 10          # local shops to look at
-LISTINGS = 16        # Etsy listings ($0.006 each)
+PLACES = 6           # local shops to look at ($0.005 each)
+LISTINGS = 10        # Etsy listings ($0.006 each); the median barely moved from 16 to 10 in live tests
+MAX_CHARGE_USD = {"maps": 0.05, "etsy": 0.08}  # Apify stops charging past these
 TIME_BOX = 24        # seconds per actor; both run at once
 _RECENT = ("today", "yesterday", "hour", "minute", "just now")
 
@@ -107,9 +108,10 @@ def trend_line(listings: list[dict]) -> str:
     return f"{lead}: {said}."
 
 
-async def _search(actor: str, run_input: dict, limit: int, ctx: Context):
+async def _search(actor: str, run_input: dict, limit: int, cap: float, ctx: Context):
     try:
-        return await apify.run_actor(actor, run_input, timeout_secs=TIME_BOX, max_items=limit, logger=ctx.logger)
+        return await apify.run_actor(actor, run_input, timeout_secs=TIME_BOX, max_items=limit,
+                                     max_charge_usd=cap, logger=ctx.logger)
     except apify.ApifyError as exc:
         return exc
 
@@ -117,8 +119,9 @@ async def _search(actor: str, run_input: dict, limit: int, ctx: Context):
 async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
     places, items = await asyncio.gather(
         _search(MAPS, {"searchStringsArray": [brief.product], "locationQuery": brief.location,
-                       "maxCrawledPlacesPerSearch": PLACES, "language": "en"}, PLACES, ctx),
-        _search(ETSY, {"searchTerms": [brief.product], "maxResultsPerTerm": LISTINGS}, LISTINGS, ctx),
+                       "maxCrawledPlacesPerSearch": PLACES, "language": "en"}, PLACES, MAX_CHARGE_USD["maps"], ctx),
+        _search(ETSY, {"searchTerms": [brief.product], "maxResultsPerTerm": LISTINGS}, LISTINGS,
+                MAX_CHARGE_USD["etsy"], ctx),
     )
     if isinstance(items, Exception):
         raise RuntimeError(f"couldn't get Etsy prices for {brief.product}: {items}")

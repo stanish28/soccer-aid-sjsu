@@ -1,7 +1,7 @@
 """Supplier agent: who can make or wholesale this, at what price and minimum order? Owner: lane B.
 
 Real Alibaba listings through the Apify actor `piotrv1001/alibaba-listings-scraper`
-($0.003 a listing, about 20 per search, cached for a day). Prices are Alibaba's list price
+($0.003 a listing, 12 per search so about $0.04, cached for 72 hours). Prices are Alibaba's list price
 at the minimum order, before shipping. Nothing is invented: no usable listing means we raise.
 
 `data` keys other agents read:
@@ -20,7 +20,8 @@ from launchkit.tools import apify
 from launchkit.worker import make_worker
 
 ACTOR = "piotrv1001/alibaba-listings-scraper"
-LISTINGS = 20         # one search page is 40; 20 keeps it fast and cheap
+LISTINGS = 12         # $0.003 each; the pick was the same at 12 as at 20 in live tests
+MAX_CHARGE_USD = 0.06  # Apify stops charging past this, whatever the actor does
 SHOW = 5              # suppliers handed on to the founder
 FIRST_ORDER_SHARE = 0.6  # leave 40% of the budget for shipping, site, packaging and ads
 # Words that describe how the founder sells, not what a factory makes.
@@ -138,7 +139,7 @@ def summarize(best: dict, count: int, budget: float) -> str:
 async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
     term = search_term(brief.product)
     items = await apify.run_actor(ACTOR, {"search": term, "limit": LISTINGS}, timeout_secs=90,
-                                  max_items=LISTINGS, logger=ctx.logger)
+                                  max_items=LISTINGS, max_charge_usd=MAX_CHARGE_USD, logger=ctx.logger)
     rows = [s for s in (to_supplier(i, brief.budget_usd) for i in items) if s]
     if not rows:
         raise RuntimeError(f"Alibaba had no listings for '{term}' with a clear unit price and minimum order")
