@@ -4,7 +4,7 @@ Shared instructions for every coding agent working on this repo (Claude Code, Cu
 
 ## What this project is
 
-Our entry for the SJSU Fetch-a-thon 2026 (Dec 4 to 5). **Submission deadline: Saturday Dec 5, 10:00 AM.** Prefer working and demoable over complete.
+Our entry for the SJSU Fetch-a-thon 2026 (Dec 4 to 5). **Submissions close Saturday Dec 5, 5:00 PM PST.** Tools, site and video process, and the submission checklist are in `docs/PLAYBOOK.md`. Prefer working and demoable over complete.
 
 It is a chat agent on Fetch.ai uAgents (`uagents>=0.26,<0.27`). It speaks the Agent Chat Protocol and runs with an Agentverse mailbox, which is what makes it reachable from ASI:One, the hackathon's chat client.
 
@@ -61,5 +61,6 @@ Each teammate (or their agent) keeps one row up to date. Edit only your own row.
 
 Newest first. One line each, with the date.
 
+- 2026-12-05: Deadline confirmed as 5:00 PM PST (HackPack and event page). Added `docs/PLAYBOOK.md`. The site and video scripts it mentions are not in this repo yet.
 - 2026-12-04: Repo verified to install and run with `uagents` 0.26. The agent starts, publishes the chat protocol manifest and registers on the Almanac API. Mailbox still needs connecting through the Inspector.
 - 2026-12-04: Product idea for "soccer aid" is **not decided yet**. Record it here once it is.

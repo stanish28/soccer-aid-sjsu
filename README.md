@@ -1,6 +1,6 @@
 # soccer-aid-sjsu
 
-Our entry for SJSU Fetch-a-thon 2026 (Dec 4 to 5). Submission deadline is Saturday 10:00 AM.
+Our entry for SJSU Fetch-a-thon 2026 (Dec 4 to 5). Submissions close Saturday, Dec 5, at 5:00 PM PST. See [docs/PLAYBOOK.md](docs/PLAYBOOK.md) for the tools, how we build the websites and launch videos, and the submission checklist.
 
 Right now this is a starter chat agent built on Fetch.ai uAgents. It speaks the Agent Chat Protocol and echoes messages back. The real behavior goes in `brain.py`.
 
