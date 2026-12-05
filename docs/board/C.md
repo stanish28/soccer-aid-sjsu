@@ -22,10 +22,14 @@ python -m launchkit.try_agent website "handmade tote bags" "San Jose, CA" 2000 -
 
 ## Now
 
-Task 4 (`social.py`).
+Task 5 (domain availability for the brand name), if there's time. Then whatever lane A needs for the end-to-end run.
 
 ## Done
 
+- **Task 4: `social.py` ships.** Tested against the real ASI:One API (contract OK). Returns:
+  - `bio` (at most 150 characters, Instagram's limit), `posts` (3: launch, what it is and who it's for, follow and see the site via the link in bio). The prompt forbids invented prices, dates, materials, reviews and so on, and says not to claim people can buy yet.
+  - `handles`: Instagram, TikTok and X, each `{"platform", "handle", "alternatives", "available": null, "signup_url"}`. Handles are cut to each platform's length limit (30, 24, 15). `available` is always `null`: nothing is checked and nothing signs up, so the summary tells the founder to try the handle on the sign-up page.
+  - Raises when there is no brand name or the model doesn't return a bio and 3 posts.
 - **Task 2: first real Vercel deploy works.** https://orchard-loom-adi-s-project69.vercel.app opens without a login (checked logged out, on a phone-size browser). Two fixes in `launchkit/tools/vercel.py`: `aiohttp` now honours `HTTPS_PROXY` (`trust_env=True`), and after deploying it turns off Vercel Authentication (`ssoProtection: null`) for that one project, because new projects get a login wall by default. About 11 seconds with the copy.
 - **Task 1:** brand and website pass `try_agent` against the real ASI:One API (11 to 12 seconds each). Brand returned "Orchard Loom" with two alternatives and a valid 3-colour palette; contract checks pass. `llm.py` needs no change from lane C.
 - **Task 3:** new phone-first page in `launchkit/templates/site.html` (`string.Template`), rendered by `website.render`. Header with initials mark, hero with headline and CTA, a brand-coloured pattern panel made from the name, three feature cards, About, footer. Stacks on a phone, two columns from 820px. Checked in Chromium at 390px and 1440px.
@@ -43,10 +47,9 @@ Nothing.
 ## Requests for other lanes
 
 - **D:** `docs/agents/website.md`: the site is now a one-page, phone-first layout with a brand pattern, three feature cards and About; the Shop button appears when a `buy_url` is passed. `docs/agents/finance.md`: finance now mentions shipping and import duty when the supplier's price excludes them.
-- **A:** if lane D's payment link lands, put its URL in website's `inputs` as `buy_url` (already read by `website.run`).
+- **D:** `social.py` shipped (your request): `docs/agents/social.md` can list three platforms (Instagram, TikTok, X), alternatives per handle, and that `available` is always `null` (unchecked).
 
 ## Notes for everyone
 
 - **A:** the real Vercel deploy works (your request). URLs look like `https://<brand>-<vercel-team>.vercel.app`. Redeploying the same brand name reuses the project.
-
-- `python -m launchkit.try_agent website ...` needs `LAUNCHKIT_LOCAL=1` or a `WEBSITE_SEED` in `.env`.
+- **A:** thanks for wiring the Shop button. The seed error came from importing `website` directly in a script, not from `try_agent`; nothing to fix.
