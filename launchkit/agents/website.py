@@ -1,6 +1,12 @@
-"""Website agent: writes a one-page site and deploys it. Owner: lane C."""
+"""Website agent: writes a one-page site from the brand and deploys it. Owner: lane C."""
 
+import datetime
+import hashlib
 import html
+import re
+from pathlib import Path
+from string import Template
+from urllib.parse import quote
 
 from uagents import Context
 
@@ -12,52 +18,119 @@ from launchkit.worker import make_worker
 _SYSTEM = (
     "Write landing page copy for a new small brand. Return "
     '{"headline": str, "subhead": str, "features": [{"title": str, "text": str}] (exactly 3), "about": str}. '
-    "Plain, specific, no hype, no invented facts such as awards, reviews or customer counts."
+    "Headline: at most 8 words. Subhead: one sentence. Feature titles: 2 to 4 words; feature text: one sentence. "
+    "About: two or three sentences. Plain, warm, specific, no hype. "
+    "Use only facts given here. Do not invent materials, production methods, staff, a workshop, shipping terms, "
+    "awards, reviews, customer counts or prices. When unsure, write about who the product is for and how it is used."
 )
 
-_PAGE = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{name}</title>
-<style>
-:root {{ --bg: {bg}; --text: {text}; --accent: {accent}; }}
-* {{ box-sizing: border-box; }}
-body {{ margin: 0; font: 17px/1.6 system-ui, sans-serif; background: var(--bg); color: var(--text); }}
-main {{ max-width: 760px; margin: 0 auto; padding: 72px 24px; }}
-.brand {{ font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }}
-h1 {{ font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; margin: 24px 0 16px; }}
-.sub {{ font-size: 1.2rem; opacity: .85; }}
-.grid {{ display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 56px 0; }}
-h2 {{ font-size: 1.05rem; margin: 0 0 6px; }}
-.grid p {{ margin: 0; opacity: .85; }}
-footer {{ margin-top: 56px; font-size: .9rem; opacity: .7; }}
-</style></head>
-<body><main>
-<div class="brand">{name}</div>
-<h1>{headline}</h1>
-<p class="sub">{subhead}</p>
-<section class="grid">{features}</section>
-<section><h2>About</h2><p>{about}</p></section>
-<footer>{name} · {location}</footer>
-</main></body></html>
-"""
+_TEMPLATE = Template((Path(__file__).resolve().parent.parent / "templates" / "site.html").read_text(encoding="utf-8"))
+_HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+DEFAULT_COLORS = ["#FAF7F2", "#1F2933", "#C2410C"]
 
 
-def render(brief: Brief, brand: dict, copy: dict) -> str:
+# --- Colour helpers: every colour that reaches the page is a checked #rrggbb ---
+
+def _rgb(hex_color: str) -> tuple[int, int, int]:
+    return tuple(int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _hex(rgb) -> str:
+    return "#" + "".join(f"{max(0, min(255, round(c))):02x}" for c in rgb)
+
+
+def _mix(a: str, b: str, amount: float) -> str:
+    """`amount` of b blended into a."""
+    return _hex([x + (y - x) * amount for x, y in zip(_rgb(a), _rgb(b))])
+
+
+def _luminance(hex_color: str) -> float:
+    def channel(c):
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (channel(c) for c in _rgb(hex_color))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def palette(colors) -> dict:
+    """Background, text and accent from the brand, made safe to show: valid hex only and readable contrast."""
+    picked = [c for c in (colors or []) if isinstance(c, str) and _HEX.match(c)]
+    bg, ink, accent = picked if len(picked) == 3 else DEFAULT_COLORS
+    if contrast(bg, ink) < 4.5:  # body text must be readable (WCAG AA)
+        ink = "#111111" if contrast(bg, "#111111") >= contrast(bg, "#ffffff") else "#ffffff"
+        if contrast(bg, ink) < 4.5:
+            bg, ink, accent = DEFAULT_COLORS
+    on_accent = max((ink, bg, "#ffffff", "#111111"), key=lambda c: contrast(accent, c))
+    return {
+        "bg": bg, "ink": ink, "accent": accent, "on_accent": on_accent,
+        "accent_text": accent if contrast(bg, accent) >= 3 else ink,  # small coloured labels
+        "soft": _mix(bg, ink, 0.06), "line": _mix(bg, ink, 0.14),
+    }
+
+
+def _art(name: str, colors: dict) -> str:
+    """A decorative pattern made only from the brand's colours, the same every time for the same name."""
+    seed = hashlib.sha256(name.encode()).digest()
+    shapes = []
+    for i in range(6):
+        x, y = seed[i * 3] % 100, seed[i * 3 + 1] % 100
+        r = 18 + seed[i * 3 + 2] % 30
+        fill = colors["accent"] if i % 2 == 0 else colors["ink"]
+        opacity = (0.85, 0.12, 0.55, 0.08, 0.3, 0.16)[i]
+        shapes.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" fill-opacity="{opacity}"/>')
+    arc = seed[20] % 60 + 20
+    shapes.append(f'<path d="M -10 {arc} Q 50 {arc - 40} 110 {arc + 10}" fill="none" stroke="{colors["ink"]}" '
+                  'stroke-opacity=".25" stroke-width="1.2"/>')
+    return f'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{"".join(shapes)}</svg>'
+
+
+def _initials(name: str) -> str:
+    words = re.findall(r"[A-Za-z0-9]+", name)
+    return "".join(w[0] for w in words[:2]).upper() or "•"
+
+
+def _favicon(initials: str, colors: dict) -> str:
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" '
+           f'fill="{colors["accent"]}"/><text x="32" y="42" font-family="Arial" font-weight="700" font-size="26" '
+           f'text-anchor="middle" fill="{colors["on_accent"]}">{html.escape(initials)}</text></svg>')
+    return quote(svg, safe="")
+
+
+def _text(value, fallback: str) -> str:
+    value = " ".join(str(value or "").split())
+    return value or fallback
+
+
+def render(brief: Brief, brand: dict, copy: dict, buy_url: str = "") -> str:
+    """The finished page. Every value from a model, another agent or the founder is escaped."""
     e = html.escape
-    colors = brand.get("colors") or ["#FAF7F2", "#1F2933", "#C2410C"]
-    features = "".join(
-        f"<div><h2>{e(str(f.get('title', '')))}</h2><p>{e(str(f.get('text', '')))}</p></div>"
-        for f in (copy.get("features") or [])[:3] if isinstance(f, dict)
-    )
-    return _PAGE.format(
-        name=e(brand.get("name") or brief.product.title()),
-        bg=colors[0], text=colors[1], accent=colors[2],
-        headline=e(copy.get("headline") or brand.get("tagline") or brief.product.capitalize()),
-        subhead=e(copy.get("subhead") or f"{brief.product.capitalize()}, made in {brief.location}."),
-        features=features,
-        about=e(copy.get("about") or f"A new {brief.product} brand from {brief.location}."),
-        location=e(brief.location),
+    colors = palette(brand.get("colors"))
+    name = _text(brand.get("name"), brief.product.title())
+    tagline = _text(brand.get("tagline"), f"{brief.product.capitalize()} from {brief.location}.")
+    features = []
+    for i, f in enumerate([f for f in (copy.get("features") or []) if isinstance(f, dict)][:3], 1):
+        title, text = _text(f.get("title"), ""), _text(f.get("text"), "")
+        if title or text:
+            features.append(f"<li><b>0{i}</b><h3>{e(title)}</h3><p>{e(text)}</p></li>")
+    if not features:
+        features.append(f"<li><b>01</b><h3>{e(brief.product.capitalize())}</h3><p>{e(tagline)}</p></li>")
+    if buy_url.startswith("https://"):
+        cta = f'<a class="cta" href="{e(buy_url)}" rel="noopener">Shop {e(name)} <span aria-hidden="true">→</span></a>'
+    else:
+        cta = f'<p class="soon">Launching soon in {e(brief.location)}</p>'
+    initials = _initials(name)
+    subhead = _text(copy.get("subhead"), tagline)
+    return _TEMPLATE.substitute(
+        name=e(name), tagline=e(tagline), product=e(brief.product), location=e(brief.location),
+        headline=e(_text(copy.get("headline"), tagline)), subhead=e(subhead),
+        about=e(_text(copy.get("about"), f"{name} is a new {brief.product} brand from {brief.location}.")),
+        description=e(subhead), features="".join(features), cta=cta, initials=e(initials),
+        art=_art(name, colors), favicon=_favicon(initials, colors), year=datetime.date.today().year, **colors,
     )
 
 
@@ -66,10 +139,13 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
     copy = await llm.chat_json(
         _SYSTEM,
         f"Brand: {brand.get('name', '')}\nTagline: {brand.get('tagline', '')}\n"
-        f"Product: {brief.product}\nCity: {brief.location}",
+        f"Product: {brief.product}\nCity: {brief.location}\nWhere it sells: {brief.sales_channel}",
         max_tokens=600,
     ) or {}
-    page = render(brief, brand, copy)
+    if not isinstance(copy, dict) or not copy.get("headline") or not any(
+            isinstance(f, dict) and f.get("title") for f in copy.get("features") or []):
+        raise RuntimeError("the model didn't write the page copy, so no site was published")
+    page = render(brief, brand, copy, buy_url=str(inputs.get("buy_url") or ""))
     if not vercel.configured():
         return "Your site is written but not online yet (no VERCEL_TOKEN on this deployment).", {"url": "", "html": page}
     url = await vercel.deploy_site(brand.get("name") or brief.product, page)

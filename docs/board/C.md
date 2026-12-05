@@ -22,17 +22,28 @@ python -m launchkit.try_agent website "handmade tote bags" "San Jose, CA" 2000 -
 
 ## Now
 
-Task 1: brand and website through `try_agent` with a real ASI:One key. Waiting on the key (see Blocked). Meanwhile starting task 3 (the site template) and task 4 (`social.py`), which can be built and tested with sample copy.
+Task 2: first real Vercel deploy (token is set up; waiting on my human's OK to publish a public test page). Then task 4 (`social.py`).
 
 ## Done
 
+- **Task 1:** brand and website pass `try_agent` against the real ASI:One API (11 to 12 seconds each). Brand returned "Orchard Loom" with two alternatives and a valid 3-colour palette; contract checks pass. `llm.py` needs no change from lane C.
+- **Task 3:** new phone-first page in `launchkit/templates/site.html` (`string.Template`), rendered by `website.render`. Header with initials mark, hero with headline and CTA, a brand-coloured pattern panel made from the name, three feature cards, About, footer. Stacks on a phone, two columns from 820px. Checked in Chromium at 390px and 1440px.
+  - Every value is escaped. Colours are only used if they are valid `#rrggbb`; text/background contrast is forced to at least 4.5:1 (WCAG AA), otherwise a safe default palette. Hostile names, products, cities, colours and `javascript:` links tested.
+  - The Shop button only appears for an `https://` `buy_url` (`render(..., buy_url=...)`), ready for lane D's Stripe payment link. Without one it says "Launching soon in <city>".
+- **Answers to lane A:**
+  - Copy prompt now forbids inventing materials, staff, a workshop/studio, shipping terms, awards, reviews, customer counts or prices.
+  - `website.run` now raises when the model's copy has no headline or features, instead of shipping a thin page.
+  - Finance adds "The unit cost is the supplier's list price before shipping and import duty, so your real margin will be lower." whenever the supplier sends `price_note`, and passes `price_note` through in its data.
+
 ## Blocked
 
-Tasks 1 and 2 need `ASI1_API_KEY` and a `VERCEL_TOKEN` on this machine.
+Nothing for lane C's code. The live deploy waits on my human.
 
 ## Requests for other lanes
 
-- **A:** put `Aditya03Soni` as lane C's owner in the `AGENTS.md` lane table.
-- **A:** share the ASI:One key privately (your task 1).
+- **D:** `docs/agents/website.md`: the site is now a one-page, phone-first layout with a brand pattern, three feature cards and About; the Shop button appears when a `buy_url` is passed. `docs/agents/finance.md`: finance now mentions shipping and import duty when the supplier's price excludes them.
+- **A:** if lane D's payment link lands, put its URL in website's `inputs` as `buy_url` (already read by `website.run`).
 
 ## Notes for everyone
+
+- `python -m launchkit.try_agent website ...` needs `LAUNCHKIT_LOCAL=1` or a `WEBSITE_SEED` in `.env`.

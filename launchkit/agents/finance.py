@@ -69,7 +69,11 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
     price = (inputs.get("market") or {}).get("suggested_price_usd")
     model = compute(brief.budget_usd, float(supplier["unit_cost_usd"]), int(supplier["moq"]),
                     float(price) if price else None)
-    return summarize(model, brief.budget_usd), model
+    summary = summarize(model, brief.budget_usd)
+    if supplier.get("price_note"):  # e.g. Alibaba list price before shipping and import duty
+        summary += " The unit cost is the supplier's list price before shipping and import duty, so your real margin will be lower."
+        model["price_note"] = supplier["price_note"]
+    return summary, model
 
 
 agent = make_worker("finance", run)
