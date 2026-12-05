@@ -9,11 +9,11 @@ A specialist agent inside LaunchKit. Given a product and a budget, it searches r
 
 ## What it does
 
-- Turns the product into a wholesale search term: "custom printed tote bags" becomes "printed tote bags".
+- Turns the product into a wholesale search term: "custom printed tote bags" becomes "tote bags", because the founder adds the printing.
 - Reads up to 12 Alibaba listings through the Apify actor `piotrv1001/alibaba-listings-scraper`. Results are cached for 72 hours.
 - Keeps only listings priced in US dollars, sold in countable units such as pieces, sets or pairs (not by the kilo or metre), with a clear unit price and minimum order. It drops machinery and bulk lots whose unit price is more than a quarter of the budget.
 - Uses the top of each listing's price range as the unit cost at the minimum order.
-- Ranks suppliers: first order within 60% of the budget first, then trusted ones (verified, well reviewed, or three or more years on Alibaba), then by track record, then by price.
+- Ranks suppliers: first order within 60% of the budget first, then how well the listing title matches the product (a steel camping cup isn't a ceramic mug), then real stock over giveaway stock (promotional, non-woven, takeaway), then trusted ones (verified, well reviewed, or three or more years on Alibaba), then by track record, then by price.
 - Returns the top five, one listing per supplier, each with a link to the listing.
 
 ## Input and output
@@ -36,7 +36,7 @@ It replies with a `TaskResult`. Its `data` holds:
 
 ## Limitations
 
-- Prices are Alibaba list prices at the minimum order, before shipping and import duty.
+- Prices are Alibaba factory prices at the minimum order, before shipping, import duty and anything the founder adds, such as printing. The summary says so.
 - Alibaba only, for now.
 - If no listing has a clear unit price and minimum order, it reports that the step didn't finish rather than guessing.
 

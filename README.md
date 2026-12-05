@@ -29,7 +29,7 @@ The demo line:
 You talk to one agent, LaunchKit. It hands the work to six specialist agents, posts each result back into the same chat, and asks before anything costs money.
 
 1. **Intake.** You say what you want to sell, your city, your budget and where you'll sell. LaunchKit fills in an intake card and asks you to confirm it.
-2. **Free market preview.** Local shops already selling the product (Google Maps), the typical online price (Etsy) and whether it's selling right now.
+2. **Free market preview.** Local shops already selling the product (Google Maps), the typical online price (Etsy) and what Etsy keeps in fees per sale, and whether it's selling right now.
 3. **The $49 Launch Kit.** You pay through the Agent Payment Protocol with a Stripe test checkout. Without Stripe keys this step is skipped and the kit runs for free.
 4. **Specialists run.** Supplier finds real wholesale listings (Alibaba) with unit cost and minimum order. Finance waits for market and supplier, then works out price, margin after card fees, first order cost and break-even. Brand suggests names, a tagline and colors, and checks up to four .com names for the pick against the .com registry (RDAP). Website waits for brand, writes a one-page site and puts it on Vercel. Social waits for brand too, and writes a bio, three launch posts and handle ideas with a sign-up link per platform; you create the accounts yourself. If one specialist fails or times out, the rest still deliver, and the kit says which part is missing.
 5. **Buy link.** On request, LaunchKit creates a Stripe test Payment Link for the product at the finance price, behind an approval card, and adds a Shop button to the site.
@@ -179,7 +179,7 @@ Test mode and simulated parts:
 
 - **Stripe is in test mode.** The $49 kit, the Buy link and the supplier deposit move no real money. `LIVE_MODE=false`, and the Stripe code refuses a key that isn't a test key.
 - **The Demo Supplier is simulated.** It calls itself "Demo Supplier (simulated)" in its quotes, so that name shows in the chat lines about its quotes and on the approval card, and its Agentverse description says it's not a real business. It stands in for a real supplier's agent in the ordering step. Its quote is based on the unit cost the supplier research found.
-- **Supplier prices are before shipping and import duty.** They are Alibaba list prices at the minimum order, and finance says so.
+- **Supplier prices are factory prices.** They are Alibaba list prices at the minimum order, before shipping, import duty and the founder's own printing or finishing. The supplier and finance summaries both say so.
 
 - **Social handles are not checked.** The social kit suggests handles but never checks whether they're free and never signs up anywhere. The founder tries each handle on the platform's sign-up page.
 

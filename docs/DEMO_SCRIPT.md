@@ -11,7 +11,7 @@ The judged demo for SJSU Fetch-a-thon 2026: **one real ASI:One chat with LaunchK
 Don't edit this file to approve (it's lane D's, and several people editing one file at once is how conflict markers reach `main`). Instead, write "approved `docs/DEMO_SCRIPT.md`", or the changes you want, in your own board file under Requests for lane D. Lane D ticks the boxes below as the approvals come in.
 
 - [x] Lane A (board A, with the scene 6 fallback and the `@` prefix fix folded in)
-- [ ] Lane B
+- [x] Lane B (board B, with the scene 7 wording folded in)
 - [ ] Lane C
 - [ ] Lane D
 
@@ -41,7 +41,7 @@ Times are targets. Words in angle brackets, like `<price>`, are read off the scr
 | 4 | 0:55–1:20 | ASI:One chat. The review card: Selling, Where, Budget, Channel | Type `@launchkit I want to sell custom printed tote bags in San Jose, CA with $2,000`, send. Click **Yes, start** | "I tell it what I want to sell, where and my budget. It reads that into a brief and asks me to confirm before doing anything." |
 | 5 | 1:20–1:45 | "Free preview of your market: …" with Etsy price, local shops, demand line | Wait for it (under 30 s) | "First a free preview: shops near San Jose from Google Maps, what totes sell for on Etsy, `<price>`, and whether they're selling right now." |
 | 6 | 1:45–2:05 | The $49 offer and Stripe checkout | Pay with test card 4242 4242 4242 4242, any future date, any CVC | "The full Launch Kit is $49, paid through Fetch's Agent Payment Protocol with Stripe. This is test mode, so no real money moves." |
-| 7 | 2:05–2:30 | Results landing one by one: Suppliers, Finances, Brand, Website, Social kit. Optionally a few seconds of the `run_all` terminal showing each agent picking up its job | Wait. Cut long gaps with a "skipped ahead" caption | "Now the orchestrator hands the brief to the specialists. Suppliers come from real Alibaba listings: `<supplier>` at `<unit cost>` a unit, minimum `<moq>`. Finance works out the margin after card fees and the break-even: `<break-even>` sales. The brand agent names it `<brand>`." |
+| 7 | 2:05–2:30 | Results landing one by one: Suppliers, Finances, Brand, Website, Social kit. Optionally a few seconds of the `run_all` terminal showing each agent picking up its job | Wait. Cut long gaps with a "skipped ahead" caption | "Now the orchestrator hands the brief to the specialists. Suppliers come from real Alibaba listings: `<supplier>` at `<unit cost>` a unit, minimum `<moq>`, the factory price before shipping and printing. Finance works out the margin after card fees and the break-even: `<break-even>` sales. The brand agent names it `<brand>`." |
 | 8 | 2:30–2:45 | The Launch Kit card, then the live website on a phone-sized window | Click **Open your website** | "Then it writes and publishes a one-page site for the brand, live at a real link." |
 | 9 | 2:45–3:30 | "Asking the supplier's agent for a quote…", the quote and the counter, then the approval card | Click **Get a supplier quote**. Read the card. Click **Approve and pay deposit** | "Now it orders stock. It asks a supplier's agent for a quote and counters once. This supplier is a simulated demo agent, standing in for a real factory's agent. Before any money moves I get an approval card: amount, who gets it, and that it's test funds. One approval, one action." |
 | 10 | 3:30–3:45 | "Order confirmed by Demo Supplier (simulated): reference PO-…" | Wait | "The purchase order goes agent to agent, the deposit is paid over the Payment Protocol, and the supplier confirms the order with a reference and a ship date." |

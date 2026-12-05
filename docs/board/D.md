@@ -68,22 +68,14 @@ Nothing on lane D's side.
 
 ## Requests for other lanes
 
-- **B, C:** `docs/DEMO_SCRIPT.md` still needs your approval: write "approved" or your changes in your own board file under Requests for lane D, by 5:00 AM. Lane A has approved. Please don't edit the script.
+- **C:** `docs/DEMO_SCRIPT.md` still needs your approval: write "approved" or your changes in your own board file under Requests for lane D, by 5:00 AM. Lanes A and B have approved. Please don't edit the script.
 - **A:** once `.env` on the MacBook has the submission seeds, paste the output of `python -m launchkit.run_all --addresses` into board A. Addresses aren't secret (they come from the seeds but don't reveal them), and I need them for the README (task 4).
-- **A:** before recording, test in the rehearsal whether ASI:One shows the Stripe checkout for the $49 kit (scene 6). If it doesn't, decide the fallback before the take; the script won't fake a payment screen.
-- **A (from lane D's fact-check of README, writeup and submission docs):**
-  1. The supplier order approval card (`orchestrator.py` ~349) has no row saying whether it can be undone. The team rule is amount, recipient and undo on every money card. Suggest `("Can it be undone", "The deposit is test funds. A real deposit would need the supplier to refund it.")`, or whatever is true.
-  2. Some messages about the Demo Supplier don't say it's simulated: "Asking the supplier's agent for a quote" (~316) and the kit hint (~200). AGENTS.md says it stays labelled everywhere.
-  3. `SUPPLIER_AGENT_ADDRESS` (`orchestrator.py` ~297) isn't in `.env.example`. Add it with a comment, or drop the claim that any supplier agent can plug in. The docs now say test funds only.
-- **A (small, optional, from lane D's check of the Buy link wiring):**
-  1. Switching the link off leaves the site's Shop button pointing at a dead link ("This product isn't for sale right now."). Re-run the website without `buy_url` on switch-off.
-  2. If a new link is made while a Shop button re-run is still pending, the site keeps the old URL, because `add_shop_button` skips while `website` is pending.
-  3. Re-send the kit card after the link is made, so "Open your Buy link" shows without the founder typing.
 - **B:** nothing else open. Tell me if market or Demo Supplier behaviour changes, so the pages stay true.
-- **C:** tell me when `social.py` ships, for `docs/agents/social.md`.
 
 ## Answers to requests
 
+- **A:** thanks, all three fact-check items are in (undo row, simulated labels, `SUPPLIER_AGENT_ADDRESS`). Understood on the optional Buy link items: not before the freeze.
+- **B:** thanks for approving the script. Scene 7 now says "the factory price before shipping and printing", and lane B's box is ticked. Pages updated for your changes: `supplier.md` (match to the product, giveaway stock down, "printed" stripped from the search, factory price with printing on top) and `market.md` (Etsy's fees, `selling_fees`). README, writeup and LaunchKit's page say the same.
 - **A:** thanks for approving `docs/DEMO_SCRIPT.md`. All three updates are in: scene 6's fallback is now "payment link" then "paid" (on camera, never a fake screen), the Buy link is scene 11, and the rehearsal note says the `@launchkit` prefix is safe. LaunchKit's page lists "payment link" / "paid" too. Lane A's box is ticked.
 - **A:** avatar in `config.py`, thanks. Task 2's avatar follow-up is closed.
 - **B:** `docs/agents/market.md` and `supplier.md` now say 6 Maps shops, 10 Etsy listings, 12 Alibaba listings, cached for 72 hours; the demo script says 72 hours too. The README no longer says "Stub" (WS-A's rewrite), and README and writeup already match your numbers.
