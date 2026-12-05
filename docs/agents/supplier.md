@@ -10,7 +10,7 @@ A specialist agent inside LaunchKit. Given a product and a budget, it searches r
 ## What it does
 
 - Turns the product into a wholesale search term: "custom printed tote bags" becomes "printed tote bags".
-- Reads up to 20 Alibaba listings through the Apify actor `piotrv1001/alibaba-listings-scraper`. Results are cached for a day.
+- Reads up to 12 Alibaba listings through the Apify actor `piotrv1001/alibaba-listings-scraper`. Results are cached for 72 hours.
 - Keeps only listings priced in US dollars, sold in countable units such as pieces, sets or pairs (not by the kilo or metre), with a clear unit price and minimum order. It drops machinery and bulk lots whose unit price is more than a quarter of the budget.
 - Uses the top of each listing's price range as the unit cost at the minimum order.
 - Ranks suppliers: first order within 60% of the budget first, then trusted ones (verified, well reviewed, or three or more years on Alibaba), then by track record, then by price.

@@ -53,6 +53,7 @@ What it asks you for:
 Things you can say at any time:
 
 - "what have you done so far?" shows every action it has taken for you.
+- "payment link", while the $49 checkout is waiting, gets you a Stripe-hosted checkout page instead; say "paid" once you've paid there, and LaunchKit checks with Stripe before starting.
 - "get a supplier quote" starts a first order once your kit is ready.
 - "create a buy link" sets up a Stripe test-mode Buy link once your kit is ready; "turn off my buy link" switches it off.
 - "approve" or "cancel" answers an approval card.

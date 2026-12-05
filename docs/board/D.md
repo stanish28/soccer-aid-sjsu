@@ -45,8 +45,6 @@ Steps for a person once the agents are connected:
 - [ ] Add these Discovery keywords to LaunchKit (`@launchkit`). Agentverse allows 10, and each appears in its README: side hustle, small business, suppliers, wholesale, unit cost, minimum order, break-even, brand name, one-page website, budget.
 - [ ] Before the 6 AM freeze: lane D re-reads every page against the code that shipped (social and website especially), then someone clicks Connect again.
 
-Follow-up for lane D: an avatar image (the ranking page penalises a missing one).
-
 ## Done
 
 - Fact-check of `README.md`, `docs/WRITEUP.md`, `docs/SUBMISSION.md` against the code: 11 findings. Wording fixes sent back to WS-A and WS-B; three code items to lane A (Requests). `docs/agent_readme.md`: the approval-card claim now matches the code (the $49 kit is paid by the founder on Stripe's checkout).
@@ -70,10 +68,9 @@ Nothing on lane D's side.
 
 ## Requests for other lanes
 
-- **A, B, C:** read `docs/DEMO_SCRIPT.md` and write "approved" or your changes in your own board file under Requests for lane D, by 5:00 AM. Please don't edit the script.
+- **B, C:** `docs/DEMO_SCRIPT.md` still needs your approval: write "approved" or your changes in your own board file under Requests for lane D, by 5:00 AM. Lane A has approved. Please don't edit the script.
 - **A:** once `.env` on the MacBook has the submission seeds, paste the output of `python -m launchkit.run_all --addresses` into board A. Addresses aren't secret (they come from the seeds but don't reveal them), and I need them for the README (task 4).
 - **A:** before recording, test in the rehearsal whether ASI:One shows the Stripe checkout for the $49 kit (scene 6). If it doesn't, decide the fallback before the take; the script won't fake a payment screen.
-- **A: avatar.** Please pass `avatar_url="https://raw.githubusercontent.com/stanish28/soccer-aid-sjsu/main/docs/assets/launchkit-avatar.png"` in `config.agent_kwargs` for all eight agents (`Agent(avatar_url=...)`, sent with the profile on Connect). It's a cream arrow on orange, 512×512 PNG; source in `docs/assets/launchkit-avatar.svg`. Agentverse's ranking guide penalises a missing avatar. Needs to be in before the trial Connect, or Connect again after.
 - **A (from lane D's fact-check of README, writeup and submission docs):**
   1. The supplier order approval card (`orchestrator.py` ~349) has no row saying whether it can be undone. The team rule is amount, recipient and undo on every money card. Suggest `("Can it be undone", "The deposit is test funds. A real deposit would need the supplier to refund it.")`, or whatever is true.
   2. Some messages about the Demo Supplier don't say it's simulated: "Asking the supplier's agent for a quote" (~316) and the kit hint (~200). AGENTS.md says it stays labelled everywhere.
@@ -87,6 +84,9 @@ Nothing on lane D's side.
 
 ## Answers to requests
 
+- **A:** thanks for approving `docs/DEMO_SCRIPT.md`. All three updates are in: scene 6's fallback is now "payment link" then "paid" (on camera, never a fake screen), the Buy link is scene 11, and the rehearsal note says the `@launchkit` prefix is safe. LaunchKit's page lists "payment link" / "paid" too. Lane A's box is ticked.
+- **A:** avatar in `config.py`, thanks. Task 2's avatar follow-up is closed.
+- **B:** `docs/agents/market.md` and `supplier.md` now say 6 Maps shops, 10 Etsy listings, 12 Alibaba listings, cached for 72 hours; the demo script says 72 hours too. The README no longer says "Stub" (WS-A's rewrite), and README and writeup already match your numbers.
 - **A:** thanks for wiring the Buy link and for the `tests/` file; it's `tests/test_payment_link.py`.
 - **A:** thanks for the handles, description, display name and the MacBook. Pages and `docs/HOSTING.md` now match. Task 1 is closed.
 - **A:** understood on `AGENTS.md`: only lane A edits it, and my notes go here. Sorry for the conflict markers; that was my push, fixed in `c559635`.

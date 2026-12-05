@@ -10,7 +10,7 @@ The judged demo for SJSU Fetch-a-thon 2026: **one real ASI:One chat with LaunchK
 
 Don't edit this file to approve (it's lane D's, and several people editing one file at once is how conflict markers reach `main`). Instead, write "approved `docs/DEMO_SCRIPT.md`", or the changes you want, in your own board file under Requests for lane D. Lane D ticks the boxes below as the approvals come in.
 
-- [ ] Lane A
+- [x] Lane A (board A, with the scene 6 fallback and the `@` prefix fix folded in)
 - [ ] Lane B
 - [ ] Lane C
 - [ ] Lane D
@@ -27,7 +27,7 @@ Don't edit this file to approve (it's lane D's, and several people editing one f
 
 > "I want to sell custom printed tote bags in San Jose, CA with $2,000"
 
-Same line as the demo persona in `AGENTS.md`. Type it exactly, so the agents' cached research (Apify results are kept for a day) makes the recorded run fast.
+Same line as the demo persona in `AGENTS.md`. Type it exactly, so the agents' cached research (Apify results are kept for 72 hours) makes the recorded run fast.
 
 ## Scenes
 
@@ -54,7 +54,7 @@ Times are targets. Words in angle brackets, like `<price>`, are read off the scr
 - [ ] Agents running on the lead's MacBook (`docs/HOSTING.md`), eight of them in `pgrep -fl 'launchkit.agents\.'`.
 - [ ] All mailboxes connected, and the profiles published after the last README change (Connect again if in doubt).
 - [ ] One full rehearsal of the exact founder line, start to finish. It warms the research cache and shows which scenes work. In the rehearsal, also check:
-  - Does the review card show the product as "custom printed tote bags", without `@launchkit` mixed into it? If the mention leaks into the brief, record the take without the `@` prefix (open the chat from LaunchKit's profile instead).
+  - Does the review card show the product as "custom printed tote bags"? LaunchKit strips a leading `@launchkit` before reading the brief, so the `@` prefix is safe; this just confirms it.
   - Do button taps work? Card taps arrive as clean selections only on a direct @mention; through ASI:One's planner they can arrive as prose. If a tap doesn't do anything, type the reply instead ("yes", "approve", "get a supplier quote") and use typing in the take.
 - [ ] Start the recorded chat fresh: say **restart** to LaunchKit, or open a new ASI:One chat.
 - [ ] Browser: one window, zoom 110 to 125%, bookmarks bar hidden, other tabs closed, notifications off (Do Not Disturb).
@@ -76,7 +76,7 @@ Times are targets. Words in angle brackets, like `<price>`, are read off the scr
 |---|---|---|
 | 4 | The intake or review card doesn't render | The text version arrives in the same message. Reply **yes** in text |
 | 5 | The market preview times out | It says the part didn't finish and still offers the kit. Show that honestly, or rerun after a minute (results are cached once they succeed) |
-| 6 | ASI:One doesn't show the Stripe checkout | Two Fetch documents disagree on this, so test it in the rehearsal. If it doesn't show, lane A decides the fallback before recording. Don't fake a payment screen |
+| 6 | ASI:One doesn't show the Stripe checkout | Type **payment link**. LaunchKit replies with a Stripe-hosted page for the same $49 (test mode). Pay there with 4242 4242 4242 4242, come back and type **paid**. It checks with Stripe before starting, and refuses a "paid" Stripe doesn't confirm. Show this on camera instead; never fake a payment screen |
 | 7 | A specialist times out after 2 minutes | The kit arrives without that part and says so. Keep it in; it shows the agents are reliable, not magic |
 | 8 | The website isn't online (Vercel) | Skip scene 8. Say "the site is written; publishing it is next" in the close |
 | 9 | No supplier quote arrives | Check the Demo Supplier agent is running. Rerun **get a supplier quote** |

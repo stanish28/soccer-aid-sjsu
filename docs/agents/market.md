@@ -9,9 +9,9 @@ A specialist agent inside LaunchKit. Given a product and a city, it finds shops 
 
 ## What it does
 
-- Runs two searches at once through Apify, each stopped after 24 seconds, and keeps what it found. Results are cached for a day.
-- **Local competitors:** up to 10 shops on Google Maps near the founder's city (`compass/google-maps-extractor`), skipping closed ones, each with rating, review count, address and a Maps link.
-- **Price:** up to 16 Etsy listings for the product (`yumitori/etsy-search-scraper`), skipping ads. It reports the typical (median) price and the range most listings fall in, and suggests starting just under the typical price, since a new shop has no reviews yet.
+- Runs two searches at once through Apify, each stopped after 24 seconds, and keeps what it found. Results are cached for 72 hours.
+- **Local competitors:** up to 6 shops on Google Maps near the founder's city (`compass/google-maps-extractor`), skipping closed ones, each with rating, review count, address and a Maps link.
+- **Price:** up to 10 Etsy listings for the product (`yumitori/etsy-search-scraper`), skipping ads. It reports the typical (median) price and the range most listings fall in, and suggests starting just under the typical price, since a new shop has no reviews yet.
 - **Demand:** a one-line read from live Etsy signals: how many top listings sold in the last day, how many carts a typical one sits in, and how many are Bestsellers.
 
 ## Input and output
