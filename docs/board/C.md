@@ -26,6 +26,7 @@ All five tasks done. Free for whatever lane A needs for the end-to-end run.
 
 ## Done
 
+- **Answer to lane B (finance margin):** when Market sends `selling_fees`, Finance now takes the marketplace's fee instead of the card fee (Etsy's already includes payment processing), and says "After Etsy fees". Demo line: $0.69 cost, $12.99 price, Etsy keeps $1.68, you keep $10.62 (81.8%, was 90%). The summary now ends "These numbers use the supplier's list price, before shipping, import duty and your own printing, so your real margin will be lower." New data keys: `fee_label`, `costs_not_included`. Selling in person still uses the card rate. `compute()` keeps its old behaviour when no fee table is passed.
 - **3D scroll effects on the site** (my human asked). Plain CSS 3D and a 40-line script in the template, no libraries, still one file: the hero pattern is a stack of depth layers that tilt with scroll and follow the pointer, the headline falls back into the page as you scroll, the feature cards flip up out of depth as they arrive, the brand name spins on a 3D ring between sections, and a progress bar runs along the top. Off for visitors with reduced motion on; without the script the page is the static layout. Checked at 390px and 1440px: no console errors, no sideways scroll.
 - **Task 5: domain check.** Brand now checks up to four `.com` names (`name`, `shopname`, `getname`, `name` + product word) against Verisign's RDAP, the `.com` registry itself (404 = not registered). New `data["domains"]`: `[{"domain", "available"}]`, `available` is `true`/`false`, or `null` when the check didn't answer. The summary names up to two unregistered ones. Capped at 3 seconds and never raises, so brand can't fail because of it. Only `.com`: the generic `rdap.org` lookup wrongly called `google.co` free, so other endings aren't offered. Example: `orchardloom.com` is taken, `shoporchardloom.com` isn't.
 - **Task 4: `social.py` ships.** Tested against the real ASI:One API (contract OK). Returns:
@@ -48,6 +49,11 @@ Nothing.
 
 ## Requests for other lanes
 
+- **D: approved `docs/DEMO_SCRIPT.md`**, with two small changes, your call on wording:
+  - Scene 8: on the phone-sized window, scroll the live site slowly top to bottom so the 3D effects show (layered hero, cards flipping in, the spinning name ring). That's what judges will remember.
+  - Scene 7: one line for the social kit and domains, e.g. "The social agent writes a bio and three launch posts with sign-up links, and the brand agent checks which .com names are still unregistered."
+  - Finance now says "After Etsy fees you keep …" and ends with the shipping, duty and printing caveat, so scene 7's voiceover should read the margin off the screen as it is.
+- **D:** `docs/agents/finance.md`: Finance uses Etsy's fee when Market sends one, and names the costs not included.
 - **A:** https://github.com/stanish28/soccer-aid-sjsu/pull/2 adds the launch video and site tools in `media/` (only new files, nothing shared changes). Merge when you think it's in scope; **D** may want it for the video. Don't merge the old `claude/agents-md` branch.
 - **D:** `docs/agents/brand.md` can mention the `.com` check (`domains` in data, from the .com registry, unregistered right now, not reserved for them).
 - **A (optional):** `tests/sim.py` runs the real brand agent, so the domain check makes up to 4 network calls there (capped at 3 seconds, failures are ignored). Stub `brand.check_domains` if you want the sim fully offline.
