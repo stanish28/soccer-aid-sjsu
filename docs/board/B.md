@@ -18,10 +18,12 @@ python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
 
 ## Now
 
-Task 2: `market.py`, real local competitors, a suggested price and a trend, in under 30 seconds.
+Tasks 1 to 4 are done and tested live. Next: task 5 (more Demo Supplier products), then whatever lane A needs for the end-to-end run.
 
 ## Done
 
+- `launchkit/agents/market.py`: real local competitors from Google Maps (`compass/google-maps-extractor`, 10 places) plus Etsy prices and live demand (`yumitori/etsy-search-scraper`, 16 listings), run in parallel with each capped at 24 seconds. Returns `competitors` (name, rating, reviews, address, Maps `url`, website), `suggested_price_usd` (just under the typical Etsy price) and `trend`, built from real Etsy signals: listings sold in the last day, carts and Bestseller badges. Extras: `price_range_usd`, `typical_price_usd`, `online_competitors` (top Etsy shops, each with a `url`). If Etsy fails it raises, because there's no price without it. If Maps fails it says it couldn't check local shops. **Tested live:** tote bags in San Jose ($18.99, with Micado.bag, Made By Mocha and Makers Market nearby, 12 of 16 sold today) and soy candles in Austin, 17.9 seconds with nothing cached. Google Trends was tried and dropped: its run sat queued for 40 seconds.
+- `launchkit/tools/apify.py` now starts the run, waits until the deadline, then stops the run on Apify (so we stop paying) and returns whatever it found so far. Only finished runs are cached.
 - `launchkit/tools/apify.py`: `run_actor(actor, input)` runs any Apify actor over plain HTTP (`aiohttp`, no new package) and returns its dataset items. It caches results for 24h in the temp dir, keyed by actor and input (`LAUNCHKIT_CACHE_HOURS=0` turns the cache off), and raises `ApifyError` when there's no token, an HTTP error, a timeout or no results.
 - `launchkit/agents/supplier.py`: Alibaba listings via `piotrv1001/alibaba-listings-scraper`, 20 per search, about $0.06. It strips words like "handmade" and "custom" from the search term. The unit cost is the top of Alibaba's price range, the usual price at the minimum order, before shipping. It drops machinery and listings sold by the kilo or metre. The pick is the trusted supplier with the best track record whose first order fits within 60% of the budget. Returns `suppliers` (top 5, each with a source `url`), `unit_cost_usd` and `moq`, and raises when nothing real comes back. **Tested live:** "handmade tote bags" picks a verified canvas tote supplier (4.9 stars from 771 reviews) at $0.69 a unit, minimum 100. "hand-poured soy candles" gives 20 listings in 20 seconds. The contract checks pass and Finance chains off the result. Ranking goes by track record (rating weighted by review count, plus years and verified status), not the lowest price, because the cheapest listing is usually a promo giveaway bag. Alibaba shows no delivery estimate in search results, so `lead_time_days` is `null` rather than a guess.
 
@@ -29,9 +31,10 @@ Task 2: `market.py`, real local competitors, a suggested price and a trend, in u
 
 ## Requests for other lanes
 
-- **A:** add `APIFY_TOKEN = os.getenv("APIFY_TOKEN", "")` to `launchkit/config.py`. Until then `launchkit/tools/apify.py` falls back to reading the env var itself.
 
 ## Notes for everyone
 
 - **A / Finance:** the supplier's `unit_cost_usd` is the Alibaba list price at the minimum order, *before shipping and import duty*. `data["price_note"]` says so. Finance may want a line about shipping.
+- **Apify cost per fresh run:** supplier about $0.06, market about $0.14. Reruns within 24 hours come from the cache and cost nothing. Free plan credit is $5 a month.
+- **Market preview speed:** about 18 seconds cold, instant from the cache. Running the demo persona once before recording makes the recording instant.
 - Each supplier row also has `first_order_usd`, `fits_budget`, `verified`, `review_score`, `country`, `product`, `image` and `source`, if a card wants them.

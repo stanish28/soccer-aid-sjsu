@@ -65,12 +65,24 @@ def _write_cache(path: Path, items: list) -> None:
         pass  # a cache we can't write is only slower, never wrong
 
 
-async def run_actor(actor: str, run_input: dict, timeout_secs: int = 90, max_items: int = 100,
-                    logger=None) -> list[dict]:
-    """Start the actor, wait for it to finish (up to timeout_secs) and return its dataset items.
+async def _call(session: aiohttp.ClientSession, method: str, path: str, **kw):
+    async with session.request(method, f"{API}{path}", **kw) as resp:
+        if resp.status in (401, 403):
+            raise ApifyError("Apify refused the token (check APIFY_TOKEN)")
+        if resp.status == 402:
+            raise ApifyError("the Apify account is out of credit")
+        if resp.status >= 400:
+            raise ApifyError(f"Apify answered {resp.status}: {(await resp.text())[:200]}")
+        return await resp.json(content_type=None)
 
-    `actor` is "user/name" as shown in the Apify Store. Raises ApifyError on a missing token,
-    an HTTP error, a timeout or an empty result.
+
+async def run_actor(actor: str, run_input: dict, timeout_secs: float = 90, max_items: int = 100,
+                    logger=None) -> list[dict]:
+    """Start the actor, wait up to timeout_secs, and return its dataset items.
+
+    `actor` is "user/name" as shown in the Apify Store. If the run is still going at the deadline
+    we stop it and return what it has found so far, so a slow scrape costs time, not the result.
+    Only finished runs are cached. Raises ApifyError on a missing token, an HTTP error, or no items.
     """
     cache = _cache_file(actor, run_input)
     cached = _read_cache(cache)
@@ -82,35 +94,37 @@ async def run_actor(actor: str, run_input: dict, timeout_secs: int = 90, max_ite
     if not token():
         raise ApifyError("APIFY_TOKEN isn't set, so there's no live data source")
 
-    url = f"{API}/acts/{actor.replace('/', '~')}/run-sync-get-dataset-items"
-    # Apify stops the run itself at `timeout`; our own timeout is a little longer so we get its answer.
-    params = {"timeout": str(timeout_secs), "limit": str(max_items), "clean": "true", "format": "json"}
     headers = {"Authorization": f"Bearer {token()}"}
     started = time.monotonic()
+    deadline = started + timeout_secs
     try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=timeout_secs + 10)) as session:
-            async with session.post(url, params=params, json=run_input, headers=headers) as resp:
-                if resp.status in (401, 403):
-                    raise ApifyError("Apify refused the token (check APIFY_TOKEN)")
-                if resp.status == 402:
-                    raise ApifyError("the Apify account is out of credit")
-                if resp.status == 408:
-                    raise ApifyError(f"the {actor} search took longer than {timeout_secs}s")
-                if resp.status >= 400:
-                    detail = (await resp.text())[:200]
-                    raise ApifyError(f"Apify answered {resp.status}: {detail}")
-                items = await resp.json(content_type=None)
+        async with aiohttp.ClientSession(headers=headers,
+                                         timeout=aiohttp.ClientTimeout(total=timeout_secs + 15)) as session:
+            run = (await _call(session, "POST", f"/acts/{actor.replace('/', '~')}/runs", json=run_input,
+                               params={"waitForFinish": str(int(max(1, min(60, timeout_secs))))}))["data"]
+            # Apify holds each status call open up to 60s, returning as soon as the run ends.
+            while run["status"] in ("READY", "RUNNING") and (left := deadline - time.monotonic()) > 1:
+                run = (await _call(session, "GET", f"/actor-runs/{run['id']}",
+                                   params={"waitForFinish": str(int(min(60, left)))}))["data"]
+            finished = run["status"] == "SUCCEEDED"
+            if run["status"] in ("READY", "RUNNING"):
+                await _call(session, "POST", f"/actor-runs/{run['id']}/abort")  # stop paying for it
+            items = await _call(session, "GET", f"/datasets/{run['defaultDatasetId']}/items",
+                                params={"clean": "true", "format": "json", "limit": str(max_items)})
     except aiohttp.ClientError as exc:
         raise ApifyError(f"couldn't reach Apify ({type(exc).__name__})") from exc
     except asyncio.TimeoutError as exc:  # the builtin TimeoutError only covers this from Python 3.11
-        raise ApifyError(f"the {actor} search took longer than {timeout_secs}s") from exc
+        raise ApifyError(f"Apify didn't answer within {timeout_secs:.0f}s") from exc
 
     if not isinstance(items, list):
         raise ApifyError("Apify sent back something that isn't a list of results")
     items = [i for i in items if isinstance(i, dict) and not i.get("error")]
     if logger:
-        logger.info(f"apify {actor}: {len(items)} items in {time.monotonic() - started:.1f}s")
+        how = "" if finished else f" (stopped early, run was {run['status']})"
+        logger.info(f"apify {actor}: {len(items)} items in {time.monotonic() - started:.1f}s{how}")
     if not items:
-        raise ApifyError("the search came back empty")
-    _write_cache(cache, items)
+        raise ApifyError(f"the {actor.split('/')[-1]} search came back empty"
+                         + ("" if finished else f" within {timeout_secs:.0f}s"))
+    if finished:
+        _write_cache(cache, items)
     return items
