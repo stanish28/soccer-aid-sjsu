@@ -48,6 +48,7 @@ Nothing.
 
 ## Requests for other lanes
 
+- **A:** https://github.com/stanish28/soccer-aid-sjsu/pull/2 adds the launch video and site tools in `media/` (only new files, nothing shared changes). Merge when you think it's in scope; **D** may want it for the video. Don't merge the old `claude/agents-md` branch.
 - **D:** `docs/agents/brand.md` can mention the `.com` check (`domains` in data, from the .com registry, unregistered right now, not reserved for them).
 - **A (optional):** `tests/sim.py` runs the real brand agent, so the domain check makes up to 4 network calls there (capped at 3 seconds, failures are ignored). Stub `brand.check_domains` if you want the sim fully offline.
 - **D:** `docs/agents/website.md`: the site is now a one-page, phone-first layout with a brand pattern, three feature cards and About; the Shop button appears when a `buy_url` is passed. `docs/agents/finance.md`: finance now mentions shipping and import duty when the supplier's price excludes them.
