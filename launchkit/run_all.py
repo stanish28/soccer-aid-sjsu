@@ -3,15 +3,19 @@
     python -m launchkit.run_all                 all agents
     python -m launchkit.run_all orchestrator    just the ones you name
     python -m launchkit.run_all --addresses     print each agent's address and exit
+    python -m launchkit.run_all --setup         create or complete .env: asks for each key, typing stays hidden
     python -m launchkit.run_all --new-seeds     print eight fresh seed lines to paste into .env
     python -m launchkit.run_all --check         say what's set in .env and what's missing (never prints values)
 """
 
+import getpass
 import os
 import secrets
 import subprocess
 import sys
 import time
+
+from pathlib import Path
 
 from launchkit import config
 
@@ -43,8 +47,69 @@ def check() -> int:
     return 1 if blocking else 0
 
 
+# What --setup asks for: (variable, what to paste, required prefix or None)
+_KEYS = [
+    ("ASI1_API_KEY", "ASI:One API key (asi1.ai/developer)", None),
+    ("STRIPE_SECRET_KEY", "Stripe TEST secret key (starts with sk_test_)", "sk_test_"),
+    ("STRIPE_PUBLISHABLE_KEY", "Stripe TEST publishable key (starts with pk_test_)", "pk_test_"),
+    ("VERCEL_TOKEN", "Vercel token", None),
+    ("VERCEL_TEAM_ID", "Vercel team ID (only if the token belongs to a team; usually empty)", None),
+    ("APIFY_TOKEN", "Apify token", None),
+]
+
+
+def _read_env(path: Path) -> dict[str, str]:
+    values = {}
+    for line in path.read_text().splitlines() if path.is_file() else []:
+        if "=" in line and not line.lstrip().startswith("#"):
+            name, _, value = line.partition("=")
+            values[name.strip()] = value.strip().strip("'\"")
+    return values
+
+
+def setup(folder: Path, ask=getpass.getpass) -> Path:
+    """Create or complete .env. Keeps every value already there, makes missing seeds, asks for missing keys."""
+    env_path, example = folder / ".env", folder / ".env.example"
+    values = _read_env(env_path)
+    made = 0
+    for name in config.PORTS:
+        if not values.get(f"{name.upper()}_SEED"):
+            values[f"{name.upper()}_SEED"] = secrets.token_urlsafe(32)
+            made += 1
+    print(f"Seeds: made {made} new, kept {len(config.PORTS) - made}." if made else "Seeds: all eight already set, kept.")
+    values["LIVE_MODE"] = "false"
+    print("Paste each key and press Enter. What you paste stays hidden. Press Enter alone to skip one.\n")
+    for name, label, prefix in _KEYS:
+        if values.get(name):
+            print(f"  {name}: already set, kept.")
+            continue
+        while True:
+            value = ask(f"  {label}: ").strip()
+            if value and prefix and not value.startswith(prefix):
+                print(f"    That doesn't start with {prefix}, so I haven't saved it. This build only takes test keys.")
+                continue
+            break
+        values[name] = value
+    # Keep .env.example's layout and comments, fill in the values, then add anything else that was in .env.
+    lines, written = [], set()
+    for line in example.read_text().splitlines():
+        name = line.partition("=")[0].strip()
+        if "=" in line and not line.lstrip().startswith("#") and name in values:
+            line = f"{name}={values[name]}"
+            written.add(name)
+        lines.append(line)
+    lines += [f"{name}={value}" for name, value in values.items() if name not in written]
+    env_path.write_text("\n".join(lines) + "\n")
+    env_path.chmod(0o600)
+    print(f"\nSaved {env_path}. It is in .gitignore and readable only by you.")
+    return env_path
+
+
 def main() -> None:
     args = sys.argv[1:]
+    if args == ["--setup"]:
+        setup(Path(__file__).resolve().parent.parent)
+        raise SystemExit(subprocess.call([sys.executable, "-m", "launchkit.run_all", "--check"]))
     if args == ["--new-seeds"]:
         for name in config.PORTS:
             print(f"{name.upper()}_SEED={secrets.token_urlsafe(32)}")

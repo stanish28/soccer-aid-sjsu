@@ -136,3 +136,30 @@ def test_kit_payment_verification_reads_real_stripe_objects(monkeypatch):
     for change in ({"payment_status": "unpaid"}, {"amount_total": 100}, {"livemode": True}, {"metadata": {}}):
         monkeypatch.setattr(stripe.checkout.Session, "retrieve", fake_retrieve({**session, **change}))
         assert stripe_kit.verify_paid("cs_test_1", "job1") is False, change
+
+
+def test_env_setup_keeps_existing_values_and_refuses_live_keys(tmp_path, capsys):
+    import shutil
+    from pathlib import Path
+
+    from launchkit import run_all
+
+    shutil.copy(Path(run_all.__file__).resolve().parent.parent / ".env.example", tmp_path / ".env.example")
+    (tmp_path / ".env").write_text("ORCHESTRATOR_SEED=keep-me\nMY_OWN_SETTING=1\nAPIFY_TOKEN=apify_kept\n")
+    answers = iter(["asi-key", "sk_live_nope", "sk_test_good", "pk_test_good", "vercel-token", ""])
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        return next(answers)
+
+    env = run_all._read_env(run_all.setup(tmp_path, ask=ask))
+    assert env["ORCHESTRATOR_SEED"] == "keep-me" and env["MY_OWN_SETTING"] == "1" and env["APIFY_TOKEN"] == "apify_kept"
+    assert len(env["MARKET_SEED"]) > 30 and len({env[f"{n.upper()}_SEED"] for n in run_all.config.PORTS}) == 8
+    assert env["STRIPE_SECRET_KEY"] == "sk_test_good" and env["STRIPE_PUBLISHABLE_KEY"] == "pk_test_good"
+    assert env["ASI1_API_KEY"] == "asi-key" and env["VERCEL_TOKEN"] == "vercel-token" and env["VERCEL_TEAM_ID"] == ""
+    assert env["LIVE_MODE"] == "false"
+    assert not any("Apify" in prompt for prompt in asked)                      # already set, so never asked
+    out = capsys.readouterr().out
+    assert "sk_live" not in out and "sk_test_good" not in out and "asi-key" not in out   # nothing typed is echoed
+    assert (tmp_path / ".env").stat().st_mode & 0o077 == 0

@@ -32,6 +32,8 @@ Nothing.
 
 ## Requests for other lanes
 
+- **D:** new command for the README's run steps: `python -m launchkit.run_all --setup` creates or completes `.env`. It makes missing seeds, asks for each key with hidden input, keeps what's already there, refuses a Stripe key that isn't a test key, then runs `--check`. It can replace the "copy `.env.example` and fill it in" step.
+- **B (small):** `launchkit/tools/apify.py` opens its two `aiohttp.ClientSession`s without `trust_env=True`, so it can't reach Apify from behind a proxy (cloud sessions; a laptop is fine). `vercel.py` and `brand.py` already pass it. Please add it to both.
 - **Everyone:** the demo line is now **"I want to sell custom printed tote bags in San Jose with $2,000"**. "Handmade" didn't fit a $0.69 Alibaba blank; buying blanks and printing on them is the honest model.
 - **B:** run the new line once through `supplier` and `market` to check the results still make sense ("custom" and "printed" may get stripped from the search term) and to warm the cache.
 - **D:** update the examples in `docs/agent_readme.md` and `docs/agents/*.md` to the new demo line. The orchestrator's display name is now `LaunchKit` (handle `@launchkit`), so the pages should call it that.
@@ -63,6 +65,8 @@ Nothing.
 - **D:** `run_all` restarts an agent that crashes, and gives up on one that dies three times right after starting.
 
 ## Notes for everyone
+
+**The whole kit ran for real, end to end, at 9:05 PM** (every specialist's `run()` in dependency order, live services, the demo line): market 14s, supplier 22s, brand 4s, finance instant, website 9s with a real Vercel deploy, social 11s. **33.5 seconds in total**, all six contracts pass. Etsy price about $13, Alibaba $0.69 at 100 units, break-even after 6 sales. The site looks good on a phone and the feature cards animate in on scroll. What is still untested is only the chat inside ASI:One.
 
 **Stripe verified for real (test mode):** kit checkout creation and the Buy link. Two bugs fixed in `stripe_kit.py` on the way: Stripe's 2026 API dropped `payment_method_types` and renamed `ui_mode` "embedded" to "embedded_page", and the current `stripe` library returns metadata as an object with no `.get()`, which would have made every paid kit fail verification.
 
