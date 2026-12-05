@@ -17,8 +17,9 @@ from launchkit.worker import make_worker
 
 _SYSTEM = (
     "Write landing page copy for a new small brand. Return "
-    '{"headline": str, "subhead": str, "features": [{"title": str, "text": str}] (exactly 3), "about": str}. '
+    '{"headline": str, "subhead": str, "features": [{"title": str, "text": str}] (exactly 3), "product": str, "about": str}. '
     "Headline: at most 8 words. Subhead: one sentence. Feature titles: 2 to 4 words; feature text: one sentence. "
+    "Product: one sentence for the shop card saying what the product is and who it is for. "
     "About: two or three sentences. Plain, warm, specific, no hype. "
     "Use only facts given here. Do not invent materials, production methods, staff, a workshop, shipping terms, "
     "awards, reviews, customer counts or prices. When unsure, write about who the product is for and how it is used."
@@ -118,7 +119,73 @@ def _text(value, fallback: str) -> str:
     return value or fallback
 
 
-def render(brief: Brief, brand: dict, copy: dict, buy_url: str = "") -> str:
+_CRAFTS = (("print", "print"), ("embroider", "embroider"), ("engrav", "engrave"))
+
+
+def _price(value) -> str:
+    """'$12.99' for a real positive price, '' for anything else."""
+    try:
+        amount = float(value)
+    except (TypeError, ValueError):
+        return ""
+    return f"${amount:,.2f}" if 0 < amount < 100_000 else ""
+
+
+def _steps(product: str) -> str:
+    """How a custom order works, only for products the founder personalises (printed, embroidered, engraved)."""
+    verb = next((v for key, v in _CRAFTS if key in product.lower()), "")
+    if not verb:
+        return ""
+    steps = [("Choose your design", "Pick the artwork, words or logo you want on it."),
+             (f"We {verb} it", f"Your design is {verb}{'d' if verb.endswith('e') else 'ed'} onto your {_noun(product)}."),
+             ("Carry it everywhere", "Yours to use every day.")]
+    items = "".join(f"<li><b>{i}</b><h3>{html.escape(t)}</h3><p>{html.escape(x)}</p></li>"
+                    for i, (t, x) in enumerate(steps, 1))
+    return ('<section class="how" aria-labelledby="how"><h2 id="how" data-p>How it works</h2>'
+            f'<ol class="cards steps">{items}</ol></section>')
+
+
+def _noun(product: str) -> str:
+    """'custom printed tote bags' -> 'tote bag'."""
+    words = re.findall(r"[A-Za-z]+", product.lower())[-2:] or ["order"]
+    if words[-1].endswith("s") and not words[-1].endswith("ss") and len(words[-1]) > 3:
+        words[-1] = words[-1][:-1]
+    return " ".join(words)
+
+
+def _thumb(product: str, initials: str, colors: dict) -> str:
+    """A tote bag drawn in the brand colours with the initials printed on it, or the initials alone."""
+    e = html.escape
+    if not re.search(r"\b(tote|bag)", product.lower()):
+        return f'<div class="thumb" aria-hidden="true">{e(initials)}</div>'
+    a, ink, on = colors["accent"], colors["ink"], colors["on_accent"]
+    return ('<div class="thumb bag" aria-hidden="true"><svg viewBox="0 0 200 200">'
+            f'<path d="M70 70 C70 22 130 22 130 70" fill="none" stroke="{ink}" stroke-width="9" stroke-linecap="round"/>'
+            f'<path d="M84 70 C84 40 116 40 116 70" fill="none" stroke="{ink}" stroke-opacity=".35" stroke-width="5"/>'
+            f'<path d="M42 66 H158 L170 180 H30 Z" fill="{a}"/>'
+            f'<path d="M42 66 H158 L160 84 H40 Z" fill="{ink}" fill-opacity=".12"/>'
+            f'<text x="100" y="140" text-anchor="middle" font-family="ui-sans-serif, system-ui, Arial" font-weight="800" '
+            f'font-size="44" letter-spacing="-2" fill="{on}">{e(initials)}</text></svg></div>')
+
+
+def _shop(brief: Brief, name: str, copy: dict, buy_url: str, price: str, product_name: str, colors: dict) -> str:
+    e = html.escape
+    title = _text(product_name, brief.product.capitalize())
+    text = _text(copy.get("product"), f"{brief.product.capitalize()} from {brief.location}.")
+    if buy_url.startswith("https://") and price:
+        action = (f'<span class="price">{e(price)}</span>'
+                  f'<a class="cta" href="{e(buy_url)}" rel="noopener">Buy now <span aria-hidden="true">→</span></a>')
+    elif buy_url.startswith("https://"):
+        action = f'<a class="cta" href="{e(buy_url)}" rel="noopener">Buy now <span aria-hidden="true">→</span></a>'
+    else:
+        action = '<span class="price soon-price">Price coming soon</span>'
+    return ('<section class="shop" aria-labelledby="shop"><h2 id="shop" data-p>Shop</h2>'
+            f'<article class="product" data-p>{_thumb(brief.product, _initials(name), colors)}'
+            f'<div class="info"><p class="kicker">{e(brief.product)}</p><h3>{e(title)}</h3><p>{e(text)}</p>'
+            f'<div class="buy">{action}</div></div></article></section>')
+
+
+def render(brief: Brief, brand: dict, copy: dict, buy_url: str = "", price_usd=None, product_name: str = "") -> str:
     """The finished page. Every value from a model, another agent or the founder is escaped."""
     e = html.escape
     colors = palette(brand.get("colors"))
@@ -143,7 +210,8 @@ def render(brief: Brief, brand: dict, copy: dict, buy_url: str = "") -> str:
         headline=e(_text(copy.get("headline"), tagline)), subhead=e(subhead),
         about=e(_text(copy.get("about"), f"{name} is a new {brief.product} brand from {brief.location}.")),
         description=e(subhead), features="".join(features), cta=cta, initials=e(initials),
-        art=_art(name, colors), ring=ring, ring_radius=ring_radius, favicon=_favicon(initials, colors), year=datetime.date.today().year, **colors,
+        shop=_shop(brief, name, copy, buy_url, _price(price_usd), str(product_name or ""), colors),
+        steps=_steps(brief.product), art=_art(name, colors), ring=ring, ring_radius=ring_radius, favicon=_favicon(initials, colors), year=datetime.date.today().year, **colors,
     )
 
 
@@ -158,7 +226,8 @@ async def run(ctx: Context, brief: Brief, inputs: dict) -> tuple[str, dict]:
     if not isinstance(copy, dict) or not copy.get("headline") or not any(
             isinstance(f, dict) and f.get("title") for f in copy.get("features") or []):
         raise RuntimeError("the model didn't write the page copy, so no site was published")
-    page = render(brief, brand, copy, buy_url=str(inputs.get("buy_url") or ""))
+    page = render(brief, brand, copy, buy_url=str(inputs.get("buy_url") or ""),
+                  price_usd=inputs.get("buy_price_usd"), product_name=str(inputs.get("buy_name") or ""))
     if not vercel.configured():
         return "Your site is written but not online yet (no VERCEL_TOKEN on this deployment).", {"url": "", "html": page}
     url = await vercel.deploy_site(brand.get("name") or brief.product, page)
