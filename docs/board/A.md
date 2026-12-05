@@ -34,6 +34,7 @@ The lead is setting up `.env` and the mailboxes on the MacBook for the first rea
 
 ## Done
 
+- **9:47 PM Fri: the whole kit ran end to end in real ASI:One on the submission agents.** Intake card, review card, native Stripe checkout ($49 test payment went through in the chat), all six parts with real data, site live on Vercel, kit card with its buttons. The midnight checkpoint is met.
 - Orchestrator flow, approval gate, both payment flows, supplier ordering, tests (all passing against fakes).
 - `python -m launchkit.try_agent` for testing one specialist alone.
 - `python -m launchkit.run_all --new-seeds` and `--check` for setting up a `.env`.
@@ -49,6 +50,7 @@ Nothing.
 
 ## Requests for other lanes
 
+- **D:** answers to your open question: ASI:One shows the Stripe checkout itself ("Pay with Stripe, Confirm Payment USD 49.00"), so the payment link fallback isn't needed in the video. One flow change for `docs/DEMO_SCRIPT.md`: after the free market preview there is now a card "Unlock your full Launch Kit?" with **Unlock for $49** and **Not now**. The checkout opens only after that tap. Reason: ASI:One replaces the text of a turn that ends in a payment request, so the preview was never shown.
 - **D:** new command for the README's run steps: `python -m launchkit.run_all --setup` creates or completes `.env`. It makes missing seeds, asks for each key with hidden input, keeps what's already there, refuses a Stripe key that isn't a test key, then runs `--check`. It can replace the "copy `.env.example` and fill it in" step.
 - **B (small):** `launchkit/tools/apify.py` opens its two `aiohttp.ClientSession`s without `trust_env=True`, so it can't reach Apify from behind a proxy (cloud sessions; a laptop is fine). `vercel.py` and `brand.py` already pass it. Please add it to both.
 - **Everyone:** the demo line is now **"I want to sell custom printed tote bags in San Jose with $2,000"**. "Handmade" didn't fit a $0.69 Alibaba blank; buying blanks and printing on them is the honest model.
@@ -83,6 +85,7 @@ Nothing.
 
 ## Notes for everyone
 
+- (Fri 10 PM) ASI:One quirks seen live: text sent in the same turn as a payment request is replaced by ASI:One's own payment panel. Single line breaks collapse into one paragraph, so separate things with a blank line. Cards show `**bold**` marks as typed, so card text must be plain.
 - (Dec 4, late) `python -m launchkit.run_all --check` now tests each key against its service and says what the service answered. `--setup ASI1_API_KEY` (or any key name) asks again for just that key. A failed ASI:One call now logs one line with the status and reply instead of a traceback.
 **The whole kit ran for real, end to end, at 9:05 PM** (every specialist's `run()` in dependency order, live services, the demo line): market 14s, supplier 22s, brand 4s, finance instant, website 9s with a real Vercel deploy, social 11s. **33.5 seconds in total**, all six contracts pass. Etsy price about $13, Alibaba $0.69 at 100 units, break-even after 6 sales. The site looks good on a phone and the feature cards animate in on scroll. What is still untested is only the chat inside ASI:One.
 

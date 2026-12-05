@@ -1,6 +1,6 @@
 """The Orchestrator: the only agent the founder talks to in ASI:One.
 
-Stages: new -> intake -> review -> preview -> awaiting_payment -> working -> ready.
+Stages: new -> intake -> review -> preview -> offer -> awaiting_payment -> working -> ready.
 It asks, confirms, hands work to the specialists, and runs actions only after an approval card.
 """
 
@@ -67,6 +67,8 @@ _LOG = re.compile(r"what have you done|action log|what did you do")
 _DEAL = re.compile(r"\b(supplier quote|get a quote|negotiat\w*|order from)\b")
 _PAID = re.compile(r"\bpaid\b|\bpayment (is |went )?(done|through|complete\w*)\b")
 _PAY_PAGE = re.compile(r"\b(link|page)\b|not? (show|see|load|appear|work)|n't (show|see|load|appear|work)|nothing (show|appear|happen)")
+_UNLOCK = re.compile(r"\b(unlock\w*|pay|buy|purchase|checkout|retry|full (launch )?kit)\b")
+_LATER = re.compile(r"\b(not now|later|maybe)\b")
 _MENTION = re.compile(r"^\s*(@[\w.-]+[\s,:]*)+")  # "@launchkit I want to sell..." must not put the mention in the brief
 _BUY_OFF = re.compile(r"\b(turn|switch)\w* off\b.*\bbuy link\b|\b(remove|disable|deactivate)\b.*\bbuy link\b")
 _BUY = re.compile(r"\b(buy link|buy button|payment link|take payments|checkout link)\b")
@@ -195,7 +197,8 @@ async def deliver_kit(ctx: Context, user: str, st: dict) -> None:
     sections = [(LABELS[task], section_text(st, task)) for task in LABELS]
     website_url = (st["results"]["website"]["data"] or {}).get("url", "") if st["results"]["website"]["ok"] else ""
     done = sum(1 for task in PLAN if st["results"][task]["ok"])
-    plain = "\n".join(f"**{title}**: {body}" for title, body in sections)
+    # Each part was posted as it landed and the card repeats them all, so the text stays short.
+    plain = f"Your site is live: {website_url}\n\n" if website_url else ""
     link = st.get("buy_link") or {}
     buy_url = link.get("url", "") if link.get("active") else ""
     # Offer the Buy link only when it could work: Stripe is set up and the kit has a price.
@@ -204,9 +207,9 @@ async def deliver_kit(ctx: Context, user: str, st: dict) -> None:
     if can_sell:
         hint += ", **create a buy link** to take payments"
     elif buy_url:
-        plain += f"\n**Buy link**: {buy_url}"
+        plain += f"Your Buy link: {buy_url}\n\n"
     await ctx.send(user, cards.card_message(
-        f"Your Launch Kit is ready ({done} of {len(PLAN)} parts finished).\n{plain}\n"
+        f"Your Launch Kit is ready ({done} of {len(PLAN)} parts finished). It's all in the card below.\n\n{plain}"
         f"{hint}, or **what have you done so far?** for the action log.",
         "custom", cards.launch_kit(brief, sections, website_url, can_sell=can_sell, buy_url=buy_url)))
 
@@ -234,17 +237,26 @@ async def offer_kit(ctx: Context, user: str, st: dict, preview: TaskResult) -> N
         await say(ctx, user, f"{lead}\nPayments aren't set up on this deployment, so I'm building your "
                              "full Launch Kit now at no charge.")
         return
+    # The checkout is its own step: ASI:One replaces the text of a turn that ends in a payment request,
+    # so a preview sent together with the checkout never reaches the founder.
+    st["stage"] = "offer"
+    await ctx.send(user, cards.card_message(
+        f"{lead}\n\nThe full Launch Kit (suppliers, finances, brand, website, social kit) is "
+        f"${config.KIT_PRICE_USD:,.0f}, one time. Reply **unlock** and I'll open the checkout.",
+        "review", cards.kit_offer(config.KIT_PRICE_USD, test_mode=not config.LIVE_MODE)))
+
+
+async def open_checkout(ctx: Context, user: str, st: dict) -> None:
     try:
         checkout = await asyncio.to_thread(
             stripe_kit.create_checkout, user, st["job_id"], f"Launch Kit for {st['brief']['product']}")
     except Exception as exc:
         ctx.logger.exception("could not create the Stripe checkout")
         st["stage"] = "payment_failed"
-        await say(ctx, user, f"{lead}\nI couldn't open the checkout ({exc}). Reply **retry** to try again.")
+        await say(ctx, user, f"I couldn't open the checkout ({exc}). Reply **retry** to try again.")
         return
     st.update(checkout=checkout, stage="awaiting_payment")
-    await say(ctx, user, f"{lead}\nThe full Launch Kit (suppliers, finances, brand, website, social kit) "
-                         f"is ${config.KIT_PRICE_USD:,.0f}. Pay below and I'll start right away. "
+    await say(ctx, user, f"Opening the ${config.KIT_PRICE_USD:,.0f} checkout. I'll start as soon as it's paid. "
                          "If no checkout shows up, say **payment link**.")
     await ctx.send(user, kit_payment_request(ctx, st))
 
@@ -547,6 +559,24 @@ async def stage_preview(ctx, user, st, text, sel, low):
     await say(ctx, user, "Still working on your market preview. I'll post it here as soon as it's back.")
 
 
+async def stage_offer(ctx, user, st, text, sel, low):
+    action = sel.get("action", "")
+    if action == "decline_kit" or (not action and (says_no(low) or _LATER.search(low))):
+        await say(ctx, user, "No problem, nothing was charged. Your free preview stays above. "
+                             "Say **unlock** whenever you want the full Launch Kit.")
+    elif action == "unlock_kit" or says_yes(low) or _UNLOCK.search(low):
+        await open_checkout(ctx, user, st)
+    else:
+        await show_offer(ctx, user, st)
+
+
+async def show_offer(ctx, user, st):
+    preview = st["results"][PREVIEW_TASK]
+    st["stage"] = "preview"
+    await offer_kit(ctx, user, st, TaskResult(job_id=st["job_id"], task=PREVIEW_TASK, ok=preview["ok"],
+                                              summary=preview["summary"], error=preview["error"]))
+
+
 async def stage_awaiting_payment(ctx, user, st, text, sel, low):
     if _PAID.search(low):
         await check_kit_payment(ctx, user, st)
@@ -559,11 +589,7 @@ async def stage_awaiting_payment(ctx, user, st, text, sel, low):
 
 
 async def stage_payment_failed(ctx, user, st, text, sel, low):
-    preview = st["results"][PREVIEW_TASK]
-    st["stage"] = "preview"
-    await offer_kit(ctx, user, st, TaskResult(job_id=st["job_id"], task=PREVIEW_TASK, ok=preview["ok"],
-                                              summary=preview["summary"], error=preview["error"]))
-    await advance(ctx, user, st)
+    await open_checkout(ctx, user, st)
 
 
 async def stage_working(ctx, user, st, text, sel, low):
@@ -601,6 +627,7 @@ STAGES = {
     "intake": stage_intake,
     "review": stage_review,
     "preview": stage_preview,
+    "offer": stage_offer,
     "awaiting_payment": stage_awaiting_payment,
     "payment_failed": stage_payment_failed,
     "working": stage_working,

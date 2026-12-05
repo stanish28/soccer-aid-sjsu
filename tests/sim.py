@@ -154,9 +154,17 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
             fail(f"review card wrong: {rows}")
         seen["step"] = 3
         await send(ctx, "The user confirmed the brief.")  # planner-style prose instead of JSON
+    elif step == 3 and kind == "review" and payload["title"].startswith("Unlock"):
+        # The free preview and the price come first; the checkout opens only when the founder asks.
+        rows = {r["label"]: r["value"] for r in payload["summary_rows"]}
+        if "Free preview of your market" not in text or rows.get("Price") != "$49, one time" or "test mode" not in rows.get("Paid with", ""):
+            fail(f"kit offer wrong: {text!r} {rows}")
+        seen["offer"] = text
+        seen["step"] = 3.05
+        await send(ctx, "Unlock for $49" if SCENARIO == "page" else json.dumps(payload["approve_cta"]["selection"]))
     elif step == 3 and SCENARIO == "free" and "at no charge" in text:
         seen["step"] = 4
-    elif step == 3 and SCENARIO == "page" and "checkout.stripe.com/c/pay/cs_test_page" in text:
+    elif step == 3.05 and SCENARIO == "page" and "checkout.stripe.com/c/pay/cs_test_page" in text:
         seen["page_offer"] = text
         seen["step"] = 3.1
         await send(ctx, "paid")  # claims to have paid before paying; Stripe disagrees
@@ -168,7 +176,7 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
     elif step == 3.2 and "Payment received" in text:
         seen["step"] = 4
     elif step == 4 and kind == "custom" and payload["root"]["title"] == "Your Launch Kit":
-        seen["kit"] = text
+        seen["kit"] = text + "\n" + "\n".join(c.get("value", "") for c in payload["root"]["children"] if c["type"] == "text")
         seen["kit_buttons"] = [c["label"] for c in payload["root"]["children"][-1]["children"]]
         seen["step"] = 5
         await send(ctx, json.dumps({"action": "start_deal"}))
@@ -210,7 +218,7 @@ async def on_message(ctx: Context, sender: str, msg: ChatMessage):
 
 @pay.on_message(RequestPayment)
 async def on_request(ctx: Context, sender: str, msg: RequestPayment):
-    if seen["step"] != 3 or SCENARIO == "free":
+    if seen["step"] != 3.05 or SCENARIO == "free":
         fail("unexpected payment request")
     if SCENARIO == "page":  # the chat client never shows the checkout, so the founder asks for a link
         await send(ctx, "the checkout isn't showing up")
@@ -245,7 +253,8 @@ def finish():
         "kit has brand": "Willow Tote" in kit,
         "kit reports the site": ("Your site is live: https://willow-tote.vercel.app" if SCENARIO == "paid"
                                  else "not online yet") in kit,
-        "kit reports the silent agent": "**Social kit**: Not available (timed out)" in kit,
+        "kit reports the silent agent": "Not available (timed out)" in kit,
+        "kit text is short": len(seen["kit"].split("\n")[0]) < 120 and "**" not in kit.split("action log.")[-1],
         "kit counts finished parts": "5 of 6 parts finished" in kit,
         "approval shows negotiated price": approval["Unit price"].startswith("$6.48 (first quote $6.82, saves $34.00)"),
         "approval shows deposit": approval["Deposit due now"] == "$194.40 (30%)" and approval["Order total"] == "$648.00",
@@ -257,6 +266,8 @@ def finish():
         "log has deposit": "Paid the $194.40 deposit" in log,
         "log has verification": "Verified the order" in log,
     }
+    if SCENARIO != "free":
+        checks["preview and price shown before any checkout"] = "Free preview of your market" in seen.get("offer", "")
     if SCENARIO == "paid":
         checks["kit payment requested"] = seen["request"] == {"amount": "49.00", "method": "stripe", "stripe_id": "cs_test_good"}
         checks["foreign checkout refused"] = seen["cancelled"] == ["cs_test_someone_elses"]

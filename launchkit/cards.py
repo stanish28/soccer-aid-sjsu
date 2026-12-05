@@ -103,6 +103,21 @@ def brief_review(brief: Brief) -> dict:
     }
 
 
+def kit_offer(price_usd: float, test_mode: bool = True) -> dict:
+    """Shown under the free market preview. The Stripe checkout opens only after the founder asks for it."""
+    price = f"${price_usd:,.0f}"
+    return {
+        "title": "Unlock your full Launch Kit?",
+        "summary_rows": [
+            {"label": "You get", "value": "Suppliers, finances, brand, a live website, social kit"},
+            {"label": "Price", "value": f"{price}, one time"},
+            {"label": "Paid with", "value": "Stripe" + (" (test mode, no real money moves)" if test_mode else "")},
+        ],
+        "approve_cta": {"label": f"Unlock for {price}", "primary": True, "selection": {"action": "unlock_kit"}},
+        "reject_cta": {"label": "Not now", "selection": {"action": "decline_kit"}},
+    }
+
+
 def approval(action_id: str, title: str, rows: list[tuple[str, str]], approve_label: str = "Approve") -> dict:
     """The one card every money or legal action goes through."""
     return {
@@ -119,7 +134,7 @@ def launch_kit(brief: Brief, sections: list[tuple[str, str]], website_url: str =
     children: list[dict] = []
     for title, body in sections:
         children.append({"type": "heading", "value": title, "level": 3})
-        children.append({"type": "text", "value": body})
+        children.append({"type": "text", "value": body.replace("**", "")})  # cards show markdown marks as typed
         children.append({"type": "divider"})
     buttons: list[dict] = []
     if website_url:
