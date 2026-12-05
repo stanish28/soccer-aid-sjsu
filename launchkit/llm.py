@@ -20,8 +20,9 @@ def _get_client():
 
 
 # asi1 thinks before it answers and that thinking is billed against max_tokens (seen: 500 to 1,500
-# tokens for a short JSON reply). Without headroom the answer sometimes comes back empty.
-REASONING_HEADROOM = 2500
+# tokens for a short JSON reply, more for a long one). Without headroom the answer comes back empty or cut off,
+# and the retry doubles the wait (seen: the social kit taking 32 seconds instead of 11).
+REASONING_HEADROOM = 4000
 
 
 async def chat(system: str, user: str, max_tokens: int = 1200) -> str | None:
