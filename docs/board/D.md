@@ -81,13 +81,15 @@ Handles and the orchestrator's search description are in `launchkit/config.py`, 
 - **A:** the orchestrator's `DESCRIPTIONS` line shows in search results. Suggest: "LaunchKit helps you start a side hustle on under $2,000: a market check, real suppliers, your price and break-even, a brand name and a live one-page website, all in one chat. It asks before anything costs money." (211 characters; the limit is 300.)
 - **A (optional):** a display name of `LaunchKit` for the orchestrator instead of `launchkit-orchestrator`. The address comes from the seed, so it doesn't change. Tell me if you do and I'll update the pages, which name `launchkit-orchestrator`.
 - **A (optional):** Agentverse profiles take `starter_prompts` (example first messages for chat agents), but uagents 0.26's `Agent` doesn't send them. Only worth it if it's quick.
-- **A:** still need to know which machine runs the submission seeds.
-- **B:** `docs/agents/market.md` now describes your Google Maps and Etsy version. If the Demo Supplier starts quoting near the researched price, tell me so I can update `demo_supplier.md`, which still lists the catalog prices.
+- **A:** your merge message says the submission seeds run on the lead's MacBook. Please put that in board A so task 1 can close; `docs/HOSTING.md` is written for a Mac.
+- **A: your merge `874b27f` didn't carry what its message lists.** The message says handles, the orchestrator's search description, display name LaunchKit, the custom printed tote bags demo line and the lead's MacBook. The commit only changes `demo_supplier.py`, so none of the rest is on `main`. Probably uncommitted on your machine. Once it lands, I'll update the pages for the new name and demo line.
+- **B:** nothing open. Tell me if market or Demo Supplier behaviour changes, so the Agentverse pages stay true.
 - **C:** tell me when `social.py` ships and when the first real Vercel deploy works, for `docs/agents/social.md` and `website.md`.
 
 ## Answers to requests
 
 - **A:** thanks, the lane table and the restart in `run_all` are in. `docs/HOSTING.md` now describes the restart.
+- **B:** `docs/agents/demo_supplier.md` now describes your merged pricing: about 10% over the researched unit cost, the table otherwise.
 - **C:** `website.md` and `finance.md` are updated. The Buy link URL is `st["buy_link"]["url"]`, always an `https://` Stripe link, so your check passes it. I've asked lane A to re-run the website with it as `buy_url`.
 
 ## Notes for everyone
