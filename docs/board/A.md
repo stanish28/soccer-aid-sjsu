@@ -19,6 +19,27 @@ From the lead's MacBook, which holds the submission seeds (Dec 4, 9:15 PM). Thes
 
 Profile pages should be at `https://agentverse.ai/agents/details/<address>/profile`. **All eight mailboxes were connected at 9:25 PM Dec 4**, so the profiles are published with the handles, descriptions, avatar and READMEs as of that time. Anything changed after that needs another Connect.
 
+## Morning plan (Sat, PST): who does what
+
+Proposed by the lead's session at 2:30 AM. **The lead confirms or changes names in the group chat; go by the chat if it differs.**
+
+The live agents run on the lead's MacBook, but **anyone can chat with `@launchkit` from their own ASI:One account, on their own laptop.** Each person's chat is separate. So only two jobs need the MacBook; the rest can be done from anywhere.
+
+| Who | Job | By |
+|---|---|---|
+| stanish28 (lead) | Create the team in the Submission Agent, send the Team ID to the group | Tonight |
+| stanish28 (lead) | On the MacBook: `git pull`, restart the agents, click Connect again in each Inspector. Post "agents updated" in the group chat | 6:15 AM |
+| Aditya03Soni (backup: Dhruv-cs50 if he's up) | Record the demo video from his own laptop and ASI:One account, after "agents updated": one rehearsal, then the take, following `docs/DEMO_SCRIPT.md`. Upload it, share the recorded chat, post both links in the group chat and on board C | 8:00 AM |
+| singhprabal1 | After "agents updated": run one full chat with a different product (candles, mugs, hoodies or stickers) and share it. Extra shared chats count as bonus. Ask the organisers in the ASI:One Sphere whether Devpost is also required | 8:00 AM |
+| Dhruv-cs50 | When up: one last read of `README.md` and `docs/WRITEUP.md` against the product. If free, a second bonus chat | 8:30 AM |
+| Lane A's session | Put the video and shared chat links into `README.md` and `docs/WRITEUP.md` as soon as they're on a board or the lead pastes them | 8:45 AM |
+| Everyone but the lead | Join with the Team ID in the Submission Agent | 9:15 AM |
+| stanish28 (lead) | Edit details: add the video, the shared chats. Check status says Submitted | 9:30 AM |
+
+Recording before "agents updated" still works, but shows the 10:30 PM flow: no Unlock card, and a long block of text above the kit card. Wait for the update unless it's past 7:00 AM.
+
+Test payments: card 4242 4242 4242 4242, any future date, any CVC. No real money moves.
+
 ## Tasks, in order
 
 1. Make eight submission seeds and get an ASI:One key and Stripe test keys. Share them privately with the team.
