@@ -10,6 +10,7 @@ at the minimum order, before shipping. Nothing is invented: no usable listing me
   moq: int               # its minimum order; Finance and the supplier deal use it
 """
 
+import math
 import re
 
 from uagents import Context
@@ -23,7 +24,7 @@ LISTINGS = 20         # one search page is 40; 20 keeps it fast and cheap
 SHOW = 5              # suppliers handed on to the founder
 FIRST_ORDER_SHARE = 0.6  # leave 40% of the budget for shipping, site, packaging and ads
 # Words that describe how the founder sells, not what a factory makes.
-_NOT_WHOLESALE = re.compile(r"\b(handmade|hand[- ]made|homemade|artisan(al)?|local|small[- ]batch|"
+_NOT_WHOLESALE = re.compile(r"\b(hand[- ]?(?:made|poured|crafted|sewn|knit|painted)|homemade|artisan(al)?|local|small[- ]batch|"
                             r"custom(ized)?|personali[sz]ed|my|own|brand(ed)?|sell(ing)?)\b", re.I)
 # Minimum orders counted in things you can sell one at a time.
 _COUNTABLE = re.compile(r"piece|pc|set|bag|unit|pair|box|bottle|dozen|roll|sheet|item|card|pack", re.I)
@@ -97,13 +98,24 @@ def _trusted(s: dict) -> bool:
             or s["years_on_alibaba"] >= 3)
 
 
+def track_record(s: dict) -> float:
+    """How much buyers have trusted this supplier: rating weighted by how many reviews, plus years.
+
+    The cheapest listing is usually a promo giveaway (a $0.16 non-woven bag when you asked for
+    canvas totes), so a long, well-reviewed record beats the lowest price.
+    """
+    reviews = (s["review_score"] or 0) * math.log1p(s["review_count"])
+    return reviews + min(s["years_on_alibaba"], 10) * 0.5 + (2 if s["verified"] else 0)
+
+
 def rank(suppliers: list[dict], budget: float) -> list[dict]:
-    """Best first: fits the budget, then trustworthy, then cheapest per unit, then smallest order."""
+    """Best first: fits the budget, then trustworthy, then best track record, then cheapest per unit."""
     limit = budget * FIRST_ORDER_SHARE
     seen, unique = set(), []
-    for s in suppliers:  # one row per supplier: their cheapest fitting listing wins after sorting
+    for s in suppliers:
         s["fits_budget"] = s["first_order_usd"] <= limit
-    for s in sorted(suppliers, key=lambda s: (not s["fits_budget"], not _trusted(s), s["unit_cost_usd"], s["moq"])):
+    key = lambda s: (not s["fits_budget"], not _trusted(s), -track_record(s), s["unit_cost_usd"])  # noqa: E731
+    for s in sorted(suppliers, key=key):  # one row per supplier: their best listing
         if s["name"].lower() not in seen:
             seen.add(s["name"].lower())
             unique.append(s)
@@ -112,7 +124,10 @@ def rank(suppliers: list[dict], budget: float) -> list[dict]:
 
 def summarize(best: dict, count: int, budget: float) -> str:
     where = f" in {best['country']}" if best.get("country") else ""
-    trust = " (verified)" if best["verified"] else ""
+    trust = [w for w in ("verified" if best["verified"] else "",
+                         f"{best['review_score']:.1f} stars from {best['review_count']} reviews"
+                         if best["review_count"] else "") if w]
+    trust = f" ({', '.join(trust)})" if trust else ""
     first = (f"First order: {best['moq']} units for about ${best['first_order_usd']:,.0f} before shipping"
              + ("." if best["fits_budget"] else f", which is more of your ${budget:,.0f} than I'd spend on stock. "
                 "Ask them for a smaller trial order."))

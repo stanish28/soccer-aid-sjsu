@@ -18,20 +18,17 @@ python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
 
 ## Now
 
-Task 1 needs one live run: `try_agent supplier` against real Apify data as soon as there's an `APIFY_TOKEN` in my `.env`. Then task 2, `market.py`.
+Task 2: `market.py`, real local competitors, a suggested price and a trend, in under 30 seconds.
 
 ## Done
 
 - `launchkit/tools/apify.py`: `run_actor(actor, input)` runs any Apify actor over plain HTTP (`aiohttp`, no new package) and returns its dataset items. It caches results for 24h in the temp dir, keyed by actor and input (`LAUNCHKIT_CACHE_HOURS=0` turns the cache off), and raises `ApifyError` when there's no token, an HTTP error, a timeout or no results.
-- `launchkit/agents/supplier.py`: Alibaba listings via `piotrv1001/alibaba-listings-scraper`, 20 per search, about $0.06. It strips words like "handmade" and "custom" from the search term. The unit cost is the top of Alibaba's price range, the usual price at the minimum order, before shipping. It drops machinery and listings sold by the kilo or metre. The pick is the cheapest trusted supplier whose first order fits within 60% of the budget. Returns `suppliers` (top 5, each with a source `url`), `unit_cost_usd` and `moq`, and raises when nothing real comes back. Checked against sample listings and the contract; full `pytest` passes.
+- `launchkit/agents/supplier.py`: Alibaba listings via `piotrv1001/alibaba-listings-scraper`, 20 per search, about $0.06. It strips words like "handmade" and "custom" from the search term. The unit cost is the top of Alibaba's price range, the usual price at the minimum order, before shipping. It drops machinery and listings sold by the kilo or metre. The pick is the trusted supplier with the best track record whose first order fits within 60% of the budget. Returns `suppliers` (top 5, each with a source `url`), `unit_cost_usd` and `moq`, and raises when nothing real comes back. **Tested live:** "handmade tote bags" picks a verified canvas tote supplier (4.9 stars from 771 reviews) at $0.69 a unit, minimum 100. "hand-poured soy candles" gives 20 listings in 20 seconds. The contract checks pass and Finance chains off the result. Ranking goes by track record (rating weighted by review count, plus years and verified status), not the lowest price, because the cheapest listing is usually a promo giveaway bag. Alibaba shows no delivery estimate in search results, so `lead_time_days` is `null` rather than a guess.
 
 ## Blocked
 
-- The live check is waiting on an Apify token. Get one from the free plan ($5 of credit a month, no card), then add `APIFY_TOKEN=` to `.env`.
-
 ## Requests for other lanes
 
-- **A:** put `singhprabal1` as lane B's owner in the `AGENTS.md` lane table.
 - **A:** add `APIFY_TOKEN = os.getenv("APIFY_TOKEN", "")` to `launchkit/config.py`. Until then `launchkit/tools/apify.py` falls back to reading the env var itself.
 
 ## Notes for everyone
