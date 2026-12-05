@@ -27,19 +27,19 @@ Do that first week of groundwork for one person, from real data, in one conversa
 4. **Specialists run in parallel.** Each one reports back as soon as it finishes:
    - **Suppliers.** Wholesale listings from Alibaba (through Apify), each with a link. It recommends one by track record (rating weighted by review count, years, verified status) whose first order fits the budget, and returns its unit cost and minimum order.
    - **Finance.** It waits for market and supplier results. Then it works out selling price, card fees (Stripe's 2.9% + $0.30), profit per sale, first order cost, whether it fits the budget, and break-even units. It says plainly that the unit cost is Alibaba's list price before shipping and import duty.
-   - **Brand.** Three names with taglines and a colour palette, from the ASI:One model.
+   - **Brand.** Three names with taglines and a colour palette, from the ASI:One model. It also checks up to four `.com` names for the top pick against the `.com` registry (Verisign RDAP) and names the unregistered ones.
    - **Website.** It writes copy for a one-page, phone-first site from the brand and deploys it to Vercel, so you get a public link that opens without a login.
-   - **Social kit.** Still being built (see below).
+   - **Social kit.** A short profile bio and three launch posts from the ASI:One model, plus handle ideas and the sign-up link for Instagram, TikTok and X. It never signs up for you and never claims a handle is free: it doesn't check, so you try the handle on the sign-up page.
 5. **Launch Kit card.** One card with every section, plus buttons: open your website, get a supplier quote, create a Buy link, and see the action log.
-6. **First stock order, agent to agent.** LaunchKit asks a supplier's agent for a quote, counters once at 5% below, and gets a final price. It then shows an approval card with the supplier, unit price and savings, order total, deposit due now (30%), delivery time, and "Test funds only". Only after you approve does it send the purchase order. When the supplier asks for the deposit over the Payment Protocol, LaunchKit pays only if the amount matches what you approved, to the cent, and only once. Then it verifies the supplier's order confirmation.
+6. **First stock order, agent to agent.** LaunchKit asks the simulated Demo Supplier's agent for a quote, counters once at 5% below, and gets a final price. It then shows an approval card with the supplier, unit price and savings, order total, deposit due now (30%), delivery time, and "Test funds only". Only after you approve does it send the purchase order. When the supplier asks for the deposit over the Payment Protocol, LaunchKit pays only if the amount matches what you approved, to the cent, and only once. Then it verifies the supplier's order confirmation.
 7. **Buy link.** On request, LaunchKit prepares a Stripe Payment Link for your product at the finance price and shows an approval card. The card lists the price, who receives the money, the money moved now (none), how to undo it, and the test card. After you approve, it creates the link and asks Stripe to confirm it is test mode, active and at the approved price. It then rebuilds your website with a Shop button that opens it. You can switch the link off at any time.
 8. **Action log.** Ask "what have you done so far?" at any point. Every action is listed with its time and whether you approved it.
 
 ## Safety: prepare, approve, execute, verify
 
-Every action that moves money goes through one gate (`launchkit/actions.py`):
+The two actions LaunchKit takes on your behalf, the supplier deposit and the Buy link, go through one gate (`launchkit/actions.py`). The $49 kit is different: you pay it yourself on Stripe's own checkout.
 
-- **Prepare:** build an approval card that states the amount, who receives it, and whether it can be undone.
+- **Prepare:** build an approval card with the details. The supplier order card shows the amounts, the supplier and that only test funds move. The Buy link card also shows who receives the money and how to undo it.
 - **Approve:** nothing runs until you approve. One approval covers one action. It is cleared before the action runs, so it can't be replayed.
 - **Execute:** only then.
 - **Verify:** check the result with the other side (Stripe, or the supplier's order confirmation) and log it.
@@ -56,10 +56,10 @@ Other rules the code enforces:
 | Criterion | Weight | What LaunchKit does |
 |---|---|---|
 | Real-world impact | 30% | A concrete job a person would pay for: one person, a side hustle, under $2,000, from idea to priced product and live site. |
-| Functionality | 25% | Real data from Google Maps, Etsy and Alibaba via Apify. A live Vercel deploy. `tests/test_flow.py` runs every agent and plays whole conversations through them against fake services, checking the kit, the negotiated price, the deposit and replay protection. |
-| Use of Fetch.ai tech | 20% | **Agentverse:** eight agents, each with a profile and a README carrying both badges. **Chat Protocol:** LaunchKit chats in ASI:One. **ASI:One workflow:** the whole flow happens in one chat, and the asi1 model handles intake, names and copy. **Payment Protocol in both roles:** seller for the $49 kit, buyer for the supplier deposit. **Multi-agent:** an orchestrator plus seven specialists, with a dependency plan. **Interactive Cards:** intake form, review, approval and Launch Kit cards, each with a plain-text fallback. |
+| Functionality | 25% | Real data from Google Maps, Etsy and Alibaba via Apify. A live Vercel deploy. `tests/test_flow.py` plays whole conversations in one process through the real orchestrator, finance, brand, website and Demo Supplier agents and the real uAgents messages. It fakes the LLM, Stripe, Vercel and the market and supplier agents, and swaps social for an agent that never answers to test the timeout. It checks the kit, the negotiated price, the deposit and replay protection. |
+| Use of Fetch.ai tech | 20% | **Agentverse:** eight agents, each with a profile and a README carrying both badges. **Chat Protocol:** LaunchKit chats in ASI:One. **ASI:One workflow:** the whole flow happens in one chat, and the asi1 model handles intake, names and copy. **Payment Protocol in both roles:** seller for the $49 kit, buyer for the supplier deposit. **Multi-agent:** an orchestrator plus six specialists, with a dependency plan, and the simulated Demo Supplier as the eighth agent. **Interactive Cards:** intake form, review, approval and Launch Kit cards, each with a plain-text fallback. |
 | User experience | 15% | One chat, one card per decision, results as they land, a plain action log. |
-| Innovation | 10% | Agent-to-agent purchasing: LaunchKit negotiates with a supplier's agent over a small `SupplierRFQ` protocol and pays a deposit over the Payment Protocol after the founder approves. Any supplier agent that speaks the protocol can plug in (`SUPPLIER_AGENT_ADDRESS`). |
+| Innovation | 10% | Agent-to-agent purchasing: LaunchKit negotiates with the simulated Demo Supplier's agent over a small `SupplierRFQ` protocol and pays a deposit over the Payment Protocol after the founder approves. Another supplier agent that speaks the protocol can be swapped in (`SUPPLIER_AGENT_ADDRESS`), though this build pays deposits in test funds only. |
 
 ## Business model, as built
 
@@ -70,12 +70,12 @@ Next, not built: a share of supplier orders placed through LaunchKit, and payout
 ## What's real, what's test mode, what's simulated, what's next
 
 - **Real data:** market research (Google Maps and Etsy) and supplier research (Alibaba), both through Apify, tested live by lane B. Results are cached for 72 hours, so a repeat search is instant.
-- **Real services:** brand names and website copy come from the ASI:One API. The website deploys to Vercel at a public URL. Both tested live by lane C.
-- **Test mode:** the $49 Stripe checkout and the Buy link use Stripe test mode, and no real money moves. Buy link payments go to LaunchKit's own Stripe test account, not the founder's. The Buy link was tested against a fake Stripe (30 checks). At the time of writing, the checkout inside ASI:One, the Buy link against real Stripe and card rendering in ASI:One had not been checked yet. The demo video shows what works on the day.
-- **Simulated:** the **Demo Supplier** is a simulated factory agent, labelled "simulated" everywhere it appears. Its prices are made up, about 10% over the researched unit cost. It exists to show the flow a real supplier's agent would run: quote, one round of negotiation, purchase order, deposit. The stock order goes to it, not to the Alibaba suppliers, which are shown as research with links. The deposit is test funds with a test transaction id.
+- **Real services:** brand names, website copy and the social kit come from the ASI:One API. The website deploys to Vercel at a public URL. All tested live by lane C.
+- **Test mode:** the $49 Stripe checkout and the Buy link use Stripe test mode, and no real money moves. Buy link payments go to LaunchKit's own Stripe test account, not the founder's. Both were checked against the real Stripe API in test mode: the kit checkout is created, and the Buy link is created, verified at the approved price and switched off. At the time of writing, a completed kit payment inside ASI:One and card rendering in ASI:One had not been checked yet. The demo video shows what works on the day.
+- **Simulated:** the **Demo Supplier** is a simulated factory agent, labelled "simulated" in its quotes, its Agentverse profile and its code. Its prices are made up, about 10% over the researched unit cost. It exists to show the flow a real supplier's agent would run: quote, one round of negotiation, purchase order, deposit. The stock order goes to it, not to the Alibaba suppliers, which are shown as research with links. The deposit is test funds with a test transaction id.
 - **Next:**
-  - The social agent (bio, first posts and a sign-up link per platform). It is still being built and currently reports "not built yet". LaunchKit carries on without it.
-  - Domain availability for the brand name.
+  - Domain checks for endings other than `.com`, and trademark checks for the brand name.
+  - Checking whether a social handle is free.
   - Real supplier agents in place of the simulated one.
   - Live payments to the founder's own account.
 
@@ -97,4 +97,4 @@ Next, not built: a share of supplier orders placed through LaunchKit, and payout
 
 ## Reused code
 
-The organisers allow tools built before the hackathon, as long as teams say which parts are reused. All code in this repository was written during the hackathon. The first commit was on Dec 4 at 2:44 PM PST. LaunchKit uses open-source libraries (uAgents, the Stripe and OpenAI Python SDKs, aiohttp), listed in `requirements.txt`. It also uses third-party services: Apify scrapers, Stripe, Vercel and the ASI:One API.
+The organisers allow tools built before the hackathon, as long as teams say which parts are reused. All the code on `main` (the agents, the tools, the tests and the docs) was written during the hackathon. The first commit was on Dec 4 at 2:44 PM PST. The launch-video and site-check tooling on the `claude/media-tools` branch (`media/`) is adapted from a personal launch-video toolkit built before the hackathon. It isn't merged into `main` and the agents don't use it. LaunchKit uses open-source libraries (uAgents, the Stripe and OpenAI Python SDKs, aiohttp), listed in `requirements.txt`. It also uses third-party services: Apify scrapers, Stripe, Vercel and the ASI:One API.

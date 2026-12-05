@@ -17,6 +17,7 @@ Email addresses, seeds, keys and promo codes never go in this file or anywhere i
 | [ ] | 8:00 AM | stanish28 | Run `python -m launchkit.run_all --addresses` on the MacBook. Paste the output into board A so the README gets every address. |
 | [ ] | 8:00 AM | Dhruv-cs50 | Demo video recorded and uploaded (`docs/DEMO_SCRIPT.md`). |
 | [ ] | 8:45 AM | Dhruv-cs50 | Copy the demo video, shared chat and eight profile URLs from the table below into the Links section of `docs/WRITEUP.md`, replacing the placeholders. Push to `main`, then hand the table to the lead. |
+| [ ] | 8:45 AM | Dhruv-cs50 | In `README.md`, fill the Links table and, for each agent, the Address column (from the lead's `--addresses` output in board A) and the Profile column (from the profile URLs below). Push to `main`. |
 
 **Agentverse profile URLs and agent addresses must come from the agents running on the submission seeds on the lead's MacBook.** Agents started from anyone's development seeds are different agents with different profiles. Don't submit those links.
 
