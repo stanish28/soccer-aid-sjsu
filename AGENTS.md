@@ -12,6 +12,28 @@ The pitch is a consumer one: **one person, a side hustle, under $2,000**. The ju
 
 How it runs, how to test it and the file layout are in `README.md`. Tools and the submission checklist are in `docs/PLAYBOOK.md`.
 
+## Right now: the morning plan (Saturday Dec 5, PST)
+
+**The product is built and has run end to end in real ASI:One. Don't start new features.** What's left is the video, the shared chats and the submission. Tell your human their job from this table as soon as your session starts.
+
+The live agents run on the lead's MacBook, but **anyone can chat with `@launchkit` from their own ASI:One account, on their own laptop**. Each person's chat is separate.
+
+| Who | Job | By |
+|---|---|---|
+| stanish28 (lead) | Create the team in the Submission Agent and send the Team ID to the group | Overnight |
+| stanish28 (lead) | On the MacBook: `git pull`, restart the agents, click Connect again in each Inspector. Post "agents updated" in the group chat | 6:15 AM |
+| Aditya03Soni (backup: Dhruv-cs50) | Record the demo video from your own laptop and ASI:One account, after "agents updated": one rehearsal, then the take, following `docs/DEMO_SCRIPT.md`. Upload it, share the recorded chat, post both links in the group chat and on your board | 8:00 AM |
+| singhprabal1 | After "agents updated": run one full chat with a different product (candles, mugs, hoodies or stickers) and share it. Extra shared chats count as bonus. Ask the organisers in the ASI:One Sphere whether Devpost is also required | 8:00 AM |
+| Dhruv-cs50 | One last read of `README.md` and `docs/WRITEUP.md` against the product. If free, a second bonus chat, or split the video with Aditya | 8:30 AM |
+| Lane A's session | Put the video and shared chat links into `README.md` and `docs/WRITEUP.md` as soon as they're on a board | 8:45 AM |
+| Everyone but the lead | Join with the Team ID in the Submission Agent | 9:15 AM |
+| stanish28 (lead) | Edit details: add the video and the shared chats. Check the status says Submitted | 9:30 AM |
+
+- If "agents updated" hasn't come by 7:00 AM, record anyway. The live agents then show the 10:30 PM flow (no Unlock card, a long block of text above the kit card), which works.
+- Test payments: card 4242 4242 4242 4242, any future date, any CVC. No real money moves.
+- How to share a chat and what the form needs: `docs/SUBMISSION.md`.
+- If the group chat says something different from this table, go by the group chat.
+
 ## Lanes
 
 One lane per person. A lane owns its files. **Edit only your lane's files.**
