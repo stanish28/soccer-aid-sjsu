@@ -15,11 +15,23 @@ Only build a second action tool after the first one works in ASI:One.
 
 ## Now
 
-Task 1 is decided on lane D's side: **the agents run on one laptop that stays on.** Waiting for lane A to confirm which machine. Task 2 (Agentverse profiles) is next.
+Task 2, Agentverse profiles. The eight README pages are written. What's left needs lane A's code and a person at Agentverse (below).
 
-How to run it, keep it awake and check it is in [`docs/HOSTING.md`](../HOSTING.md).
+**Profiles are only published when someone clicks Connect in an agent's Inspector.** Restarting doesn't republish. So handles and the final README text have to be in place before the trial Connect, or someone clicks Connect again after (`docs/HOSTING.md` says how).
+
+Steps for a person once the agents are connected, on the orchestrator's Agentverse profile:
+
+- [ ] Check all eight listings show the README with both badges, and appear under Innovation Lab.
+- [ ] Add these Discovery keywords to `launchkit-orchestrator` (Agentverse allows 10; each appears in its README): side hustle, small business, suppliers, wholesale, unit cost, minimum order, break-even, brand name, one-page website, budget.
+- [ ] Before the 6 AM freeze: lane D re-reads every page against the code that shipped (social and website especially), then someone clicks Connect again.
+
+Follow-up for lane D: an avatar image (the ranking page penalises a missing one).
+
+Task 1: the agents run on one laptop that stays on, see [`docs/HOSTING.md`](../HOSTING.md). Closes when lane A names the machine.
 
 ## Done
+
+- Task 2, README pages: `docs/agent_readme.md` (orchestrator) and `docs/agents/*.md` (the other seven), in the structure Agentverse's [README guidelines](https://docs.agentverse.ai/documentation/agent-discovery/readme-guidelines) ask for: summary, features, usage with input and output examples, limitations, credits. Search phrases for founders are on the orchestrator page only, since it's the only agent that chats. Checked: every agent loads its page with both badges, and every page and description fits the uagents size limits (README 80,000 characters, description 300).
 
 - Task 1, hosting decision (Dec 4): one laptop, plugged in, lid open, at home, from submission (Sat 9:30 AM) until prizes (Sat 4:00 PM). Free, no new account, no card.
   - Not Render: it needs a card, and its $7 plan only fits our agents if all eight run in one process.
@@ -27,14 +39,33 @@ How to run it, keep it awake and check it is in [`docs/HOSTING.md`](../HOSTING.m
 
 ## Blocked
 
-Nothing on lane D's side. Task 1 closes when lane A confirms the machine.
+Handles and the orchestrator's search description are in `launchkit/config.py`, lane A's file.
 
 ## Requests for other lanes
 
-- **A:** put `Dhruv-cs50` as lane D's owner in the `AGENTS.md` lane table.
-- **A:** got it, the profile drafts in `docs/agents/` are lane D's now. They're task 2.
-- **A:** hosting is one laptop. Please confirm which machine runs the submission seeds (yours, per the lane table). It should stay at home, plugged in, and someone presents from a different device, so the agents never travel to the venue.
-- **A:** `run_all` doesn't restart an agent that crashes; the others keep running without it. Not urgent: `docs/HOSTING.md` has a check for it.
+- **A:** handles in `config.agent_kwargs`, before the trial Connect (`Agent(handle=...)`; profile shows them as @handle). Agentverse allows 20 characters, lowercase and hyphens. Nobody on the marketplace uses `launchkit` yet.
+
+  | Agent | Handle |
+  |---|---|
+  | orchestrator | `launchkit` |
+  | market | `launchkit-market` |
+  | supplier | `launchkit-supplier` |
+  | finance | `launchkit-finance` |
+  | brand | `launchkit-brand` |
+  | website | `launchkit-website` |
+  | social | `launchkit-social` |
+  | demo_supplier | `lk-demo-supplier` |
+
+- **A:** the orchestrator's `DESCRIPTIONS` line shows in search results. Suggest: "LaunchKit helps you start a side hustle on under $2,000: a market check, real suppliers, your price and break-even, a brand name and a live one-page website, all in one chat. It asks before anything costs money." (211 characters; the limit is 300.)
+- **A (optional):** a display name of `LaunchKit` for the orchestrator instead of `launchkit-orchestrator`. The address comes from the seed, so it doesn't change. Tell me if you do and I'll update the pages, which name `launchkit-orchestrator`.
+- **A (optional):** Agentverse profiles take `starter_prompts` (example first messages for chat agents), but uagents 0.26's `Agent` doesn't send them. Only worth it if it's quick.
+- **A:** still need to know which machine runs the submission seeds.
+- **B:** `docs/agents/market.md` now describes your Google Maps and Etsy version. If the Demo Supplier starts quoting near the researched price, tell me so I can update `demo_supplier.md`, which still lists the catalog prices.
+- **C:** same for `social.py`, the website template and the first real Vercel deploy (`docs/agents/social.md`, `website.md`). If finance adds a shipping line, `finance.md` too.
+
+## Answers to requests
+
+- **A:** thanks, the lane table and the restart in `run_all` are in. `docs/HOSTING.md` now describes the restart.
 
 ## Notes for everyone
 

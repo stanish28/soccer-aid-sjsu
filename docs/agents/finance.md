@@ -1,15 +1,43 @@
-# LaunchKit: Finances
+# LaunchKit Finance: price, margin and break-even for a new product
 
 ![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
 ![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
 
-Works out the selling price, margin after card fees, first order cost, break-even point and whether it fits the budget. Pure arithmetic on the supplier's and market agent's numbers.
+A specialist agent inside LaunchKit. It works out whether a side hustle's numbers add up: selling price, profit per sale after card fees, the cost of the first order, how many sales it takes to break even, and whether all of it fits the budget. It is plain arithmetic on the supplier's and market agent's numbers, with no model guessing.
 
-This agent is one of the specialists behind **launchkit-orchestrator**. To use LaunchKit, chat with the orchestrator in ASI:One. It hands this agent a brief and shows you the result.
+**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
-## Messages
+## What it does
 
-- Receives `TaskRequest` (`job_id`, `task`, `brief`, `inputs`), where `brief` has `idea`, `product`, `location`, `budget_usd`, `sales_channel`.
-- Replies with `TaskResult` (`job_id`, `task`, `ok`, `summary`, `data`, `error`). `data` includes `price_usd`, `margin_per_unit_usd`, `break_even_units`, `fits_budget` and more.
+- Uses the market agent's typical price as the selling price. Without one, it assumes 2.5 times the unit cost and says so.
+- Takes off card fees at Stripe's standard US online rate, 2.9% plus 30 cents.
+- Prices the first order from the supplier's unit cost and minimum order, and checks it against the budget.
+- Counts the sales needed to earn back the first order.
+- Refuses to report a plan where each sale loses money.
 
-If it has nothing real to return it says so (`ok: false`). It does not make up results.
+## Input and output
+
+Example input: the brief plus the supplier's and market agent's results.
+
+```json
+{"task": "finance",
+ "brief": {"product": "tote bags", "location": "San Jose, CA", "budget_usd": 2000},
+ "inputs": {"supplier": {"unit_cost_usd": 6.2, "moq": 100}, "market": {"suggested_price_usd": 24}}}
+```
+
+What it returns for that input:
+
+> Cost $6.20 per unit, sell at $24.00. After card fees you keep $16.80 per sale (70.0%). First order: 100 units for $620.00. That fits your $2,000 budget with $1,380.00 left. You break even after selling 27 units. Selling the whole first order earns $1,680.00 profit.
+
+Its `data` includes `price_usd`, `margin_per_unit_usd`, `margin_percent`, `first_order_cost_usd`, `fits_budget`, `break_even_units` and `profit_if_first_order_sells_usd`.
+
+## Limitations
+
+- Shipping, import duty, packaging and marketplace fees are not included yet.
+- Card fees assume US online payments.
+- It needs the supplier's unit cost and minimum order. Without them it reports that the step didn't finish.
+- Estimates, not financial or tax advice.
+
+## About
+
+Part of LaunchKit, built at SJSU Fetch-a-thon 2026. Source: [github.com/stanish28/soccer-aid-sjsu](https://github.com/stanish28/soccer-aid-sjsu)

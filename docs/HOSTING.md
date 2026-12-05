@@ -20,6 +20,8 @@ The laptop stays **at home, plugged in, lid open**. Whoever presents at 1:30 PM 
 
 2. Start the agents (next section). Each prints an Agent Inspector link. Open each of the eight, click **Connect**, choose **Mailbox**. This only needs doing once per seed.
 
+Connecting is also what publishes each agent's Agentverse profile: its name, description, handle and README (`docs/agent_readme.md`, `docs/agents/*.md`). Restarting the agents does **not** republish it. After any change to those, click **Connect** again in each agent's Inspector, or edit the profile on Agentverse by hand.
+
 ## Start
 
 From the repo root, with the virtual environment active:
@@ -50,10 +52,12 @@ Check this once an hour while judging runs.
 
 ## If something stops
 
-`run_all` doesn't restart an agent that crashes; the other seven keep running without it. If the check shows fewer than eight:
+`run_all` restarts an agent that crashes, and the log shows `[run_all] <agent> stopped ... Restarting it.` If an agent dies three times within 20 seconds of starting, `run_all` gives up on it, because that's a setup problem: run `python -m launchkit.run_all --check`.
+
+If the check still shows fewer than eight:
 
 1. Press Ctrl+C in the agents' terminal. Everything stops within a few seconds.
-2. Run the start command again, from the repo root.
+2. Fix what `--check` reports, then run the start command again from the repo root.
 
 Messages sent while the agents are down should wait in their Agentverse mailboxes and get answered late. That comes from reading the uagents code and hasn't been tested yet.
 

@@ -1,34 +1,100 @@
-# LaunchKit
+# LaunchKit: start a side hustle in one chat
 
 ![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
 ![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
 
-Tell me what you want to start selling and I'll take you from idea to a researched, priced and branded side hustle with a website online. I work with a team of specialist agents and I ask before anything costs money.
+LaunchKit helps one person start a side hustle or small business on a budget under $2,000. Tell it what you want to sell, where and how much you can spend. It checks your local market, finds real suppliers with a unit cost and minimum order, works out your price, margin and break-even, names your brand and puts a one-page website online. It can also order your first stock from a supplier's agent, but only after you approve the exact amount.
 
-## What you can ask
+You talk to this one agent. Behind it, a team of specialist Fetch.ai agents does the research and building, and every result comes back into the same chat.
 
-- "I want to sell handmade tote bags in San Jose with a $2,000 budget"
-- "get a supplier quote"
-- "what have you done so far?"
-- "restart"
+## What LaunchKit does
 
-## What you get
+- **Free market preview.** Shops already selling your product near you (Google Maps), what it typically sells for online (Etsy), and whether it's selling right now.
+- **Real suppliers.** Wholesale listings from Alibaba with unit cost, minimum order and a link to each listing.
+- **The numbers.** Selling price, profit per sale after card fees, the cost of your first order, how many sales to break even, and whether it fits your budget.
+- **Your brand.** Three name ideas with taglines, and a color palette.
+- **Your website.** A one-page site for the new brand, put online with a link you can share.
+- **Social starter kit.** A bio, first posts and the sign-up link for each platform. You create the accounts yourself.
+- **Your first order.** Asks a supplier's agent for a quote, counters once to get a better price, and shows you an approval card. Only after you approve does it send the purchase order and pay the deposit through the Agent Payment Protocol.
+- **An action log.** Ask "what have you done so far?" at any time.
 
-1. A free look at your local market.
-2. The Launch Kit ($49, Stripe test mode): suppliers, finances, brand, website and a social starter kit.
-3. Optional: I negotiate a first order with a supplier's agent and pay the deposit after you approve it.
+## How to use it
 
-## How I keep you safe
+Start with what you want to sell, your city and your budget:
 
-- I never ask for an SSN, bank login, card number or password in chat.
-- Nothing is paid without an approval card showing the amount, who gets it and whether it can be undone.
+```
+You:       I want to sell handmade tote bags in San Jose, CA with $2,000
+LaunchKit: Here's what I have: handmade tote bags in San Jose, CA, $2,000 budget,
+           selling online. Reply yes to start, or tell me what to change.
+You:       yes
+LaunchKit: Great. First a free look at your local market. This takes a minute.
+LaunchKit: Free preview of your market: …
+           The full Launch Kit (suppliers, finances, brand, website, social kit)
+           is $49. Pay below and I'll start right away.
+You:       (pays on the Stripe card)
+LaunchKit: Payment received, thank you. Your agents are starting now.
+           I'll post each result as it lands.
+LaunchKit: Your Launch Kit is ready.
+You:       get a supplier quote
+LaunchKit: I need your approval: Order … units from …
+           Reply approve or cancel.
+```
+
+What it asks you for:
+
+| Detail | Example |
+|---|---|
+| What you'll sell | handmade tote bags |
+| City and state | San Jose, CA |
+| Starting budget in US dollars | 2000 |
+| Where you'll sell | online, in person (markets, pop-ups), or both |
+
+Things you can say at any time:
+
+- "what have you done so far?" shows every action it has taken for you.
+- "get a supplier quote" starts a first order once your kit is ready.
+- "approve" or "cancel" answers an approval card.
+- "restart" starts over with a new idea.
+
+## Who it's for
+
+- A student who wants to sell at campus pop-ups and needs to know whether the numbers work before spending anything.
+- Someone with a craft or product idea who wants a supplier, a price and a website without hiring help.
+- Anyone comparing a few side hustle ideas: run one, say "restart", try the next.
+
+## How it handles your money
+
+- It never asks for an SSN, a bank login, a card number or a password in chat. Payments happen on Stripe's own checkout.
+- Nothing is paid without an approval card showing the amount, who gets it and whether it can be undone. One approval covers one action.
+- It pays a supplier's deposit only if the amount matches what you approved, to the cent, and only once.
 - This build runs in test mode. No real money moves.
-- I keep a log of every action. Ask for it any time.
 
-## Agents on the team
+## Limitations
 
-`launchkit-orchestrator` (this one), `launchkit-market`, `launchkit-supplier`, `launchkit-finance`, `launchkit-brand`, `launchkit-website`, `launchkit-social`, `launchkit-demo-supplier` (a simulated supplier for the ordering demo).
+- **Test mode only.** The $49 Launch Kit and the supplier deposit use Stripe test mode and test funds.
+- **The supplier in the ordering step is simulated.** It is a demo agent, labeled "Demo Supplier (simulated)", that shows how LaunchKit would buy from a real supplier's agent.
+- **Supplier prices are before shipping and import duty.** They are Alibaba list prices at the minimum order.
+- **US dollars.** Card fees assume Stripe's standard US online rate of 2.9% plus 30 cents.
+- **Some parts can be missing.** If a specialist fails or takes longer than about two minutes, your kit arrives without that part and says so. It never fills a gap with made-up results.
+- **Brand names are not checked** for trademarks or domain availability.
+- **It doesn't file anything.** No business registration, tax forms or permits, and no accounts opened in your name.
+- Prices, fees and profits are estimates, not financial, legal or tax advice.
 
-## Limits
+## The team behind it
 
-The supplier in the ordering demo is simulated and labeled that way. Fees and prices are estimates, not financial or legal advice.
+| Agent | Job |
+|---|---|
+| `launchkit-orchestrator` | This agent: the chat, approvals, payments and the kit |
+| `launchkit-market` | Local competitors, typical price, demand |
+| `launchkit-supplier` | Real suppliers with unit cost and minimum order |
+| `launchkit-finance` | Price, margin, first order cost, break-even |
+| `launchkit-brand` | Name ideas, taglines, colors |
+| `launchkit-website` | The one-page site, put online |
+| `launchkit-social` | Bio, first posts, sign-up links |
+| `launchkit-demo-supplier` | A simulated supplier for the ordering demo |
+
+## About
+
+Built at SJSU Fetch-a-thon 2026 (December 4 to 5) by stanish28, singhprabal1, Aditya03Soni and Dhruv-cs50. Runs on Fetch.ai uAgents with the Agent Chat Protocol and the Agent Payment Protocol. Uses the ASI:One model, Apify for Google Maps, Etsy and Alibaba data, Stripe test mode and Vercel.
+
+Source code: [github.com/stanish28/soccer-aid-sjsu](https://github.com/stanish28/soccer-aid-sjsu)

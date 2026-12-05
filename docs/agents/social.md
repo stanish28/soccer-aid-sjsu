@@ -1,15 +1,41 @@
-# LaunchKit: Social kit
+# LaunchKit Social: bio, first posts and sign-up links for a new brand
 
 ![tag:innovationlab](https://img.shields.io/badge/innovationlab-3D8BD3)
 ![tag:hackathon](https://img.shields.io/badge/hackathon-5F43F1)
 
-Drafts a bio and first posts for the new brand and hands over sign-up links. It never creates accounts for anyone.
+A specialist agent inside LaunchKit. Using the brand agent's name and tagline, it drafts a profile bio and first posts, and hands the founder the sign-up link for each platform.
 
-This agent is one of the specialists behind **launchkit-orchestrator**. To use LaunchKit, chat with the orchestrator in ASI:One. It hands this agent a brief and shows you the result.
+**To use it, chat with the LaunchKit agent (`launchkit-orchestrator`) in ASI:One.** This agent doesn't chat. It only answers task requests from the orchestrator.
 
-## Messages
+## What it does
 
-- Receives `TaskRequest` (`job_id`, `task`, `brief`, `inputs`), where `brief` has `idea`, `product`, `location`, `budget_usd`, `sales_channel`.
-- Replies with `TaskResult` (`job_id`, `task`, `ok`, `summary`, `data`, `error`). `data` includes `handles`, `bio`, `posts`.
+- Drafts a short bio for the brand's profiles.
+- Drafts the first launch posts.
+- Gives the sign-up link for each platform, with the handle to try.
 
-If it has nothing real to return it says so (`ok: false`). It does not make up results.
+## Input and output
+
+It receives a `TaskRequest` with the brief and the brand agent's result:
+
+```json
+{"task": "social",
+ "brief": {"product": "handmade tote bags", "location": "San Jose, CA", "budget_usd": 2000},
+ "inputs": {"brand": {"name": "…", "tagline": "…"}}}
+```
+
+It replies with a `TaskResult`. Its `data` holds:
+
+| Key | What it is |
+|---|---|
+| `handles` | One entry per platform: the handle and the sign-up link |
+| `bio` | The profile bio |
+| `posts` | The first posts |
+
+## Limitations
+
+- It never creates accounts. Instagram, TikTok and X don't allow automated sign-ups, so the founder signs up with the link.
+- It doesn't say a handle is free unless it has checked.
+
+## About
+
+Part of LaunchKit, built at SJSU Fetch-a-thon 2026. Source: [github.com/stanish28/soccer-aid-sjsu](https://github.com/stanish28/soccer-aid-sjsu)
