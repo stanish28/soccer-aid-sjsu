@@ -227,6 +227,11 @@ def setup(folder: Path, ask=getpass.getpass, redo: tuple[str, ...] = ()) -> Path
     return env_path
 
 
+def addresses() -> dict[str, str]:
+    """Each agent's address, from the seeds currently in the environment (what --addresses prints)."""
+    return {name: config.address(name) for name in config.PORTS}
+
+
 def main() -> None:
     args = sys.argv[1:]
     if args[:1] == ["--setup"]:
@@ -243,8 +248,8 @@ def main() -> None:
     if args == ["--check"]:
         raise SystemExit(check())
     if args == ["--addresses"]:
-        for name in config.PORTS:
-            print(f"{name:14} {config.address(name)}")
+        for name, address in addresses().items():
+            print(f"{name:14} {address}")
         return
     names = args or list(config.PORTS)
     unknown = [name for name in names if name not in config.PORTS]
