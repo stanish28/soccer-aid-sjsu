@@ -277,7 +277,10 @@ async def start_deal(ctx: Context, user: str, st: dict) -> None:
     deal_id = uuid4().hex[:10]
     st["deal"] = {"id": deal_id, "stage": "quoting", "supplier": supplier_address(), "quantity": quantity}
     state.link_job(ctx, deal_id, user)
-    await ctx.send(supplier_address(), QuoteRequest(deal_id=deal_id, product=st["brief"]["product"], quantity=quantity))
+    researched = supplier_data.get("unit_cost_usd")
+    await ctx.send(supplier_address(), QuoteRequest(
+        deal_id=deal_id, product=st["brief"]["product"], quantity=quantity,
+        reference_unit_price_usd=float(researched) if researched else None))
     await say(ctx, user, f"Asking the supplier's agent for a quote on {quantity} units. One moment.")
 
 

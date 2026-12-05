@@ -30,6 +30,8 @@ STRIPE_SUCCESS_URL = os.getenv("STRIPE_SUCCESS_URL", "https://agentverse.ai/paym
 VERCEL_TOKEN = os.getenv("VERCEL_TOKEN", "")
 VERCEL_TEAM_ID = os.getenv("VERCEL_TEAM_ID", "")
 
+APIFY_TOKEN = os.getenv("APIFY_TOKEN", "")
+
 KIT_PRICE_USD = float(os.getenv("KIT_PRICE_USD", "49"))
 # Seconds the orchestrator waits for one specialist before moving on without it.
 TASK_TIMEOUT = float(os.getenv("TASK_TIMEOUT", "120"))

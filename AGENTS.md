@@ -20,8 +20,8 @@ One lane per person. A lane owns its files. **Edit only your lane's files.**
 |---|---|---|---|
 | **A: Orchestrator and core** | stanish28 (team lead) | `launchkit/agents/orchestrator.py`, `launchkit/{models,config,cards,actions,state,intake,llm,worker,run_all,try_agent}.py`, `launchkit/tools/stripe_kit.py`, `tests/`, `AGENTS.md` | The chat flow, approvals, both payment flows, wiring other lanes' work in. Runs the submission agents and creates the team in the Submission Agent |
 | **B: Research** | singhprabal1 | `launchkit/agents/market.py`, `launchkit/agents/supplier.py`, `launchkit/agents/demo_supplier.py`, new `launchkit/tools/apify.py` | Real competitors and price for the market preview. Real suppliers with unit cost and minimum order |
-| **C: Brand, site, social** | _name_ | `launchkit/agents/brand.py`, `launchkit/agents/website.py`, `launchkit/agents/social.py`, `launchkit/agents/finance.py`, `launchkit/tools/vercel.py`, new `launchkit/templates/` | Brand names that are good, a site that looks good and goes live on Vercel, the social starter kit |
-| **D: Actions and shipping** | _name_ | new files in `launchkit/tools/`, deploy config (`render.yaml`, `Procfile`), `README.md`, `docs/` except `docs/board/` | Hosting the agents, Agentverse profiles, one action tool, README addresses, demo video, writeup, submission package |
+| **C: Brand, site, social** | Aditya03Soni | `launchkit/agents/brand.py`, `launchkit/agents/website.py`, `launchkit/agents/social.py`, `launchkit/agents/finance.py`, `launchkit/tools/vercel.py`, new `launchkit/templates/` | Brand names that are good, a site that looks good and goes live on Vercel, the social starter kit |
+| **D: Actions and shipping** | Dhruv-cs50 | new files in `launchkit/tools/`, deploy config (`render.yaml`, `Procfile`), `README.md`, `docs/` except `docs/board/` | Hosting the agents, Agentverse profiles, one action tool, README addresses, demo video, writeup, submission package |
 
 Tasks for each lane, in order, are in `docs/board/<lane>.md`.
 

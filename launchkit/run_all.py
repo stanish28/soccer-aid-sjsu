@@ -1,4 +1,4 @@
-"""Start every agent, one process each. Ctrl+C stops them all.
+"""Start every agent, one process each, and restart any that crash. Ctrl+C stops them all.
 
     python -m launchkit.run_all                 all agents
     python -m launchkit.run_all orchestrator    just the ones you name
@@ -11,6 +11,7 @@ import os
 import secrets
 import subprocess
 import sys
+import time
 
 from launchkit import config
 
@@ -31,7 +32,7 @@ def check() -> int:
         ("Stripe", stripe_ok, stripe_note, bool(secret or publishable)),
         ("VERCEL_TOKEN", bool(config.VERCEL_TOKEN), "set" if config.VERCEL_TOKEN
          else "not set: the site is written but not put online", False),
-        ("APIFY_TOKEN", bool(os.getenv("APIFY_TOKEN")), "set" if os.getenv("APIFY_TOKEN")
+        ("APIFY_TOKEN", bool(config.APIFY_TOKEN), "set" if config.APIFY_TOKEN
          else "not set: market and supplier research can't run", False),
     ]
     blocking = False
@@ -58,16 +59,33 @@ def main() -> None:
     unknown = [name for name in names if name not in config.PORTS]
     if unknown:
         raise SystemExit(f"Unknown agent: {', '.join(unknown)}. Choose from: {', '.join(config.PORTS)}")
-    procs = [subprocess.Popen([sys.executable, "-m", f"launchkit.agents.{name}"]) for name in names]
+    def start(name: str) -> subprocess.Popen:
+        return subprocess.Popen([sys.executable, "-m", f"launchkit.agents.{name}"])
+
+    procs = {name: start(name) for name in names}
+    started = {name: time.monotonic() for name in names}
+    quick_exits = dict.fromkeys(names, 0)
     try:
-        for proc in procs:
-            proc.wait()
+        while procs:
+            time.sleep(2)
+            for name, proc in list(procs.items()):
+                if proc.poll() is None:
+                    continue
+                # An agent that dies within 20 seconds of starting has a setup problem, not a hiccup.
+                quick_exits[name] = quick_exits[name] + 1 if time.monotonic() - started[name] < 20 else 0
+                if quick_exits[name] >= 3:
+                    print(f"[run_all] {name} keeps stopping right after it starts. Giving up on it. "
+                          "Run: python -m launchkit.run_all --check", flush=True)
+                    del procs[name]
+                    continue
+                print(f"[run_all] {name} stopped (exit code {proc.returncode}). Restarting it.", flush=True)
+                time.sleep(3)
+                procs[name], started[name] = start(name), time.monotonic()
     except KeyboardInterrupt:
         pass
     finally:
-        for proc in procs:
+        for proc in procs.values():
             proc.terminate()
-
 
 if __name__ == "__main__":
     main()

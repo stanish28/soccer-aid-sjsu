@@ -45,6 +45,8 @@ class QuoteRequest(Model):
     product: str
     quantity: int
     deliver_by: str = ""
+    # What the buyer's own research says a unit costs, if it has any. A supplier may ignore it.
+    reference_unit_price_usd: float | None = None
 
 
 class CounterOffer(Model):
