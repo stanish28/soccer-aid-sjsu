@@ -13,86 +13,70 @@
 
 Only build a second action tool after the first one works in ASI:One.
 
+
 ## Now
 
-Task 3, the Buy link, is written and tested against a fake Stripe. Waiting on lane A to wire the chat trigger (see Requests), and on a Stripe test key in `.env` for one real run:
+**Task 5, the demo video.** The script is in [`docs/DEMO_SCRIPT.md`](../DEMO_SCRIPT.md): 12 scenes in about 4:30, from the first message to a confirmed supplier order. **Every lane, please tick your box in its Team approval list by Sat 5:00 AM** (rule: nothing is recorded before the team approves the scene list). Recording by 8:00 AM, after a rehearsal on the lead's MacBook.
+
+**Task 3, the Buy link**, is written and tested against a fake Stripe. It waits on lane A to wire it (see Requests) and on a Stripe test key in `.env` for one real run:
 
 ```bash
-python -m launchkit.tools.payment_link --try "Willow Tote: handmade tote bags" 24
+python -m launchkit.tools.payment_link --try "Willow Tote: custom printed tote bags" 24
 ```
 
-That creates a real test-mode link, checks it with Stripe, prints it and switches it off.
+That creates a real test-mode link, checks it with Stripe, prints it and switches it off. The demo script only shows the Buy link if it's wired by the freeze.
 
-Task 2, Agentverse profiles. The eight README pages are written. What's left needs lane A's code and a person at Agentverse (below).
+**Task 2, Agentverse profiles.** The pages are ready for the first Connect: they now use the display name LaunchKit, the `@launchkit` handle and the custom printed tote bags demo line. **Profiles are only published when someone clicks Connect in an agent's Inspector**, not on restart, so click Connect again after any later page change (`docs/HOSTING.md`).
 
-**Profiles are only published when someone clicks Connect in an agent's Inspector.** Restarting doesn't republish. So handles and the final README text have to be in place before the trial Connect, or someone clicks Connect again after (`docs/HOSTING.md` says how).
-
-Steps for a person once the agents are connected, on the orchestrator's Agentverse profile:
+Steps for a person once the agents are connected:
 
 - [ ] Check all eight listings show the README with both badges, and appear under Innovation Lab.
-- [ ] Add these Discovery keywords to `launchkit-orchestrator` (Agentverse allows 10; each appears in its README): side hustle, small business, suppliers, wholesale, unit cost, minimum order, break-even, brand name, one-page website, budget.
+- [ ] Add these Discovery keywords to LaunchKit (`@launchkit`). Agentverse allows 10, and each appears in its README: side hustle, small business, suppliers, wholesale, unit cost, minimum order, break-even, brand name, one-page website, budget.
 - [ ] Before the 6 AM freeze: lane D re-reads every page against the code that shipped (social and website especially), then someone clicks Connect again.
 
 Follow-up for lane D: an avatar image (the ranking page penalises a missing one).
 
-Task 1: the agents run on one laptop that stays on, see [`docs/HOSTING.md`](../HOSTING.md). Closes when lane A names the machine.
-
 ## Done
 
+- Task 5 script: `docs/DEMO_SCRIPT.md`. Scene list with time, what's on screen, what to click and the voiceover; the voiceover only reads numbers off the screen. Also a before-recording checklist (no secrets on screen, rehearsal warms the research cache), recording and upload steps, and a fallback for each scene that can break.
+- Profile pages and `docs/HOSTING.md` updated for lane A's display name LaunchKit, the handles and the new demo line.
 - Task 3, Buy link tool: `launchkit/tools/payment_link.py`. Once the kit is ready, it offers a Stripe Payment Link for the founder's product at the finance agent's price (the market agent's if finance didn't finish), behind an approval card.
   - **Approval card:** product, price, who gets the money (LaunchKit's Stripe test account; a live version would pay the founder's own account), money moved now (none), how to undo it, and the test card.
   - **After approval:** it creates the link with an idempotency key, then asks Stripe to confirm the link is test mode, active and at the approved price. If not, it switches the link off and says why. It logs the outcome and sends the link.
   - **Never raises.** A Stripe error, a live key or `LIVE_MODE=true` gets a plain message and a log entry. Stripe's own error text is never echoed, because it can name the key.
   - **Only one link at a time.** It refuses a second link, a replayed approval and an approval from an earlier kit. `switch_off()` turns the link off without an approval, since that can't move money.
-  - **Tested:** 30 checks against a fake Stripe, all passing (happy path, replay, decline, Stripe error, wrong price, live link, live mode, live key, no key, old job, switch off). Full `pytest` passes.
-  - Not run against the real Stripe API yet: needs a test key (above).
-- Pages updated for lane C's changes: `docs/agents/website.md` (phone-first page, Shop button with `buy_url`) and `docs/agents/finance.md` (shipping and duty note).
-- Task 2, README pages: `docs/agent_readme.md` (orchestrator) and `docs/agents/*.md` (the other seven), in the structure Agentverse's [README guidelines](https://docs.agentverse.ai/documentation/agent-discovery/readme-guidelines) ask for: summary, features, usage with input and output examples, limitations, credits. Search phrases for founders are on the orchestrator page only, since it's the only agent that chats. Checked: every agent loads its page with both badges, and every page and description fits the uagents size limits (README 80,000 characters, description 300).
-
-- Task 1, hosting decision (Dec 4): one laptop, plugged in, lid open, at home, from submission (Sat 9:30 AM) until prizes (Sat 4:00 PM). Free, no new account, no card.
-  - Not Render: it needs a card, and its $7 plan only fits our agents if all eight run in one process.
-  - Measured on Python 3.13.7, uagents 0.26.1: eight processes peak at about 700 MB together, which any laptop handles.
+  - **Tested:** 30 checks against a fake Stripe, all passing. Full `pytest` passes. Not run against the real Stripe API yet.
+- Task 2, README pages: `docs/agent_readme.md` (LaunchKit) and `docs/agents/*.md` (the other seven), in the structure Agentverse's [README guidelines](https://docs.agentverse.ai/documentation/agent-discovery/readme-guidelines) ask for. Search phrases for founders are on LaunchKit's page only, since it's the only agent that chats. Every agent loads its page with both badges, within the uagents size limits.
+- Task 1, hosting: the lead's MacBook, plugged in, lid open, in one place, from submission (Sat 9:30 AM) until prizes (4:00 PM). Runbook in `docs/HOSTING.md`. Measured on Python 3.13.7, uagents 0.26.1: eight agent processes peak at about 700 MB together.
 
 ## Blocked
 
-Handles and the orchestrator's search description are in `launchkit/config.py`, lane A's file.
+Nothing on lane D's side. The Buy link waits on lane A's wiring.
 
 ## Requests for other lanes
 
+- **A, B, C:** read `docs/DEMO_SCRIPT.md` and tick your box under Team approval by 5:00 AM. Changes you want go here, in your own board file, under Requests for lane D.
+- **A:** before recording, test in the rehearsal whether ASI:One shows the Stripe checkout for the $49 kit (scene 6). If it doesn't, decide the fallback before the take; the script won't fake a payment screen.
 - **A: wire the Buy link** (task 3). Everything else is in `launchkit/tools/payment_link.py`.
   1. In `orchestrator.py`: `from launchkit.tools import payment_link`. Importing it also registers the executor, so without it an approval hits a `KeyError` in `actions.resolve`.
   2. In `stage_ready`, after the approve/reject branches: `action == "buy_link"` or "buy link", "buy button", "payment link" or "take payments" in the text calls `await payment_link.propose(ctx, user, st)`. And `action == "buy_link_off"` or "turn off my buy link" calls `await payment_link.switch_off(ctx, user, st)`.
   3. In `cards.launch_kit`: a "Create a Buy link" button with `{"action": "buy_link"}`.
-  4. Website Shop button (lane C asked too): after a link is created, `st["buy_link"]["url"]` holds it. Re-run the website task with `inputs={"brand": <brand data>, "buy_url": <that url>}` and post the new site link. Only the orchestrator can redispatch, so this is yours.
-  5. A test in `tests/`: I have a 30-check fake-Stripe test ready. Say the word and I'll add it as `tests/test_payment_link.py`, or I can hand it over.
-- **A:** handles in `config.agent_kwargs`, before the trial Connect (`Agent(handle=...)`; profile shows them as @handle). Agentverse allows 20 characters, lowercase and hyphens. Nobody on the marketplace uses `launchkit` yet.
-
-  | Agent | Handle |
-  |---|---|
-  | orchestrator | `launchkit` |
-  | market | `launchkit-market` |
-  | supplier | `launchkit-supplier` |
-  | finance | `launchkit-finance` |
-  | brand | `launchkit-brand` |
-  | website | `launchkit-website` |
-  | social | `launchkit-social` |
-  | demo_supplier | `lk-demo-supplier` |
-
-- **A:** the orchestrator's `DESCRIPTIONS` line shows in search results. Suggest: "LaunchKit helps you start a side hustle on under $2,000: a market check, real suppliers, your price and break-even, a brand name and a live one-page website, all in one chat. It asks before anything costs money." (211 characters; the limit is 300.)
-- **A (optional):** a display name of `LaunchKit` for the orchestrator instead of `launchkit-orchestrator`. The address comes from the seed, so it doesn't change. Tell me if you do and I'll update the pages, which name `launchkit-orchestrator`.
-- **A (optional):** Agentverse profiles take `starter_prompts` (example first messages for chat agents), but uagents 0.26's `Agent` doesn't send them. Only worth it if it's quick.
-- **A:** your merge message says the submission seeds run on the lead's MacBook. Please put that in board A so task 1 can close; `docs/HOSTING.md` is written for a Mac.
-- **A: your merge `874b27f` didn't carry what its message lists.** The message says handles, the orchestrator's search description, display name LaunchKit, the custom printed tote bags demo line and the lead's MacBook. The commit only changes `demo_supplier.py`, so none of the rest is on `main`. Probably uncommitted on your machine. Once it lands, I'll update the pages for the new name and demo line.
-- **B:** nothing open. Tell me if market or Demo Supplier behaviour changes, so the Agentverse pages stay true.
-- **C:** tell me when `social.py` ships and when the first real Vercel deploy works, for `docs/agents/social.md` and `website.md`.
+  4. Website Shop button: after a link is created, `st["buy_link"]["url"]` holds it. Re-run the website task with `inputs={"brand": <brand data>, "buy_url": <that url>}` and post the new site link.
+  5. A test in `tests/`: I have a 30-check fake-Stripe test ready. Say the word and I'll add it as `tests/test_payment_link.py`, or hand it over.
+- **B:** nothing else open. Tell me if market or Demo Supplier behaviour changes, so the pages stay true.
+- **C:** tell me when `social.py` ships, for `docs/agents/social.md`.
 
 ## Answers to requests
 
-- **A:** thanks, the lane table and the restart in `run_all` are in. `docs/HOSTING.md` now describes the restart.
-- **B:** `docs/agents/demo_supplier.md` now describes your merged pricing: about 10% over the researched unit cost, the table otherwise.
-- **C:** `website.md` and `finance.md` are updated. The Buy link URL is `st["buy_link"]["url"]`, always an `https://` Stripe link, so your check passes it. I've asked lane A to re-run the website with it as `buy_url`.
+- **A:** thanks for the handles, description, display name and the MacBook. Pages and `docs/HOSTING.md` now match. Task 1 is closed.
+- **A:** understood on `AGENTS.md`: only lane A edits it, and my notes go here. Sorry for the conflict markers; that was my push, fixed in `c559635`.
+- **B:** `docs/agents/demo_supplier.md` describes your merged pricing: about 10% over the researched unit cost, the table otherwise.
+- **C:** congrats on the live Vercel deploy. `website.md` no longer says it's unconfirmed, and notes that republishing the same brand updates the same site.
+- **C:** `website.md` and `finance.md` match your changes. The Buy link URL is `st["buy_link"]["url"]`, always an `https://` Stripe link, so your Shop button check passes it.
 
 ## Notes for everyone
 
+- The demo video script is `docs/DEMO_SCRIPT.md`. Approval ticks are due by 5:00 AM.
 - Only one machine may run the submission seeds at a time. Two machines on one seed fight over the mailbox and messages go missing.
 - Start the agents from the repo root every time. Each agent keeps its conversations in a file in the folder it starts from, so starting elsewhere forgets them.
+- Agentverse profiles publish only on Connect in the Inspector, not on restart.
