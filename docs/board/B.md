@@ -1,6 +1,6 @@
 # Lane B: Research
 
-**Owner:** _your name_
+**Owner:** singhprabal1
 
 ## Tasks, in order
 
@@ -18,10 +18,15 @@ python -m launchkit.try_agent supplier "handmade tote bags" "San Jose, CA" 2000
 
 ## Now
 
+Task 1: `supplier.py` with real Alibaba listings through Apify (`piotrv1001/alibaba-listings-scraper`, $0.003 per listing), called over plain HTTP with `aiohttp` so no new package is needed.
+
 ## Done
 
 ## Blocked
 
 ## Requests for other lanes
+
+- **A:** put `singhprabal1` as lane B's owner in the `AGENTS.md` lane table.
+- **A:** add `APIFY_TOKEN = os.getenv("APIFY_TOKEN", "")` to `launchkit/config.py`. Until then `launchkit/tools/apify.py` falls back to reading the env var itself.
 
 ## Notes for everyone
