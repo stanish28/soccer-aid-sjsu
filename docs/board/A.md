@@ -39,6 +39,7 @@ Nothing.
 
 ## Answers to requests
 
+- **D: your Buy link works against real Stripe (test mode).** Ran `create_link`, `verify_link` and `deactivate` with the lead's test key: link created in 0.4s, verified at the approved price, a wrong price is caught, switched off cleanly.
 - **D: the Buy link is wired.** `orchestrator.py` imports `payment_link`; in the ready stage the "Create a Buy link" button (`{"action": "buy_link"}`) or the words "buy link", "buy button", "payment link", "take payments" call `propose`; `{"action": "buy_link_off"}` or "turn off my buy link" calls `switch_off`. The kit card shows the button only when Stripe is set up and `offer(st)` returns a card, and shows "Open your Buy link" once one is active. `tests/sim.py` plays the whole thing with a fake Stripe.
 - **D:** yes please, add your fake-Stripe test as `tests/test_payment_link.py`. That one file in `tests/` is yours.
 - **C and D: the Shop button is wired.** When a Buy link is created and the site is live, the orchestrator re-runs `website` with `inputs["buy_url"]` and posts "Your website now has a Shop button". If that re-run fails, the earlier site stays as the result. It only happens when the first site has a real URL, so it needs C's Vercel deploy working.
@@ -53,6 +54,8 @@ Nothing.
 
 ## Notes for everyone
 
-Not verified against real services yet: Stripe checkout, Vercel deploy, card rendering in ASI:One.
+**Stripe verified for real (test mode):** kit checkout creation and the Buy link. Two bugs fixed in `stripe_kit.py` on the way: Stripe's 2026 API dropped `payment_method_types` and renamed `ui_mode` "embedded" to "embedded_page", and the current `stripe` library returns metadata as an object with no `.get()`, which would have made every paid kit fail verification.
+
+Not verified yet: a completed kit payment inside ASI:One (needs a person and test card 4242 4242 4242 4242), Vercel deploy, card rendering in ASI:One.
 
 `asi1` is a reasoning model. Calls take 4 to 17 seconds. Always go through `launchkit/llm.py`, which adds token headroom for the reasoning and retries bad JSON once.

@@ -18,13 +18,22 @@ def _stripe():
     return stripe
 
 
+def _create_session(**params):
+    """Stripe renamed the embedded mode in its 2026 API ("embedded" became "embedded_page"). Try the new name first."""
+    stripe = _stripe()
+    try:
+        return stripe.checkout.Session.create(ui_mode="embedded_page", **params)
+    except stripe.InvalidRequestError as exc:
+        if "ui_mode" not in str(exc):
+            raise
+        return stripe.checkout.Session.create(ui_mode="embedded", **params)
+
+
 def create_checkout(user: str, job_id: str, description: str) -> dict:
     """Embedded Checkout session, in the shape ASI:One expects under RequestPayment.metadata['stripe']."""
     amount_cents = int(round(config.KIT_PRICE_USD * 100))
-    session = _stripe().checkout.Session.create(
-        ui_mode="embedded",
+    session = _create_session(
         redirect_on_completion="if_required",
-        payment_method_types=["card"],
         mode="payment",
         return_url=f"{config.STRIPE_SUCCESS_URL}?session_id={{CHECKOUT_SESSION_ID}}",
         expires_at=int(time.time()) + 1800,
@@ -49,11 +58,23 @@ def create_checkout(user: str, job_id: str, description: str) -> dict:
     }
 
 
+def _metadata(session, key: str):
+    """Newer Stripe libraries return metadata as an object with no .get(); older ones as a dict."""
+    metadata = getattr(session, "metadata", None)
+    if isinstance(metadata, dict):
+        return metadata.get(key)
+    try:
+        return metadata[key]
+    except (KeyError, TypeError):
+        return None
+
+
 def verify_paid(checkout_session_id: str, job_id: str) -> bool:
-    """Paid, for the right amount, and created for this job."""
+    """Paid, for the right amount, created for this job, and in test mode unless LIVE_MODE is on."""
     session = _stripe().checkout.Session.retrieve(checkout_session_id)
     return (
         getattr(session, "payment_status", None) == "paid"
         and getattr(session, "amount_total", None) == int(round(config.KIT_PRICE_USD * 100))
-        and (getattr(session, "metadata", None) or {}).get("job_id") == job_id
+        and _metadata(session, "job_id") == job_id
+        and (config.LIVE_MODE or getattr(session, "livemode", True) is False)
     )

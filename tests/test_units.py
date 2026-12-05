@@ -114,3 +114,25 @@ def test_intake_flattens_structured_answers(monkeypatch):
     monkeypatch.setattr(intake.llm, "chat_json", fake)
     assert asyncio.run(intake.guess("candles in austin, 800 bucks")) == {
         "product": "candles", "location": "Austin", "budget_usd": 800.0}
+
+
+def test_kit_payment_verification_reads_real_stripe_objects(monkeypatch):
+    """Stripe's own object type has no .get(); verifying a paid session must not depend on it."""
+    import stripe
+
+    from launchkit import config
+    from launchkit.tools import stripe_kit
+
+    monkeypatch.setattr(config, "STRIPE_SECRET_KEY", "sk_test_unit")
+    session = {"id": "cs_test_1", "payment_status": "paid", "amount_total": 4900, "livemode": False,
+               "metadata": {"job_id": "job1", "user_address": "agent1q"}}
+
+    def fake_retrieve(values):
+        return lambda session_id: stripe.checkout.Session.construct_from(values, "sk_test_unit")
+
+    monkeypatch.setattr(stripe.checkout.Session, "retrieve", fake_retrieve(session))
+    assert stripe_kit.verify_paid("cs_test_1", "job1") is True
+    assert stripe_kit.verify_paid("cs_test_1", "someone_elses_job") is False
+    for change in ({"payment_status": "unpaid"}, {"amount_total": 100}, {"livemode": True}, {"metadata": {}}):
+        monkeypatch.setattr(stripe.checkout.Session, "retrieve", fake_retrieve({**session, **change}))
+        assert stripe_kit.verify_paid("cs_test_1", "job1") is False, change
